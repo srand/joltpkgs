@@ -1,0 +1,16 @@
+# The programs of the machine that the packages' builds run, besides the
+# toolchain and the builtin host programs (cmake, ninja, make, meson). A
+# task grants them to a rule's jobs with use host.<name> in its use block.
+
+# Meson's rule for static libraries runs rm -f before ar.
+host rm
+
+host sed
+
+# nm of the machine's binutils, for symbol checks.
+host nm
+
+# Python 3, with its standard library, for the code generators of projects.
+host python3 {
+  dirs = ["../lib/python3*"]
+}

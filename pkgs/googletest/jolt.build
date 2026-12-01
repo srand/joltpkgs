@@ -1,0 +1,30 @@
+task googletest.src {
+  use rule.http.get
+  http.url    = "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz"
+  http.sha256 = "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5"
+  http.strip  = 1
+}
+
+# GoogleTest 1.18.0, Google's C++ test framework: googletest and googlemock.
+# googletest and googlemock, for test programs with their own main().
+task google.test {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [googletest.src]
+  cmake.srcdir = googletest.src.download.dir
+  cmake.shared = shared
+  cmake.libs   = ["gmock", "gtest"]
+}
+
+# googletest and googlemock with the main() of gtest_main.
+task google.test.main : google.test {
+  use rule.cmake
+  cmake.libs = ["gtest_main", "gmock", "gtest"]
+}
+
+# googletest and googlemock with the main() of gmock_main.
+task google.mock.main : google.test {
+  use rule.cmake
+  cmake.libs = ["gmock_main", "gmock", "gtest"]
+}

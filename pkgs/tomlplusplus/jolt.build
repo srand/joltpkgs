@@ -1,0 +1,13 @@
+task tomlplusplus.src {
+  use rule.http.get
+  http.url    = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz"
+  http.sha256 = "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155"
+  http.strip  = 1
+}
+
+# toml++ 3.4.0, a header-only TOML parser and serializer for C++.
+task tomlplusplus {
+  use rule.cmake
+  requires     = [tomlplusplus.src]
+  cmake.srcdir = tomlplusplus.src.download.dir
+}

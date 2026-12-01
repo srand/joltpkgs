@@ -1,0 +1,34 @@
+task harfbuzz.src {
+  use rule.http.get
+  http.url    = "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/15.1.0.tar.gz"
+  http.sha256 = "5c057929413b8664592fea67edea5c2c47b4ffb0bf5f4accb5164bc6acc69d94"
+  http.strip  = 1
+}
+
+# HarfBuzz 15.1.0, a text shaping engine. The headers are installed in
+# include/harfbuzz, which CMake and pkg-config projects find. C/C++ tasks
+# get include/ only.
+task harfbuzz {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.meson {
+    use host.rm
+    use host.python3
+  }
+  requires      = [harfbuzz.src, freetype { pic = true, shared = shared }]
+  meson.srcdir  = harfbuzz.src.download.dir
+  meson.shared  = shared
+  meson.options = [
+    "cairo=disabled",
+    "chafa=disabled",
+    "docs=disabled",
+    "freetype=enabled",
+    "glib=disabled",
+    "gobject=disabled",
+    "icu=disabled",
+    "introspection=disabled",
+    "tests=disabled",
+    "utilities=disabled",
+  ]
+  meson.libs    = ["harfbuzz"]
+}

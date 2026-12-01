@@ -1,0 +1,25 @@
+task eigen.src {
+  use rule.http.get
+  http.url    = "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz"
+  http.sha256 = "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec"
+  http.strip  = 1
+}
+
+# Eigen 5.0.1, a header-only C++ template library for linear algebra.
+# The headers are installed in include/eigen3, which CMake and pkg-config
+# projects find. C/C++ tasks get include/ only and include <eigen3/Eigen/...>.
+task eigen {
+  use rule.cmake
+  requires     = [eigen.src]
+  cmake.srcdir = eigen.src.download.dir
+  # BLAS and LAPACK need a Fortran compiler.
+  cmake.options = [
+    "BUILD_TESTING=OFF",
+    "EIGEN_BUILD_BLAS=OFF",
+    "EIGEN_BUILD_DEMOS=OFF",
+    "EIGEN_BUILD_DOC=OFF",
+    "EIGEN_BUILD_LAPACK=OFF",
+    "EIGEN_BUILD_PKGCONFIG=ON",
+    "EIGEN_BUILD_TESTING=OFF",
+  ]
+}

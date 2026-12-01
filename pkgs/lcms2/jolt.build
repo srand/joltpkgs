@@ -1,0 +1,26 @@
+task lcms2.src {
+  use rule.http.get
+  http.url    = "https://github.com/mm2/Little-CMS/archive/refs/tags/lcms2.20.tar.gz"
+  http.sha256 = "49908a4492fe7fc886517d636474bd953ebe698d38ecd3ee5862dfa308dd43ae"
+  http.strip  = 1
+}
+
+# Little CMS 2.20, a color management engine.
+task lcms2 {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.meson {
+    use host.rm
+  }
+  requires     = [lcms2.src]
+  meson.srcdir = lcms2.src.download.dir
+  meson.shared = shared
+  # The image libraries are only used by the utilities.
+  meson.options = ["jpeg=disabled", "tests=disabled", "tiff=disabled", "utils=false"]
+  meson.libs    = ["lcms2"]
+  switch shared {
+    case true {
+      export headers { defines = ["CMS_DLL"] }
+    }
+  }
+}

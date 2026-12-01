@@ -1,0 +1,14 @@
+task cli11.src {
+  use rule.http.get
+  http.url    = "https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz"
+  http.sha256 = "46eef3101da70852ec7af026e09d485ccee81813331c8c6052d39344443b83da"
+  http.strip  = 1
+}
+
+# CLI11 2.7.2, a header-only command line parser for C++.
+task cli11 {
+  use rule.cmake
+  requires      = [cli11.src]
+  cmake.srcdir  = cli11.src.download.dir
+  cmake.options = ["CLI11_BUILD_EXAMPLES=OFF", "CLI11_BUILD_TESTS=OFF"]
+}

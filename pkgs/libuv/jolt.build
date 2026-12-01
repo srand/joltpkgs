@@ -1,0 +1,25 @@
+task libuv.src {
+  use rule.http.get
+  http.url    = "https://github.com/libuv/libuv/archive/refs/tags/v1.53.0.tar.gz"
+  http.sha256 = "279f3f67a24bb9921fe999ca6cd5e332fade8d515873ef9ba054b70e70a31d9e"
+  http.strip  = 1
+}
+
+# libuv 1.53.0, cross-platform asynchronous I/O.
+task libuv {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libuv.src]
+  cmake.srcdir  = libuv.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    "BUILD_TESTING=OFF",
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "LIBUV_BUILD_BENCH=OFF",
+    shared ? "LIBUV_BUILD_SHARED=ON" : "LIBUV_BUILD_SHARED=OFF",
+  ]
+  cmake.libs    = ["uv"]
+}

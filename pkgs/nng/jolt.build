@@ -1,0 +1,27 @@
+task nng.src {
+  use rule.http.get
+  http.url    = "https://github.com/nanomsg/nng/archive/refs/tags/v2.1.0.tar.gz"
+  http.sha256 = "e2fdcdf126b530e331b4727812b710629cdb5d90d230ce8f080e2eb520299d8d"
+  http.strip  = 1
+}
+
+# NNG 2.1.0, a lightweight messaging library, the successor of nanomsg.
+# Without TLS support: legacy Jolt's tls parameter waits for the mbedtls
+# package.
+task nng {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [nng.src]
+  cmake.srcdir  = nng.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "NNG_ENABLE_TLS=OFF", "NNG_TESTS=OFF", "NNG_TOOLS=OFF"]
+  cmake.libs    = ["nng"]
+  switch shared {
+    case false {
+      export headers { defines = ["NNG_STATIC_LIB"] }
+    }
+  }
+}

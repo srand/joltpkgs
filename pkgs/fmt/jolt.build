@@ -1,0 +1,18 @@
+task fmt.src {
+  use rule.http.get
+  http.url    = "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz"
+  http.sha256 = "449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e"
+  http.strip  = 1
+}
+
+# {fmt} 12.2.1, a formatting library for C++.
+task fmt {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [fmt.src]
+  cmake.srcdir  = fmt.src.download.dir
+  cmake.shared  = shared
+  cmake.options = ["FMT_TEST=OFF"]
+  cmake.libs    = ["fmt"]
+}

@@ -1,0 +1,22 @@
+task yaml_cpp.src {
+  use rule.http.get
+  http.url    = "https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.9.0.tar.gz"
+  http.sha256 = "25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a"
+  http.strip  = 1
+}
+
+# yaml-cpp 0.9.0, a YAML parser and emitter for C++.
+task yaml_cpp {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [yaml_cpp.src]
+  cmake.srcdir  = yaml_cpp.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    "CMAKE_POLICY_VERSION_MINIMUM=3.5",
+    shared ? "YAML_BUILD_SHARED_LIBS=ON" : "YAML_BUILD_SHARED_LIBS=OFF",
+    "YAML_BUILD_TOOLS=OFF",
+  ]
+  cmake.libs    = ["yaml-cpp"]
+}

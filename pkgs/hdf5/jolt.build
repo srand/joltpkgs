@@ -1,0 +1,18 @@
+task hdf5.src {
+  use rule.http.get
+  http.url    = "https://github.com/HDFGroup/hdf5/archive/refs/tags/2.2.0.tar.gz"
+  http.sha256 = "5b8d75125ae7b4fef55d3b39e8d3dbfd238cdf63b6518afd67fa69ac80f06542"
+  http.strip  = 1
+}
+
+# HDF5 2.2.0, a library and file format for storing scientific data.
+# Built as shared libraries, which CMake and pkg-config projects find in the
+# installed tree. cmake.libs isn't set yet: C/C++ tasks that require hdf5
+# get its headers but link none of its libraries.
+task hdf5 {
+  use rule.cmake
+  requires      = [hdf5.src]
+  cmake.srcdir  = hdf5.src.download.dir
+  cmake.shared  = true
+  cmake.options = ["HDF5_BUILD_EXAMPLES=OFF"]
+}

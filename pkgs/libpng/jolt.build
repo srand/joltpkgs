@@ -1,0 +1,24 @@
+task libpng.src {
+  use rule.http.get
+  http.url    = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz"
+  http.sha256 = "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5"
+  http.strip  = 1
+}
+
+# libpng 1.6.59, the PNG reference library.
+task libpng {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libpng.src, virtual.zlib { pic = pic, shared = shared }]
+  cmake.srcdir  = libpng.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "PNG_TESTS=OFF", "PNG_TOOLS=OFF"]
+  cmake.libs    = ["png16"]
+  switch shared {
+    case true { cmake.options += ["PNG_SHARED=ON", "PNG_STATIC=OFF"] }
+    case false { cmake.options += ["PNG_SHARED=OFF", "PNG_STATIC=ON"] }
+  }
+}

@@ -1,0 +1,25 @@
+task wolfssl.src {
+  use rule.http.get
+  http.url    = "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz"
+  http.sha256 = "7256bfc89b183a75183806c7debfa203443873b0b4a562e1b80d68e01b45ac57"
+  http.strip  = 1
+}
+
+# wolfSSL 5.9.4, an embedded TLS library.
+task wolfssl {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [wolfssl.src]
+  cmake.srcdir  = wolfssl.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "WOLFSSL_CRYPT_TESTS=no", "WOLFSSL_EXAMPLES=no"]
+  cmake.libs    = ["wolfssl"]
+  switch shared {
+    case false {
+      export archive { libs = ["m"] }
+    }
+  }
+}

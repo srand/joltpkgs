@@ -1,0 +1,31 @@
+task libwebp.src {
+  use rule.http.get
+  http.url    = "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz"
+  http.sha256 = "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136"
+  http.strip  = 1
+}
+
+# libwebp 1.6.0, the WebP image codec.
+task libwebp {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libwebp.src]
+  cmake.srcdir  = libwebp.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "WEBP_BUILD_ANIM_UTILS=OFF",
+    "WEBP_BUILD_CWEBP=OFF",
+    "WEBP_BUILD_DWEBP=OFF",
+    "WEBP_BUILD_EXTRAS=OFF",
+    "WEBP_BUILD_GIF2WEBP=OFF",
+    "WEBP_BUILD_IMG2WEBP=OFF",
+    "WEBP_BUILD_VWEBP=OFF",
+    "WEBP_BUILD_WEBPINFO=OFF",
+    "WEBP_BUILD_WEBPMUX=OFF",
+  ]
+  cmake.libs    = ["webpdemux", "webpmux", "webp", "sharpyuv"]
+}

@@ -1,0 +1,22 @@
+task libyajl.src {
+  use rule.http.get
+  http.url    = "https://github.com/lloyd/yajl/archive/refs/tags/2.1.0.tar.gz"
+  http.sha256 = "3fb73364a5a30efe615046d07e6db9d09fd2b41c763c5f7d3bfb121cd5c5ac5a"
+  http.strip  = 1
+}
+
+# YAJL 2.1.0, a JSON parser and generator library in C.
+# The project always builds a static (yajl_s) and a shared (yajl) library.
+task libyajl {
+  # Use the shared library.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libyajl.src]
+  cmake.srcdir  = libyajl.src.download.dir
+  cmake.shared  = shared
+  cmake.options = ["CMAKE_POLICY_VERSION_MINIMUM=3.5"]
+  switch shared {
+    case true { cmake.libs = ["yajl"] }
+    case false { cmake.libs = ["yajl_s"] }
+  }
+}

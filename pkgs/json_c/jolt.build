@@ -1,0 +1,24 @@
+task json_c.src {
+  use rule.http.get
+  http.url    = "https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz"
+  http.sha256 = "37ad0249902e301bd9052bf712e511fcc6acff4ecaad4b5900aad9ce564e26de"
+  http.strip  = 1
+}
+
+# json-c 0.19, a JSON implementation in C.
+task json_c {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [json_c.src]
+  cmake.srcdir  = json_c.src.download.dir
+  cmake.shared  = shared
+  cmake.options = ["BUILD_APPS=OFF", "BUILD_TESTING=OFF", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "DISABLE_WERROR=ON"]
+  cmake.libs    = ["json-c"]
+  switch shared {
+    case true { cmake.options += ["BUILD_STATIC_LIBS=OFF"] }
+    case false { cmake.options += ["BUILD_STATIC_LIBS=ON"] }
+  }
+}

@@ -1,0 +1,14 @@
+task cxxopts.src {
+  use rule.http.get
+  http.url    = "https://github.com/jarro2783/cxxopts/archive/refs/tags/v3.3.1.tar.gz"
+  http.sha256 = "3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072"
+  http.strip  = 1
+}
+
+# cxxopts 3.3.1, a header-only command line option parser for C++.
+task cxxopts {
+  use rule.cmake
+  requires      = [cxxopts.src]
+  cmake.srcdir  = cxxopts.src.download.dir
+  cmake.options = ["CXXOPTS_BUILD_EXAMPLES=OFF", "CXXOPTS_BUILD_TESTS=OFF"]
+}

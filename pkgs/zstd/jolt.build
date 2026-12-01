@@ -1,0 +1,25 @@
+task zstd.src {
+  use rule.http.get
+  http.url    = "https://github.com/facebook/zstd/archive/ebc93b0c9162861d0195e81c757d5cf40ec626e3.tar.gz"
+  http.sha256 = "9189f5b49b7d403fac2fd503b6a00a7215aa9eaa6187f840cbabfc062a41df5c"
+  http.strip  = 1
+}
+
+# Zstandard at commit ebc93b0, a compression library.
+task zstd {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [zstd.src]
+  cmake.srcdir  = zstd.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "ZSTD_BUILD_TESTS=OFF"]
+  cmake.libs    = ["zstd"]
+  switch shared {
+    # The programs require the static library.
+    case true { cmake.options += ["ZSTD_BUILD_PROGRAMS=OFF", "ZSTD_BUILD_SHARED=ON", "ZSTD_BUILD_STATIC=OFF"] }
+    case false { cmake.options += ["ZSTD_BUILD_PROGRAMS=ON", "ZSTD_BUILD_SHARED=OFF", "ZSTD_BUILD_STATIC=ON"] }
+  }
+}

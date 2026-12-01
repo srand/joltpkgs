@@ -1,0 +1,26 @@
+task cjson.src {
+  use rule.http.get
+  http.url    = "https://github.com/DaveGamble/cJSON/archive/refs/tags/v1.7.19.tar.gz"
+  http.sha256 = "7fa616e3046edfa7a28a32d5f9eacfd23f92900fe1f8ccd988c1662f30454562"
+  http.strip  = 1
+}
+
+# cJSON 1.7.19, an ultralightweight JSON parser in ANSI C.
+task cjson {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [cjson.src]
+  cmake.srcdir  = cjson.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    "CMAKE_POLICY_VERSION_MINIMUM=3.5",
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "ENABLE_CJSON_TEST=OFF",
+    "ENABLE_CJSON_UNINSTALL=OFF",
+    "ENABLE_CUSTOM_COMPILER_FLAGS=OFF",
+  ]
+  cmake.libs    = ["cjson"]
+}

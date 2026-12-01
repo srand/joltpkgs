@@ -1,0 +1,15 @@
+task googlebenchmark.src {
+  use rule.http.get
+  http.url    = "https://github.com/google/benchmark/archive/refs/tags/v1.10.0.tar.gz"
+  http.sha256 = "acc5c7c0fbed855c4aaa2d7c3c36fb82b0c15c28f4e151e3f679c2fc0aa404af"
+  http.strip  = 1
+}
+
+# Google Benchmark 1.10.0, a microbenchmark library for C++.
+task google.benchmark {
+  use rule.cmake
+  requires      = [googlebenchmark.src]
+  cmake.srcdir  = googlebenchmark.src.download.dir
+  cmake.options = ["BENCHMARK_ENABLE_TESTING=OFF"]
+  cmake.libs    = ["benchmark"]
+}

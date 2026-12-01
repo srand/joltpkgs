@@ -1,0 +1,26 @@
+task nghttp2.src {
+  use rule.http.get
+  http.url    = "https://github.com/nghttp2/nghttp2/archive/refs/tags/v1.71.0.tar.gz"
+  http.sha256 = "81c3702fdaee37145c875cb6d1288698e4f755558341fc85335d9750fb718f33"
+  http.strip  = 1
+}
+
+# nghttp2 1.71.0, an HTTP/2 library in C.
+task nghttp2 {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [nghttp2.src]
+  cmake.srcdir  = nghttp2.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
+    "BUILD_TESTING=OFF",
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "ENABLE_DOC=OFF",
+    "ENABLE_LIB_ONLY=ON",
+  ]
+  cmake.libs    = ["nghttp2"]
+}

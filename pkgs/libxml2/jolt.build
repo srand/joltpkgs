@@ -1,0 +1,26 @@
+task libxml2.src {
+  use rule.http.get
+  http.url    = "https://gitlab.gnome.org/GNOME/libxml2/-/archive/v2.15.4/libxml2-v2.15.4.tar.gz"
+  http.sha256 = "a569ee9c59eabb197a0d5047046d757ee14c86fb2d4a734555b633cb5584ad25"
+  http.strip  = 1
+}
+
+# libxml2 2.15.4, an XML parser and toolkit.
+# The headers are installed in include/libxml2, which CMake and pkg-config
+# projects find. C/C++ tasks get include/ only.
+task libxml2 {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [libxml2.src]
+  cmake.srcdir = libxml2.src.download.dir
+  cmake.shared = shared
+  # Jobs have no Python for the bindings.
+  cmake.options = ["LIBXML2_WITH_ICONV=OFF", "LIBXML2_WITH_PYTHON=OFF"]
+  cmake.libs    = ["xml2"]
+  switch shared {
+    case false {
+      export archive { libs = ["m", "dl"] }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+task flatbuffers.src {
+  use rule.http.get
+  http.url    = "https://github.com/google/flatbuffers/archive/refs/tags/v25.12.19.tar.gz"
+  http.sha256 = "f81c3162b1046fe8b84b9a0dbdd383e24fdbcf88583b9cb6028f90d04d90696a"
+  http.strip  = 1
+}
+
+# FlatBuffers 25.12.19, a serialization library, and its compiler flatc.
+task flatbuffers {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires       = [flatbuffers.src]
+  cmake.srcdir   = flatbuffers.src.download.dir
+  cmake.shared   = shared
+  cmake.options  = ["FLATBUFFERS_BUILD_TESTS=OFF"]
+  cmake.libs     = ["flatbuffers"]
+  cmake.programs = ["flatc"]
+  switch shared {
+    case true { cmake.options += ["FLATBUFFERS_BUILD_FLATLIB=OFF", "FLATBUFFERS_BUILD_SHAREDLIB=ON"] }
+    case false { cmake.options += ["FLATBUFFERS_BUILD_FLATLIB=ON", "FLATBUFFERS_BUILD_SHAREDLIB=OFF"] }
+  }
+}

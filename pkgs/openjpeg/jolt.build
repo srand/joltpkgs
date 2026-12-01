@@ -1,0 +1,33 @@
+task openjpeg.src {
+  use rule.http.get
+  http.url    = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.4.tar.gz"
+  http.sha256 = "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a"
+  http.strip  = 1
+}
+
+# OpenJPEG 2.5.4, a JPEG 2000 codec library.
+# The headers are installed in include/openjpeg-2.5, which CMake and
+# pkg-config projects find. C/C++ tasks get include/ only.
+task openjpeg {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [openjpeg.src]
+  cmake.srcdir = openjpeg.src.download.dir
+  cmake.shared = shared
+  # The codec executables would use the machine's image libraries.
+  cmake.options = [
+    "BUILD_CODEC=OFF",
+    shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
+    "BUILD_TESTING=OFF",
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+  ]
+  cmake.libs    = ["openjp2"]
+  switch shared {
+    case false {
+      export headers { defines = ["OPJ_STATIC"] }
+    }
+  }
+}

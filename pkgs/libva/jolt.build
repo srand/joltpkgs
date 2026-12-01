@@ -1,0 +1,21 @@
+task libva.src {
+  use rule.http.get
+  http.url    = "https://github.com/intel/libva/archive/refs/tags/2.24.1.tar.gz"
+  http.sha256 = "0b4a3649ee8d683b9cce2ef094df4fb039d276c0cef7e49337c43d3b297b9f42"
+  http.strip  = 1
+}
+
+# libva 2.24.1, the Video Acceleration API, with its DRM backend. The X11,
+# GLX and Wayland backends wait for those packages.
+task libva {
+  # Build shared libraries.
+  param shared: bool = true
+  use rule.meson {
+    use host.rm
+  }
+  requires      = [libva.src, libdrm { shared = shared }]
+  meson.srcdir  = libva.src.download.dir
+  meson.shared  = shared
+  meson.options = ["with_glx=no", "with_wayland=no", "with_x11=no"]
+  meson.libs    = ["va-drm", "va"]
+}

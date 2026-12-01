@@ -1,0 +1,14 @@
+task doctest.src {
+  use rule.http.get
+  http.url    = "https://github.com/doctest/doctest/archive/refs/tags/v2.5.3.tar.gz"
+  http.sha256 = "174ebc4e769928959614789c5b4e9c3d0a0f81a62bb608756b127bfebfb21331"
+  http.strip  = 1
+}
+
+# doctest 2.5.3, a header-only C++ testing framework.
+task doctest {
+  use rule.cmake
+  requires      = [doctest.src]
+  cmake.srcdir  = doctest.src.download.dir
+  cmake.options = ["DOCTEST_WITH_MAIN_IN_STATIC_LIB=OFF", "DOCTEST_WITH_TESTS=OFF"]
+}

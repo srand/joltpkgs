@@ -1,0 +1,16 @@
+task libxslt.src {
+  use rule.http.get
+  http.url    = "https://gitlab.gnome.org/GNOME/libxslt/-/archive/v1.1.45/libxslt-v1.1.45.tar.gz"
+  http.sha256 = "4298285dfe7220ddfc1908e97b0cf3a67134e6d2d0f1af17c38220eba57477ab"
+  http.strip  = 1
+}
+
+# libxslt 1.1.45, an XSLT processor library.
+task libxslt {
+  use rule.cmake
+  requires     = [libxslt.src, libxml2]
+  cmake.srcdir = libxslt.src.download.dir
+  # Jobs have no Python for the bindings.
+  cmake.options = ["LIBXSLT_WITH_PYTHON=OFF"]
+  cmake.libs    = ["exslt", "xslt"]
+}

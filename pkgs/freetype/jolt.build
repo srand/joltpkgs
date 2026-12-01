@@ -1,0 +1,30 @@
+task freetype.src {
+  use rule.http.get
+  http.url    = "https://gitlab.freedesktop.org/freetype/freetype/-/archive/VER-2-15-0/freetype-VER-2-15-0.tar.gz"
+  http.sha256 = "87c7f1f8699b91e89f773f7dcfa505b044e1dae67f62a55d4e29c3afdcac4fb8"
+  http.strip  = 1
+}
+
+# FreeType 2.15.0, a font rendering library.
+# Requires libpng for PNG glyphs and zlib for compressed fonts. The headers
+# are installed in include/freetype2, which CMake and pkg-config projects
+# find. C/C++ tasks get include/ only.
+task freetype {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [freetype.src, libpng { pic = pic, shared = shared }, virtual.zlib { pic = pic, shared = shared }]
+  cmake.srcdir  = freetype.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "FT_DISABLE_BROTLI=ON",
+    "FT_DISABLE_BZIP2=ON",
+    "FT_DISABLE_HARFBUZZ=ON",
+    "FT_REQUIRE_PNG=ON",
+    "FT_REQUIRE_ZLIB=ON",
+  ]
+  cmake.libs    = ["freetype"]
+}

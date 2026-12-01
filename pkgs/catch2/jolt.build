@@ -1,0 +1,24 @@
+task catch2.src {
+  use rule.http.get
+  http.url    = "https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz"
+  http.sha256 = "d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d"
+  http.strip  = 1
+}
+
+# Catch2 3.16.1, a C++ test framework.
+# The Catch2 library, for test programs with their own main().
+task catch2 {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [catch2.src]
+  cmake.srcdir = catch2.src.download.dir
+  cmake.shared = shared
+  cmake.libs   = ["Catch2"]
+}
+
+# Catch2 with its main().
+task catch2.main : catch2 {
+  use rule.cmake
+  cmake.libs = ["Catch2Main", "Catch2"]
+}

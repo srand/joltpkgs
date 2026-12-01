@@ -1,0 +1,14 @@
+task magic_enum.src {
+  use rule.http.get
+  http.url    = "https://github.com/Neargye/magic_enum/archive/refs/tags/v0.9.8.tar.gz"
+  http.sha256 = "1e54959a3f3cb675938d858603ad69d0f3f7c82439fc2bf86d7232daec2bd10e"
+  http.strip  = 1
+}
+
+# magic_enum 0.9.8, header-only static reflection for enums in C++.
+task magic_enum {
+  use rule.cmake
+  requires      = [magic_enum.src]
+  cmake.srcdir  = magic_enum.src.download.dir
+  cmake.options = ["MAGIC_ENUM_OPT_BUILD_EXAMPLES=OFF", "MAGIC_ENUM_OPT_BUILD_TESTS=OFF"]
+}

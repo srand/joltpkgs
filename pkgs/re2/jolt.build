@@ -1,0 +1,22 @@
+task re2.src {
+  use rule.http.get
+  http.url    = "https://github.com/google/re2/archive/refs/tags/2025-11-05.tar.gz"
+  http.sha256 = "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67"
+  http.strip  = 1
+}
+
+# RE2 2025-11-05, a regular expression library.
+# C/C++ tasks don't link the Abseil libraries RE2 needs until abseil sets
+# cmake.libs; CMake and pkg-config projects find them in the installed trees.
+task re2 {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [re2.src, abseil { shared = shared }]
+  cmake.srcdir  = re2.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "RE2_BUILD_TESTING=OFF"]
+  cmake.libs    = ["re2"]
+}

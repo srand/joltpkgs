@@ -1,0 +1,20 @@
+task xz.src {
+  use rule.http.get
+  http.url    = "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4.tar.gz"
+  http.sha256 = "b6b34c52e672e810d339db14e0c10b5b6f5f67a30d8d05cdac5d8cb4d82f78d5"
+  http.strip  = 1
+}
+
+# XZ Utils 5.8.4: liblzma and the xz tools.
+task xz {
+  # Build with position independent code.
+  param pic: bool = true
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [xz.src]
+  cmake.srcdir  = xz.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+  cmake.libs    = ["lzma"]
+}

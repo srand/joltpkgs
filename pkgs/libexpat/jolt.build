@@ -1,0 +1,20 @@
+task libexpat.src {
+  use rule.http.get
+  http.url    = "https://github.com/libexpat/libexpat/releases/download/R_2_10_0/expat-2.10.0.tar.gz"
+  http.sha256 = "5466a341f9c692ef7a958a6881311be597f8e1ce345984cf78414f54793dea4c"
+  http.strip  = 1
+}
+
+# Expat 2.10.0, a stream-oriented XML parser library.
+task libexpat {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libexpat.src]
+  cmake.srcdir  = libexpat.src.download.dir
+  cmake.shared  = shared
+  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+  cmake.libs    = ["expat"]
+}

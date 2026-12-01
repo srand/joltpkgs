@@ -1,0 +1,19 @@
+task onetbb.src {
+  use rule.http.get
+  http.url    = "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2023.2.0.tar.gz"
+  http.sha256 = "80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c"
+  http.strip  = 1
+}
+
+# oneTBB 2023.2.0, oneAPI Threading Building Blocks, a library for task parallelism.
+task onetbb {
+  # Build shared libraries.
+  param shared: bool = true
+  use rule.cmake
+  requires     = [onetbb.src]
+  cmake.srcdir = onetbb.src.download.dir
+  cmake.shared = shared
+  # TBBBind would use the machine's hwloc.
+  cmake.options = ["TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON", "TBB_STRICT=OFF", "TBB_TEST=OFF"]
+  cmake.libs    = ["tbb", "tbbmalloc"]
+}

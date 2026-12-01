@@ -1,0 +1,42 @@
+task protobuf.src {
+  use rule.http.get
+  http.url    = "https://github.com/protocolbuffers/protobuf/archive/refs/tags/v36.2.tar.gz"
+  http.sha256 = "7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530"
+  http.strip  = 1
+}
+
+# Protocol Buffers 36.2: protoc and the protobuf libraries.
+# protoc, the headers and the installed tree. To link a library, require
+# protobuf.lib, protobuf.lib_lite or protobuf.lib_compiler. They don't link
+# the Abseil libraries protobuf needs until abseil sets cmake.libs; CMake and
+# pkg-config projects find everything in the installed trees.
+task protobuf {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires       = [protobuf.src, abseil { pic = pic, shared = shared }]
+  cmake.srcdir   = protobuf.src.download.dir
+  cmake.shared   = shared
+  cmake.options  = ["CMAKE_CXX_STANDARD=17", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "protobuf_BUILD_TESTS=OFF"]
+  cmake.programs = ["protoc"]
+}
+
+# The protobuf library.
+task protobuf.lib : protobuf {
+  use rule.cmake
+  cmake.libs = ["protobuf"]
+}
+
+# The protobuf lite library.
+task protobuf.lib_lite : protobuf {
+  use rule.cmake
+  cmake.libs = ["protobuf-lite"]
+}
+
+# The protobuf compiler library, libprotoc.
+task protobuf.lib_compiler : protobuf {
+  use rule.cmake
+  cmake.libs = ["protoc", "protobuf"]
+}

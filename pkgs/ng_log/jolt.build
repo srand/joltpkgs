@@ -1,0 +1,17 @@
+task ng_log.src {
+  use rule.http.get
+  http.url    = "https://github.com/ng-log/ng-log/archive/refs/tags/v0.8.4.tar.gz"
+  http.sha256 = "e154857d99d4ab6246a1bbde607ddb60f4bd6b1912c4f044a81f688cc89fcdd0"
+  http.strip  = 1
+}
+
+# ng-log 0.8.4, a C++ logging library, the successor of glog.
+task ng_log {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [ng_log.src]
+  cmake.srcdir = ng_log.src.download.dir
+  cmake.shared = shared
+  cmake.libs   = ["ng-log"]
+}

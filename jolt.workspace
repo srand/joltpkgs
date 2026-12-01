@@ -1,0 +1,23 @@
+# Package recipes ported from legacy Jolt's jolt.pkgs. A workspace that
+# includes this directory builds these tasks in its own configurations; the
+# config below is for building the packages on their own.
+workspace {
+  default_config = linux-amd64-gcc
+  rules          = "rules"
+  # gcc and the host programs the packages' builds run. Only the
+  # jolt.workspace at the root of a build counts: a workspace that includes
+  # this one provides them itself.
+  nix { shell = "shell.nix" }
+}
+
+config linux-amd64-clang {
+  os        = "linux"
+  arch      = "amd64"
+  toolchain = "gcc"
+}
+
+config linux-amd64-gcc {
+  os        = "linux"
+  arch      = "amd64"
+  toolchain = "gcc"
+}

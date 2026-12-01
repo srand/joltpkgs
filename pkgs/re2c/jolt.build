@@ -1,0 +1,14 @@
+task re2c.src {
+  use rule.http.get
+  http.url    = "https://github.com/skvadrik/re2c/archive/refs/tags/4.6.tar.gz"
+  http.sha256 = "39af7f5ccaa0b7cf8105fa59a02566b52bc8844e59982133165487ffd1cfc6cc"
+  http.strip  = 1
+}
+
+# re2c 4.6, a lexer generator.
+task re2c {
+  use rule.cmake
+  requires       = [re2c.src]
+  cmake.srcdir   = re2c.src.download.dir
+  cmake.programs = ["re2c"]
+}

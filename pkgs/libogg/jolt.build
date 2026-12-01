@@ -1,0 +1,18 @@
+task libogg.src {
+  use rule.http.get
+  http.url    = "https://github.com/xiph/ogg/archive/refs/tags/v1.3.6.tar.gz"
+  http.sha256 = "95b643da661155d79db9de2fca55daed3a8d491039829def246aacb3d9201c81"
+  http.strip  = 1
+}
+
+# libogg 1.3.6, the Ogg container format library.
+task libogg {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires      = [libogg.src]
+  cmake.srcdir  = libogg.src.download.dir
+  cmake.shared  = shared
+  cmake.options = ["CMAKE_POLICY_VERSION_MINIMUM=3.5"]
+  cmake.libs    = ["ogg"]
+}

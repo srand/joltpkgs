@@ -1,0 +1,22 @@
+task xerces_c.src {
+  use rule.http.get
+  http.url    = "https://github.com/apache/xerces-c/archive/refs/tags/v3.3.0.tar.gz"
+  http.sha256 = "0f28ea2d7a0a3824d326c8bc4be26a3bb01dde289663beb6f15b241f80cbd3ae"
+  http.strip  = 1
+}
+
+# Xerces-C++ 3.3.0, a validating XML parser.
+# CMake and pkg-config projects find the library in the installed tree.
+# cmake.libs isn't set yet: C/C++ tasks that require xerces_c get its
+# headers but don't link it.
+task xerces_c {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [xerces_c.src]
+  cmake.srcdir = xerces_c.src.download.dir
+  cmake.shared = shared
+  # curl and ICU would be found on the machine. ICU's headers also need
+  # C++17, and xerces-c uses C++14.
+  cmake.options = ["CMAKE_DISABLE_FIND_PACKAGE_CURL=ON", "CMAKE_DISABLE_FIND_PACKAGE_ICU=ON"]
+}

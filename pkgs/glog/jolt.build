@@ -1,0 +1,18 @@
+task glog.src {
+  use rule.http.get
+  http.url    = "https://github.com/google/glog/archive/refs/tags/v0.7.1.tar.gz"
+  http.sha256 = "00e4a87e87b7e7612f519a41e491f16623b12423620006f59f5688bfd8d13b08"
+  http.strip  = 1
+}
+
+# glog 0.7.1, a C++ logging library. It is deprecated and unmaintained: consider ng_log.
+task glog {
+  # Build shared libraries.
+  param shared: bool = true
+  use rule.cmake
+  requires      = [glog.src, gflags { shared = shared }]
+  cmake.srcdir  = glog.src.download.dir
+  cmake.shared  = shared
+  cmake.options = ["CMAKE_CXX_STANDARD=14"]
+  cmake.libs    = ["glog"]
+}

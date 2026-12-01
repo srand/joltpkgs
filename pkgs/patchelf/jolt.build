@@ -1,0 +1,14 @@
+task patchelf.src {
+  use rule.http.get
+  http.url    = "https://github.com/NixOS/patchelf/archive/refs/tags/0.19.2.tar.gz"
+  http.sha256 = "05e674fcc89ef3ffbd851266d063f45f13bd16facec9839a54d0095b930c6f07"
+  http.strip  = 1
+}
+
+# PatchELF 0.19.2, a utility to modify the dynamic linker and RPATH of ELF executables.
+task patchelf {
+  use rule.cmake
+  requires       = [patchelf.src]
+  cmake.srcdir   = patchelf.src.download.dir
+  cmake.programs = ["patchelf"]
+}

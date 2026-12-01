@@ -1,0 +1,17 @@
+task gflags.src {
+  use rule.http.get
+  http.url    = "https://github.com/gflags/gflags/archive/refs/tags/v2.3.1.tar.gz"
+  http.sha256 = "1b5e0648d7b94021895086e65479b4eaca7935eecfffd7dd9512eb576181c53d"
+  http.strip  = 1
+}
+
+# gflags 2.3.1, a C++ library for command line flags.
+task gflags {
+  # Build shared libraries.
+  param shared: bool = true
+  use rule.cmake
+  requires     = [gflags.src]
+  cmake.srcdir = gflags.src.download.dir
+  cmake.shared = shared
+  cmake.libs   = ["gflags"]
+}

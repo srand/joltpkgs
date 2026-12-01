@@ -1,0 +1,17 @@
+task jsoncpp.src {
+  use rule.http.get
+  http.url    = "https://github.com/open-source-parsers/jsoncpp/archive/refs/tags/1.9.8.tar.gz"
+  http.sha256 = "51828cf3574281d2b79ec2a1c56a9e4c20cc1103711321ea96384cffb8d2d904"
+  http.strip  = 1
+}
+
+# JsonCpp 1.9.8, a C++ library for JSON.
+task jsoncpp {
+  # Build tests.
+  param tests: bool = false
+  use rule.cmake
+  requires      = [jsoncpp.src]
+  cmake.srcdir  = jsoncpp.src.download.dir
+  cmake.options = [tests ? "JSONCPP_WITH_TESTS=ON" : "JSONCPP_WITH_TESTS=OFF"]
+  cmake.libs    = ["jsoncpp"]
+}

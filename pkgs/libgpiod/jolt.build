@@ -1,0 +1,35 @@
+task libgpiod.src {
+  use rule.http.get
+  http.url    = "https://github.com/brgl/libgpiod/archive/refs/tags/v2.3.2.tar.gz"
+  http.sha256 = "ca9bf015b809bd2b368557fa6401527f4be139fa4b23028b4214bf364139cafd"
+  http.strip  = 1
+}
+
+# libgpiod 2.3.2, the library and tools for the GPIO character device of
+# Linux, with its C++ bindings.
+task libgpiod {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.meson {
+    use host.rm
+    use host.python3
+  }
+  requires     = [libgpiod.src]
+  meson.srcdir = libgpiod.src.download.dir
+  meson.shared = shared
+  # Features that are enabled when found would use libraries of the
+  # machine: libedit (interactive gpioset) and GLib (GObject bindings,
+  # D-Bus).
+  meson.options  = [
+    "bindings-cxx=enabled",
+    "bindings-glib=disabled",
+    "dbus=disabled",
+    "gpioset-interactive=disabled",
+    "introspection=disabled",
+    "systemd=disabled",
+    "tests=disabled",
+    "tools=enabled",
+  ]
+  meson.libs     = ["gpiodcxx", "gpiod"]
+  meson.programs = ["gpiodetect", "gpioinfo", "gpioget", "gpioset", "gpiomon", "gpionotify"]
+}

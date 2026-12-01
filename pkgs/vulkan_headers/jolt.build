@@ -1,0 +1,14 @@
+task vulkan_headers.src {
+  use rule.http.get
+  http.url    = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.368.tar.gz"
+  http.sha256 = "5c5c6f64fcce28a24cc934143a048707af036a858e4ed11d7f71fe016006ecda"
+  http.strip  = 1
+}
+
+# Vulkan-Headers 1.4.368, the Vulkan header files and API registry.
+task vulkan_headers {
+  use rule.cmake
+  requires      = [vulkan_headers.src]
+  cmake.srcdir  = vulkan_headers.src.download.dir
+  cmake.options = ["VULKAN_HEADERS_ENABLE_MODULE=OFF", "VULKAN_HEADERS_ENABLE_TESTS=OFF"]
+}

@@ -1,0 +1,17 @@
+task pugixml.src {
+  use rule.http.get
+  http.url    = "https://github.com/zeux/pugixml/archive/refs/tags/v1.16.tar.gz"
+  http.sha256 = "357bcab8877dc9943f355d3a72daba1b053238ba955f50fa81586afb65090219"
+  http.strip  = 1
+}
+
+# pugixml 1.16, a light-weight C++ XML processing library.
+task pugixml {
+  # Build shared libraries.
+  param shared: bool = false
+  use rule.cmake
+  requires     = [pugixml.src]
+  cmake.srcdir = pugixml.src.download.dir
+  cmake.shared = shared
+  cmake.libs   = ["pugixml"]
+}
