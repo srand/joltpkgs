@@ -1,0 +1,23 @@
+task libffi.src {
+  use rule.http.get {
+    url    = "https://github.com/libffi/libffi/releases/download/v3.8.1/libffi-3.8.1.tar.gz"
+    sha256 = "81e879c094cc5ec3186c48510c6385ac6b3e866192e8bc71a35245703757ee40"
+    strip  = 1
+  }
+}
+
+# libffi 3.8.1, a portable foreign function interface library.
+task libffi {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libffi.src]
+  use rule.autotools {
+    srcdir = libffi.src.download.dir
+    shared = shared
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--disable-docs", "--disable-multi-os-directory", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    libs   = ["ffi"]
+  }
+}

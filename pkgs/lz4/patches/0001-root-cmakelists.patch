@@ -1,0 +1,12 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+new file mode 100644
+index 0000000..5aa5d58
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,6 @@
++# Jolt stages only the directory that cmake.srcdir names, so the project in
++# build/cmake, which reads its sources from the directories above it, is built
++# from here.
++cmake_minimum_required(VERSION 3.10)
++project(lz4_jolt LANGUAGES NONE)
++add_subdirectory(build/cmake)

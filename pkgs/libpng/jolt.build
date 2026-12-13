@@ -11,12 +11,24 @@ task libpng {
   param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [libpng.src, virtual.zlib { pic = pic, shared = shared }]
-  cmake.srcdir  = libpng.src.download.dir
-  cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "PNG_TESTS=OFF", "PNG_TOOLS=OFF"]
-  cmake.libs    = ["png16"]
+
+  requires = [libpng.src, virtual.zlib { pic = pic, shared = shared }]
+
+  # A post-build step links libpng.a or libpng.so to the library, a file that
+  # isn't an output of the edge that runs it, so the edge job doesn't keep it:
+  # the patch leaves the links out. png16 and libpng16.pc stay.
+  p = use rule.patch {
+    dir     = libpng.src.download.dir
+    patches = ["patches/0001-no-unversioned-library-links.patch"]
+  }
+
+  use rule.cmake {
+    srcdir  = p.dir
+    shared  = shared
+    options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "PNG_TESTS=OFF", "PNG_TOOLS=OFF"]
+    libs    = ["png16"]
+  }
+
   switch shared {
     case true { cmake.options += ["PNG_SHARED=ON", "PNG_STATIC=OFF"] }
     case false { cmake.options += ["PNG_SHARED=OFF", "PNG_STATIC=ON"] }

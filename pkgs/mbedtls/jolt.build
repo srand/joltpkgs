@@ -1,0 +1,34 @@
+# Release tarballs include the TF-PSA-Crypto submodule and the generated
+# files, which git checkouts generate with Python and Jinja.
+task mbedtls.src {
+  use rule.http.get {
+    url    = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.2.0/mbedtls-4.2.0.tar.bz2"
+    sha256 = "2bed9d713b4668f76553b097e72b8aa30bc8f112a940d7ae228d524bbde6ffea"
+    strip  = 1
+  }
+}
+
+# Mbed TLS 4.2.0, a TLS and cryptography library for embedded systems.
+task mbedtls {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+
+  requires = [mbedtls.src]
+
+  use rule.cmake {
+    srcdir  = mbedtls.src.download.dir
+    shared  = shared
+    options = [
+      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      "ENABLE_PROGRAMS=OFF",
+      "ENABLE_TESTING=OFF",
+      "GEN_FILES=OFF",
+      "MBEDTLS_FATAL_WARNINGS=OFF",
+      shared ? "USE_SHARED_MBEDTLS_LIBRARY=ON" : "USE_SHARED_MBEDTLS_LIBRARY=OFF",
+      shared ? "USE_STATIC_MBEDTLS_LIBRARY=OFF" : "USE_STATIC_MBEDTLS_LIBRARY=ON",
+    ]
+    libs    = ["mbedtls", "mbedx509", "tfpsacrypto"]
+  }
+}

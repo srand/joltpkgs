@@ -1,0 +1,13 @@
+task cista.src {
+  use rule.http.get {
+    url    = "https://github.com/felixguendling/cista/archive/refs/tags/v0.16.tar.gz"
+    sha256 = "55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e"
+    strip  = 1
+  }
+}
+
+# cista 0.16, header-only serialization and reflection for C++17.
+task cista {
+  requires = [cista.src]
+  export headers { incpaths = [cista.src.download.dir / "include"] }
+}

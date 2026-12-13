@@ -1,6 +1,8 @@
 # A shell with what Jolt needs to build the packages (jolt.workspace): gcc,
-# the builtin host programs cmake, ninja, make and meson, and the host
-# programs of rules/hosts.rules (rm, sed, nm, python3).
+# the builtin host programs cmake, ninja, make and meson, perl and the
+# autotools (autoconf, automake, libtool, m4) that rule.autotools uses, and
+# the host programs of rules/hosts.rules (rm, sed, nm, python3, gperf, nasm,
+# uname).
 #
 #   jolt build zlib          # inside nix-shell or not
 #
@@ -37,6 +39,15 @@ let
     chmod +x $out/bin/meson
   '';
 
+  # automake whose aclocal finds libtool's macros. Nix's finds them through
+  # ACLOCAL_PATH, which jobs don't get; aclocal also reads the directories
+  # that dirlist in its system directory names.
+  automake = pkgs.automake.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      echo ${pkgs.libtool}/share/aclocal > $out/share/aclocal/dirlist
+    '';
+  });
+
   # Only the tools' programs go on PATH, so that their libraries and headers
   # stay out of the compiler's flags. nix-store reports the store paths of
   # the shell's toolchain: the build's environment is this shell's, dumped
@@ -44,7 +55,9 @@ let
   # machine.
   tools = pkgs.runCommand "joltpkgs-host-tools" { } ''
     mkdir -p $out/bin
-    for p in ${pkgs.cmake} ${pkgs.ninja} ${pkgs.gnumake} ${meson}; do
+    for p in ${pkgs.cmake} ${pkgs.ninja} ${pkgs.gnumake} ${meson} \
+      ${pkgs.perl} ${pkgs.autoconf} ${automake} ${pkgs.libtool} ${pkgs.gnum4} ${pkgs.gperf} \
+      ${pkgs.nasm}; do
       ln -s $p/bin/* $out/bin/
     done
     ln -s ${python}/bin/python3 $out/bin/
@@ -57,6 +70,7 @@ pkgs.mkShell {
   # use them.
   packages = [
     tools
+    pkgs.clang
     pkgs.coreutils
     pkgs.gnused
   ];

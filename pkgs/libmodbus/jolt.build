@@ -1,0 +1,28 @@
+task libmodbus.src {
+  use rule.http.get {
+    url    = "https://github.com/stephane/libmodbus/releases/download/v3.2.0/libmodbus-3.2.0.tar.gz"
+    sha256 = "72239f319b9b8483e3d393c5a60865d734fcff18a8abbb2486e389834a2f6ef1"
+    strip  = 1
+  }
+}
+
+# libmodbus 3.2.0, a Modbus library. C/C++ tasks get include/modbus besides
+# include/, as pkg-config projects do.
+task libmodbus {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libmodbus.src]
+  r = use rule.autotools {
+    srcdir = libmodbus.src.download.dir
+    shared = shared
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--disable-tests", pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    libs   = ["modbus"]
+  }
+
+  export headers { incpaths += [r.install / "include/modbus"] }
+}

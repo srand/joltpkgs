@@ -1,4 +1,4 @@
-task nlohmann_json.src {
+task nlohmann.json.src {
   use rule.http.get
   http.url    = "https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz"
   http.sha256 = "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
@@ -8,7 +8,7 @@ task nlohmann_json.src {
 # JSON for Modern C++ 3.12.0, a header-only JSON library.
 task nlohmann.json {
   use rule.cmake
-  requires      = [nlohmann_json.src]
-  cmake.srcdir  = nlohmann_json.src.download.dir
+  requires      = [nlohmann.json.src]
+  cmake.srcdir  = nlohmann.json.src.download.dir
   cmake.options = ["JSON_BuildTests=OFF"]
 }

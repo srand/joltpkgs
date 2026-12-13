@@ -1,0 +1,18 @@
+task gperf.src {
+  use rule.http.get {
+    url    = "https://ftpmirror.gnu.org/gperf/gperf-3.3.tar.gz"
+    sha256 = "fd87e0aba7e43ae054837afd6cd4db03a3f2693deb3619085e6ed9d8d9604ad8"
+    strip  = 1
+  }
+}
+
+# GNU gperf 3.3, a perfect hash function generator.
+task gperf {
+  requires = [gperf.src]
+  use rule.autotools {
+    srcdir   = gperf.src.download.dir
+    cflags   = ["-O2"]
+    cxxflags = ["-O2"]
+    programs = ["gperf"]
+  }
+}

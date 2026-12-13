@@ -6,14 +6,13 @@ task openjpeg.src {
 }
 
 # OpenJPEG 2.5.4, a JPEG 2000 codec library.
-# The headers are installed in include/openjpeg-2.5, which CMake and
-# pkg-config projects find. C/C++ tasks get include/ only.
+# C/C++ tasks get include/openjpeg-2.5, as CMake and pkg-config projects do.
 task openjpeg {
   # Build with position independent code.
   param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+  r = use rule.cmake
   requires     = [openjpeg.src]
   cmake.srcdir = openjpeg.src.download.dir
   cmake.shared = shared
@@ -30,4 +29,6 @@ task openjpeg {
       export headers { defines = ["OPJ_STATIC"] }
     }
   }
+
+  export headers { incpaths = [r.install / "include/openjpeg-2.5"] }
 }

@@ -1,0 +1,20 @@
+task libfastjson.src {
+  use rule.http.get {
+    url    = "https://github.com/rsyslog/libfastjson/archive/refs/tags/v1.2609.0.tar.gz"
+    sha256 = "773f9fef016327123dc0f16da6188c7dcc91dd56b9ef2b883cb4e8fd7c4b0f97"
+    strip  = 1
+  }
+}
+
+# libfastjson 1.2609.0, rsyslog's fast JSON library, forked from json-c.
+task libfastjson {
+  requires = [libfastjson.src]
+  use rule.autotools {
+    srcdir = libfastjson.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args      = ["lt_cv_sys_max_cmd_len=1572864"]
+    cflags    = ["-O2"]
+    pkgconfig = ["libfastjson"]
+  }
+}

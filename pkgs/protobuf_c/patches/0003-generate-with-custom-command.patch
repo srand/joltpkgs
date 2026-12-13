@@ -1,0 +1,32 @@
+diff --git a/build-cmake/CMakeLists.txt b/build-cmake/CMakeLists.txt
+index 83526e5..623d96f 100644
+--- a/build-cmake/CMakeLists.txt
++++ b/build-cmake/CMakeLists.txt
+@@ -152,23 +152,20 @@ if(BUILD_PROTOC)
+   set(CMAKE_CXX_STANDARD_REQUIRED ON)
+   set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+-  add_custom_target(
+-    protoc-generated-files
++  add_custom_command(
++    OUTPUT protobuf-c/protobuf-c.pb.cc protobuf-c/protobuf-c.pb.h
+     COMMAND
+-      ${CMAKE_COMMAND} -E env PATH="${OS_PATH_VARIABLE}"
+       ${PROTOBUF_PROTOC_EXECUTABLE} --cpp_out ${CMAKE_CURRENT_BINARY_DIR}
+       -I${MAIN_DIR} -I${PROTOBUF_INCLUDE_DIR}
+       ${MAIN_DIR}/protobuf-c/protobuf-c.proto
++    DEPENDS ${MAIN_DIR}/protobuf-c/protobuf-c.proto
+     COMMENT Running
+-    protoc on ${MAIN_DIR}/protobuf-c/protobuf-c.proto
+-    BYPRODUCTS protobuf-c/protobuf-c.pb.cc protobuf-c/protobuf-c.pb.h
+-    SOURCES ${MAIN_DIR}/protobuf-c/protobuf-c.proto)
++    protoc on ${MAIN_DIR}/protobuf-c/protobuf-c.proto)
+ 
+   file(GLOB PROTOC_GEN_C_SRC ${MAIN_DIR}/protoc-gen-c/*.cc)
+   add_executable(
+     protoc-gen-c
+     ${PROTOC_GEN_C_SRC} ${CMAKE_CURRENT_BINARY_DIR}/protobuf-c/protobuf-c.pb.cc)
+-  add_dependencies(protoc-gen-c protoc-generated-files)
+   target_include_directories(
+     protoc-gen-c PUBLIC $<BUILD_INTERFACE:${MAIN_DIR}>
+                         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)

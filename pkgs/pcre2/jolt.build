@@ -1,0 +1,50 @@
+task pcre2.src {
+  use rule.http.get {
+    url    = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
+    sha256 = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
+    strip  = 1
+  }
+}
+
+# PCRE2 10.49, Perl compatible regular expressions for 8, 16 and 32-bit code
+# units. pcre2grep reads zlib-compressed files; bzip2 support waits for the
+# bzip2 package.
+task pcre2 {
+  # Enable just-in-time compilation.
+  param jit: bool = true
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+
+  requires = [pcre2.src, virtual.zlib { pic = pic, shared = shared }]
+
+  # The project removes copies of config.h and pcre2.h from its source
+  # directory, which the sandbox forbids: the release tarball has none.
+  p = use rule.patch {
+    dir     = pcre2.src.download.dir
+    patches = ["patches/0001-keep-source-dir.patch"]
+  }
+
+  use rule.cmake {
+    srcdir  = p.dir
+    shared  = shared
+    options = [
+      shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
+      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      "PCRE2_BUILD_PCRE2_16=ON",
+      "PCRE2_BUILD_PCRE2_32=ON",
+      "PCRE2_BUILD_TESTS=OFF",
+      jit ? "PCRE2_SUPPORT_JIT=ON" : "PCRE2_SUPPORT_JIT=OFF",
+      "PCRE2_SUPPORT_LIBBZ2=OFF",
+      "PCRE2_SUPPORT_LIBZ=ON",
+    ]
+    libs    = ["pcre2-posix", "pcre2-8", "pcre2-16", "pcre2-32"]
+  }
+
+  switch shared {
+    case false {
+      export headers { defines = ["PCRE2_STATIC"] }
+    }
+  }
+}

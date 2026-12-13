@@ -1,0 +1,32 @@
+task gmp.src {
+  use rule.http.get {
+    url    = "https://ftpmirror.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz"
+    sha256 = "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+    strip  = 1
+  }
+}
+
+# GMP 6.3.0, the GNU multiple precision arithmetic library, static and with
+# position independent code.
+task gmp {
+  requires = [gmp.src]
+
+  # The libtool of configure runs /usr/bin/file on a test object, to tell a
+  # 32-bit x86_64 Linux from a 64-bit one, which the sandbox forbids; the
+  # patch skips it. Newer libtool doesn't ask.
+  p = use rule.patch {
+    dir     = gmp.src.download.dir
+    patches = ["patches/0001-no-usr-bin-file.patch"]
+  }
+
+  use rule.autotools {
+    use host.m4
+    srcdir = p.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    # GMP 6.3.0 doesn't compile as C23, GCC 15's default.
+    cflags = ["-O2", "-std=gnu17"]
+    libs   = ["gmp"]
+  }
+}

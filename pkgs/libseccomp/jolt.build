@@ -1,0 +1,22 @@
+task libseccomp.src {
+  use rule.http.get {
+    url    = "https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz"
+    sha256 = "501f66c667225d53791b97e1d7cf85ab764c297d04881f60f38f451c4b0ee1be"
+    strip  = 1
+  }
+}
+
+# libseccomp 2.6.1, an interface to the Linux kernel's syscall filtering.
+task libseccomp {
+  requires = [libseccomp.src]
+  use rule.autotools {
+    # configure looks for gperf on PATH.
+    use host.gperf
+    srcdir = libseccomp.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args      = ["lt_cv_sys_max_cmd_len=1572864"]
+    cflags    = ["-O2"]
+    pkgconfig = ["libseccomp"]
+  }
+}

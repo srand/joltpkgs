@@ -6,10 +6,10 @@ task eigen.src {
 }
 
 # Eigen 5.0.1, a header-only C++ template library for linear algebra.
-# The headers are installed in include/eigen3, which CMake and pkg-config
-# projects find. C/C++ tasks get include/ only and include <eigen3/Eigen/...>.
+# C/C++ tasks get include/eigen3, as CMake and pkg-config projects do, and
+# include <Eigen/...>.
 task eigen {
-  use rule.cmake
+  r = use rule.cmake
   requires     = [eigen.src]
   cmake.srcdir = eigen.src.download.dir
   # BLAS and LAPACK need a Fortran compiler.
@@ -22,4 +22,6 @@ task eigen {
     "EIGEN_BUILD_PKGCONFIG=ON",
     "EIGEN_BUILD_TESTING=OFF",
   ]
+
+  export headers { incpaths = [r.install / "include/eigen3"] }
 }

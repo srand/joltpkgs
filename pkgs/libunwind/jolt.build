@@ -1,0 +1,20 @@
+task libunwind.src {
+  use rule.http.get {
+    url    = "https://github.com/libunwind/libunwind/releases/download/v1.8.3/libunwind-1.8.3.tar.gz"
+    sha256 = "be30d910e67f58d82e753231f1357f326a1a088acf126b21ff77e60aab19b90b"
+    strip  = 1
+  }
+}
+
+# libunwind 1.8.3, a library to determine the call chain of a program.
+task libunwind {
+  requires = [libunwind.src]
+  use rule.autotools {
+    srcdir = libunwind.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args      = ["--disable-documentation", "--disable-tests", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags    = ["-O2"]
+    pkgconfig = ["libunwind", "libunwind-generic", "libunwind-coredump", "libunwind-ptrace", "libunwind-setjmp"]
+  }
+}

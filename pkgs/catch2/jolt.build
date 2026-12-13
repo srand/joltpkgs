@@ -10,8 +10,10 @@ task catch2.src {
 task catch2 {
   # Build shared libraries.
   param shared: bool = false
+
+  requires = [catch2.src]
+
   use rule.cmake
-  requires     = [catch2.src]
   cmake.srcdir = catch2.src.download.dir
   cmake.shared = shared
   cmake.libs   = ["Catch2"]

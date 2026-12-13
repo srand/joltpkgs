@@ -14,3 +14,14 @@ host nm
 host python3 {
   dirs = ["../lib/python3*"]
 }
+
+# GNU gperf, for projects whose configure looks for it on PATH (libseccomp).
+# The gperf package can't be granted that way: rule.autotools puts no
+# dependency's programs on PATH.
+host gperf
+
+# NASM, for the SIMD code of libjpeg-turbo.
+host nasm
+
+# uname, from which CMake takes the processor (CMAKE_SYSTEM_PROCESSOR).
+host uname

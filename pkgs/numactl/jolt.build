@@ -1,0 +1,34 @@
+task numactl.src {
+  use rule.http.get {
+    url    = "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz"
+    sha256 = "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884"
+    strip  = 1
+  }
+}
+
+# numactl 2.0.19: libnuma, the NUMA policy library, and the numactl
+# program.
+task numactl {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [numactl.src]
+
+  # The libtool of configure runs /usr/bin/file on a test object, to tell a
+  # 32-bit x86_64 Linux from a 64-bit one, which the sandbox forbids; the
+  # patch skips it. Newer libtool doesn't ask.
+  p = use rule.patch {
+    dir     = numactl.src.download.dir
+    patches = ["patches/0001-no-usr-bin-file.patch"]
+  }
+
+  use rule.autotools {
+    srcdir = p.dir
+    shared = shared
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args     = ["lt_cv_sys_max_cmd_len=1572864"]
+    cflags   = ["-O2"]
+    libs     = ["numa"]
+    programs = ["numactl"]
+  }
+}

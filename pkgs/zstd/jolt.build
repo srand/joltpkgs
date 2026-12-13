@@ -15,11 +15,15 @@ task zstd {
   requires      = [zstd.src]
   cmake.srcdir  = zstd.src.download.dir
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "ZSTD_BUILD_TESTS=OFF"]
+  cmake.options = [
+    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    # The programs' custom targets (zstdcat and the other links, the man
+    # pages) write files that the edges don't declare; the task exports no
+    # programs.
+    "ZSTD_BUILD_PROGRAMS=OFF",
+    shared ? "ZSTD_BUILD_SHARED=ON" : "ZSTD_BUILD_SHARED=OFF",
+    shared ? "ZSTD_BUILD_STATIC=OFF" : "ZSTD_BUILD_STATIC=ON",
+    "ZSTD_BUILD_TESTS=OFF",
+  ]
   cmake.libs    = ["zstd"]
-  switch shared {
-    # The programs require the static library.
-    case true { cmake.options += ["ZSTD_BUILD_PROGRAMS=OFF", "ZSTD_BUILD_SHARED=ON", "ZSTD_BUILD_STATIC=OFF"] }
-    case false { cmake.options += ["ZSTD_BUILD_PROGRAMS=ON", "ZSTD_BUILD_SHARED=OFF", "ZSTD_BUILD_STATIC=ON"] }
-  }
 }

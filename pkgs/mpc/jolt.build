@@ -1,0 +1,21 @@
+task mpc.src {
+  use rule.http.get {
+    url    = "https://ftpmirror.gnu.org/gnu/mpc/mpc-1.4.1.tar.xz"
+    sha256 = "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931"
+    strip  = 1
+  }
+}
+
+# GNU MPC 1.4.1, complex numbers with arbitrarily high precision, static
+# and with position independent code.
+task mpc {
+  requires = [mpc.src, gmp, mpfr]
+  use rule.autotools {
+    srcdir = mpc.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    libs   = ["mpc"]
+  }
+}

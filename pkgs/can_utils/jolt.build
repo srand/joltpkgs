@@ -1,31 +1,34 @@
 task can_utils.src {
-  use rule.http.get
-  http.url    = "https://github.com/linux-can/can-utils/archive/refs/tags/v2025.01.tar.gz"
-  http.sha256 = "88b30feace372c4a61e6adb2534791c0cfba6123ebcca7f59bbb76580d4a6915"
-  http.strip  = 1
+  use rule.http.get {
+    url    = "https://github.com/linux-can/can-utils/archive/refs/tags/v2025.01.tar.gz"
+    sha256 = "88b30feace372c4a61e6adb2534791c0cfba6123ebcca7f59bbb76580d4a6915"
+    strip  = 1
+  }
 }
 
 # can-utils 2025.01, the SocketCAN command line utilities: candump, cansend, cangen and others.
 task can_utils {
-  use rule.cmake
-  requires       = [can_utils.src]
-  cmake.srcdir   = can_utils.src.download.dir
-  cmake.options  = ["ENABLE_WERROR=OFF"]
-  cmake.programs = [
-    "candump",
-    "cansend",
-    "cangen",
-    "canplayer",
-    "cansniffer",
-    "canbusload",
-    "cansequence",
-    "canfdtest",
-    "cangw",
-    "isotpdump",
-    "isotprecv",
-    "isotpsend",
-    "slcan_attach",
-    "slcand",
-    "slcanpty",
-  ]
+  requires = [can_utils.src]
+
+  use rule.cmake {
+    srcdir   = can_utils.src.download.dir
+    options  = ["ENABLE_WERROR=OFF"]
+    programs = [
+      "candump",
+      "cansend",
+      "cangen",
+      "canplayer",
+      "cansniffer",
+      "canbusload",
+      "cansequence",
+      "canfdtest",
+      "cangw",
+      "isotpdump",
+      "isotprecv",
+      "isotpsend",
+      "slcan_attach",
+      "slcand",
+      "slcanpty",
+    ]
+  }
 }

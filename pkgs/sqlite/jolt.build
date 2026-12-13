@@ -1,0 +1,21 @@
+task sqlite.src {
+  use rule.http.get {
+    url    = "https://sqlite.org/2026/sqlite-autoconf-3540100.tar.gz"
+    sha256 = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+    strip  = 1
+  }
+}
+
+# SQLite 3.54.1, from its amalgamation, and the sqlite3 shell.
+task sqlite {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [sqlite.src]
+  use rule.autotools {
+    srcdir   = sqlite.src.download.dir
+    shared   = shared
+    cflags   = ["-O2"]
+    libs     = ["sqlite3"]
+    programs = ["sqlite3"]
+  }
+}

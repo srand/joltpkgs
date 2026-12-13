@@ -5,13 +5,12 @@ task harfbuzz.src {
   http.strip  = 1
 }
 
-# HarfBuzz 15.1.0, a text shaping engine. The headers are installed in
-# include/harfbuzz, which CMake and pkg-config projects find. C/C++ tasks
-# get include/ only.
+# HarfBuzz 15.1.0, a text shaping engine. C/C++ tasks get include/harfbuzz,
+# as CMake and pkg-config projects do.
 task harfbuzz {
   # Build shared libraries.
   param shared: bool = false
-  use rule.meson {
+  r = use rule.meson {
     use host.rm
     use host.python3
   }
@@ -31,4 +30,6 @@ task harfbuzz {
     "utilities=disabled",
   ]
   meson.libs    = ["harfbuzz"]
+
+  export headers { incpaths = [r.install / "include/harfbuzz"] }
 }

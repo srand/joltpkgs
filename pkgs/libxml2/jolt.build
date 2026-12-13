@@ -6,12 +6,11 @@ task libxml2.src {
 }
 
 # libxml2 2.15.4, an XML parser and toolkit.
-# The headers are installed in include/libxml2, which CMake and pkg-config
-# projects find. C/C++ tasks get include/ only.
+# C/C++ tasks get include/libxml2, as CMake and pkg-config projects do.
 task libxml2 {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+  r = use rule.cmake
   requires     = [libxml2.src]
   cmake.srcdir = libxml2.src.download.dir
   cmake.shared = shared
@@ -23,4 +22,6 @@ task libxml2 {
       export archive { libs = ["m", "dl"] }
     }
   }
+
+  export headers { incpaths = [r.install / "include/libxml2"] }
 }

@@ -1,0 +1,33 @@
+task dbus.src {
+  use rule.http.get {
+    url    = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.4.tar.xz"
+    sha256 = "d08b05526c2cb7966a5fb79210d6112b1aca3d135f315c1b302e14b4b0297dac"
+    strip  = 1
+  }
+}
+
+# D-Bus 1.16.4: libdbus, the message bus daemon and its tools, without
+# systemd, X11 or GLib support. libdbus is always shared: the project
+# builds it so whatever BUILD_SHARED_LIBS says. C/C++ tasks get
+# include/dbus-1.0 and lib/dbus-1.0/include, as pkg-config projects do.
+task dbus {
+  requires = [dbus.src, libexpat]
+  r = use rule.cmake {
+    srcdir  = dbus.src.download.dir
+    shared  = true
+    options = [
+      # X11 and GLib would be the machine's.
+      "CMAKE_DISABLE_FIND_PACKAGE_GLIB2=ON",
+      "CMAKE_DISABLE_FIND_PACKAGE_X11=ON",
+      "DBUS_BUILD_TESTS=OFF",
+      "DBUS_ENABLE_DOXYGEN_DOCS=OFF",
+      "DBUS_ENABLE_XML_DOCS=OFF",
+      "ENABLE_SYSTEMD=OFF",
+      # Link -lrt, not the path find_library finds in the C library.
+      "LIBRT:STRING=rt",
+    ]
+    libs    = ["dbus-1"]
+  }
+
+  export headers { incpaths = [r.install / "include/dbus-1.0", r.install / "lib/dbus-1.0/include"] }
+}

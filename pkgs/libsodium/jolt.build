@@ -1,0 +1,26 @@
+task libsodium.src {
+  use rule.http.get {
+    url    = "https://download.libsodium.org/libsodium/releases/libsodium-1.0.22.tar.gz"
+    sha256 = "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349"
+    strip  = 1
+  }
+}
+
+# libsodium 1.0.22, a library for encryption, decryption, signatures and
+# password hashing.
+task libsodium {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libsodium.src]
+  use rule.autotools {
+    srcdir = libsodium.src.download.dir
+    shared = shared
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = [pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    libs   = ["sodium"]
+  }
+}

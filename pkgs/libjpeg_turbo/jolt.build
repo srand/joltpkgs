@@ -1,0 +1,32 @@
+task libjpeg_turbo.src {
+  use rule.http.get {
+    url    = "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1.tar.gz"
+    sha256 = "c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f"
+    strip  = 1
+  }
+}
+
+# libjpeg-turbo 3.2.1, the JPEG codec with SIMD extensions: libjpeg and
+# libturbojpeg.
+task libjpeg_turbo {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libjpeg_turbo.src]
+  use rule.cmake {
+    # The SIMD extensions are assembled with NASM, and chosen by the
+    # processor, which CMake takes from uname -m.
+    use host.nasm
+    use host.uname
+    srcdir  = libjpeg_turbo.src.download.dir
+    shared  = shared
+    options = [
+      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      shared ? "ENABLE_SHARED=ON" : "ENABLE_SHARED=OFF",
+      shared ? "ENABLE_STATIC=OFF" : "ENABLE_STATIC=ON",
+      "WITH_TESTS=OFF",
+    ]
+    libs    = ["turbojpeg", "jpeg"]
+  }
+}

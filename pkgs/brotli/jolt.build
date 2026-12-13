@@ -1,8 +1,9 @@
 task brotli.src {
-  use rule.http.get
-  http.url    = "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz"
-  http.sha256 = "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f"
-  http.strip  = 1
+  use rule.http.get {
+    url    = "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz"
+    sha256 = "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f"
+    strip  = 1
+  }
 }
 
 # Brotli 1.2.1, a compression library.
@@ -11,10 +12,13 @@ task brotli {
   param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [brotli.src]
-  cmake.srcdir  = brotli.src.download.dir
-  cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
-  cmake.libs    = ["brotlienc", "brotlidec", "brotlicommon"]
+
+  requires = [brotli.src]
+
+  use rule.cmake {
+    srcdir  = brotli.src.download.dir
+    shared  = shared
+    options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+    libs    = ["brotlienc", "brotlidec", "brotlicommon"]
+  }
 }

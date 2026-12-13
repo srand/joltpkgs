@@ -1,0 +1,25 @@
+task libedit.src {
+  use rule.http.get {
+    url    = "https://thrysoee.dk/editline/libedit-20260512-3.1.tar.gz"
+    sha256 = "432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0"
+    strip  = 1
+  }
+}
+
+# libedit 20260512-3.1, the BSD line editing library, which also emulates
+# the Readline API (editline/readline.h). It links ncurses.
+task libedit {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libedit.src, ncurses { pic = true }]
+  use rule.autotools {
+    srcdir = libedit.src.download.dir
+    shared = shared
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    # configure runs /bin/false in place of a missing nroff; false is on PATH.
+    args   = ["--disable-examples", "ac_cv_path_NROFF=false", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    libs   = ["edit"]
+  }
+}

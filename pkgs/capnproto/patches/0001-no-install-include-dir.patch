@@ -1,0 +1,12 @@
+diff --git a/src/capnp/CMakeLists.txt b/src/capnp/CMakeLists.txt
+index 9980fde..f6b3d6d 100644
+--- a/src/capnp/CMakeLists.txt
++++ b/src/capnp/CMakeLists.txt
+@@ -189,7 +189,6 @@ if(NOT CAPNP_LITE)
+     $<JOIN:$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>,$<INSTALL_INTERFACE:${CMAKE_INSTALL_BINDIR}/..>>
+   )
+   target_compile_definitions(capnp_tool PRIVATE
+-    "CAPNP_INCLUDE_DIR=\"${CMAKE_INSTALL_FULL_INCLUDEDIR}\""
+     "VERSION=\"${VERSION}\""
+   )
+ 

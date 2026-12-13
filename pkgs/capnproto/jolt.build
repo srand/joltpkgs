@@ -1,0 +1,49 @@
+# The C++ release tarball: GitHub's archive of the tag has symbolic links into
+# submodules it doesn't include, which fail the download.
+task capnproto.src {
+  use rule.http.get {
+    url    = "https://capnproto.org/capnproto-c++-1.5.0.tar.gz"
+    sha256 = "77dbc13ca82d9c87ddb4581dd49559d45b63096433d3dadea08b7f31b360a5ba"
+    strip  = 1
+  }
+}
+
+# Cap'n Proto 1.5.0, a data interchange format and capability-based RPC
+# system: the capnp compiler and its C++ plugin, and the runtime libraries.
+# Without OpenSSL support: legacy Jolt's ssl parameter waits for the openssl
+# package.
+task capnproto {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  # Enable zlib support.
+  param zlib: bool = false
+
+  requires = [capnproto.src]
+
+  # capnp compiles in the absolute include directory of the install as a
+  # standard import path, which only names the install tree on the machine
+  # that built it: the patch leaves it out. Pass capnp the import path.
+  p = use rule.patch {
+    dir     = capnproto.src.download.dir
+    patches = ["patches/0001-no-install-include-dir.patch"]
+  }
+
+  use rule.cmake {
+    srcdir   = p.dir
+    shared   = shared
+    options  = ["BUILD_TESTING=OFF", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "WITH_OPENSSL=OFF"]
+    libs     = ["capnp-rpc", "capnp", "kj-async", "kj"]
+    programs = ["capnp", "capnpc-c++", "capnpc-capnp"]
+  }
+
+  # zlib is used if found on the build host unless disabled.
+  switch zlib {
+    case true {
+      requires      += [virtual.zlib { pic = pic, shared = shared }]
+      cmake.options += ["WITH_ZLIB=ON"]
+    }
+    case false { cmake.options += ["WITH_ZLIB=OFF"] }
+  }
+}

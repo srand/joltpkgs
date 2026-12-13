@@ -1,0 +1,39 @@
+task ncurses.src {
+  use rule.http.get {
+    url    = "https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz"
+    sha256 = "355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11"
+    strip  = 1
+  }
+}
+
+# ncurses 6.6, the terminal handling library, with its form, menu and panel
+# libraries, its C++ binding and its programs (tic, infocmp, ...). C/C++
+# tasks get include/ncurses (include/ncursesw) besides include/, as
+# pkg-config projects do.
+task ncurses {
+  # Build with position independent code.
+  param pic: bool = false
+  # Build shared libraries.
+  param shared: bool = false
+  # Build with wide character support: the libraries are ncursesw, formw...
+  param widechar: bool = false
+  requires = [ncurses.src]
+  r = use rule.autotools {
+    srcdir   = ncurses.src.download.dir
+    shared   = shared
+    args     = [
+      widechar ? "--enable-widec" : "--disable-widec",
+      shared ? "--with-shared" : "--without-shared",
+      "--enable-pc-files",
+      "--with-pkg-config-libdir=/lib/pkgconfig",
+      # Ada would depend on whether the machine has GNAT.
+      "--without-ada",
+    ]
+    cflags   = pic ? ["-O2", "-fPIC"] : ["-O2"]
+    cxxflags = pic ? ["-O2", "-fPIC"] : ["-O2"]
+    libs     = widechar ? ["panelw", "menuw", "formw", "ncursesw"] : ["panel", "menu", "form", "ncurses"]
+    programs = ["tic", "infocmp", "tput", "tset", "clear", "toe", "tabs"]
+  }
+
+  export headers { incpaths += [r.install / (widechar ? "include/ncursesw" : "include/ncurses")] }
+}

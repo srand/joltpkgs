@@ -6,15 +6,15 @@ task freetype.src {
 }
 
 # FreeType 2.15.0, a font rendering library.
-# Requires libpng for PNG glyphs and zlib for compressed fonts. The headers
-# are installed in include/freetype2, which CMake and pkg-config projects
-# find. C/C++ tasks get include/ only.
+# Requires libpng for PNG glyphs and zlib for compressed fonts. C/C++ tasks
+# get include/freetype2, as CMake and pkg-config projects do.
 task freetype {
   # Build with position independent code.
   param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+
+  r = use rule.cmake
   requires      = [freetype.src, libpng { pic = pic, shared = shared }, virtual.zlib { pic = pic, shared = shared }]
   cmake.srcdir  = freetype.src.download.dir
   cmake.shared  = shared
@@ -27,4 +27,6 @@ task freetype {
     "FT_REQUIRE_ZLIB=ON",
   ]
   cmake.libs    = ["freetype"]
+
+  export headers { incpaths = [r.install / "include/freetype2"] }
 }

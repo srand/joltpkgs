@@ -1,8 +1,9 @@
 task abseil.src {
-  use rule.http.get
-  http.url    = "https://github.com/abseil/abseil-cpp/archive/refs/tags/20260817.0.tar.gz"
-  http.sha256 = "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d"
-  http.strip  = 1
+  use rule.http.get {
+    url    = "https://github.com/abseil/abseil-cpp/archive/refs/tags/20260817.0.tar.gz"
+    sha256 = "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d"
+    strip  = 1
+  }
 }
 
 # Abseil 20260817.0, the Abseil C++ common libraries.
@@ -14,9 +15,12 @@ task abseil {
   param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [abseil.src]
-  cmake.srcdir  = abseil.src.download.dir
-  cmake.shared  = shared
-  cmake.options = ["CMAKE_CXX_STANDARD=17", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+
+  requires = [abseil.src]
+
+  use rule.cmake {
+    srcdir  = abseil.src.download.dir
+    shared  = shared
+    options = ["CMAKE_CXX_STANDARD=17", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+  }
 }

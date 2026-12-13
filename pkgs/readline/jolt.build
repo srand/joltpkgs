@@ -1,0 +1,17 @@
+task readline.src {
+  use rule.http.get {
+    url    = "https://ftpmirror.gnu.org/gnu/readline/readline-8.3.tar.gz"
+    sha256 = "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
+    strip  = 1
+  }
+}
+
+# GNU Readline 8.3, the line editing library, and its history library.
+task readline {
+  requires = [readline.src]
+  use rule.autotools {
+    srcdir = readline.src.download.dir
+    cflags = ["-O2"]
+    libs   = ["readline", "history"]
+  }
+}
