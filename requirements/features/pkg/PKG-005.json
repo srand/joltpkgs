@@ -1,0 +1,36 @@
+{
+  "id": "PKG-005",
+  "title": "Patch a source only so that it builds in Jolt, and say why",
+  "type": "functional",
+  "priority": "medium",
+  "status": "draft",
+  "intent": "A consumer gets the library that upstream released, and a maintainer who updates it can tell whether each patch is still needed.",
+  "preconditions": [],
+  "rules": [
+    "A source is changed only by patch files in the package's directory, pkgs/<name>/patches/, applied with rule.patch. No recipe edits sources with a command.",
+    "Patch files are named <NNNN>-<what-it-does>.patch, numbered from 0001 in the order they are applied.",
+    "The recipe says in a comment above the rule.patch line what each patch does and why the package doesn't build without it.",
+    "A patch changes only the project's build, or what is needed to compile with the versions joltpkgs has. It doesn't add, remove or change what the library does for its users.",
+    "A patch that no longer applies fails the package's build.",
+    "A patch is under the license of the project it changes."
+  ],
+  "invariants": [],
+  "scenarios": [
+    "PKG-005-S01",
+    "PKG-005-S02"
+  ],
+  "contracts": [],
+  "decisions": [
+    "ADR-0003"
+  ],
+  "verification": {
+    "required": [
+      "unit",
+      "manual"
+    ]
+  },
+  "open_questions": [
+    "libpng's patch leaves out the links libpng.a and libpng.so, and lz4's the programs lz4cat and unlz4, which upstream installs. Is leaving out installed files allowed by rule 4?",
+    "Should a patch record where it comes from (written here, or taken from upstream or a distribution) and whether it was sent upstream? None does today."
+  ]
+}

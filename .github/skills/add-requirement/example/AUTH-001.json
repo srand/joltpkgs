@@ -1,0 +1,26 @@
+{
+  "id": "AUTH-001",
+  "title": "Sign in with email and password",
+  "type": "functional",
+  "priority": "high",
+  "status": "approved",
+  "intent": "A registered member can start an authenticated session so they can reach their account, without letting an attacker guess passwords at scale.",
+  "preconditions": [
+    "The member has a registered account with a verified email address."
+  ],
+  "rules": [
+    "Email comparison is case-insensitive; the password comparison is exact.",
+    "A successful sign-in returns a session token valid for 12 hours.",
+    "An unknown email and a wrong password produce the same error response, so callers cannot learn which emails are registered.",
+    "After 5 failed attempts for one account within 15 minutes, the account is locked for 15 minutes; attempts during the lock are rejected even with the correct password.",
+    "A successful sign-in resets the failed-attempt count."
+  ],
+  "invariants": ["AUTH-INV-001"],
+  "scenarios": ["AUTH-001-S01", "AUTH-001-S02", "AUTH-001-S03", "AUTH-001-S04"],
+  "contracts": ["contracts/openapi.yaml#createSession"],
+  "decisions": [],
+  "verification": {
+    "required": ["acceptance", "unit", "contract", "security"]
+  },
+  "open_questions": []
+}

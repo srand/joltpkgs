@@ -1,0 +1,41 @@
+{
+  "id": "USE-001",
+  "title": "Include joltpkgs in a workspace and require its packages",
+  "type": "functional",
+  "priority": "critical",
+  "status": "draft",
+  "intent": "A consumer adds joltpkgs with one line and builds packages in their own configuration, knowing what their machine has to provide.",
+  "preconditions": [
+    "The consumer has Jolt, and a gcc on Linux amd64."
+  ],
+  "rules": [
+    "A workspace includes joltpkgs as a directory, or as an archive of a revision pinned by its URL and SHA-256.",
+    "The packages are then built in the consumer's configurations and with their toolchain. joltpkgs' own configurations and shell.nix aren't used.",
+    "The consumer sets nothing else in jolt.workspace to use a package.",
+    "The consumer's machine, or their own Nix shell, provides the host programs that a package's build runs. Building a package whose host program is missing fails with an error that names the program.",
+    "joltpkgs documents which host programs each package needs beyond the toolchain and the build system's own.",
+    "A consumer whose tasks have the name of a package includes joltpkgs under a namespace, and requires pkgs.zlib in place of zlib. Without a namespace, the clash is an error naming both tasks."
+  ],
+  "invariants": [],
+  "scenarios": [
+    "USE-001-S01",
+    "USE-001-S02",
+    "USE-001-S03",
+    "USE-001-S04",
+    "USE-001-S05"
+  ],
+  "contracts": [],
+  "decisions": [
+    "ADR-0002"
+  ],
+  "verification": {
+    "required": [
+      "acceptance"
+    ]
+  },
+  "open_questions": [
+    "Rule 5 isn't done: rules/hosts.rules says what some programs are for, but no list by package exists. From the recipes: m4 for bison and gmp; gperf for libseccomp; nasm and uname for libjpeg_turbo; python3 for harfbuzz, libdrm, libgpiod and xorg.xorgproto; nm for libdrm; sed for libpciaccess; rm for the Meson packages except xorgproto. Where should it be: the README, or each recipe's comment?",
+    "The README says a consumer's tasks can't use a package's name. Jolt's namespaces allow it (tested 2026-12-30). Correct the README?",
+    "Including an archive of a revision hasn't been tested, and joltpkgs has no public repository to download one from. Where will it be published?"
+  ]
+}

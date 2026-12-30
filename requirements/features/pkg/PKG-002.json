@@ -1,0 +1,40 @@
+{
+  "id": "PKG-002",
+  "title": "Build one version of each package from a source pinned by its SHA-256",
+  "type": "functional",
+  "priority": "critical",
+  "status": "draft",
+  "intent": "Everyone who builds a revision of joltpkgs builds the same source, and a tampered or changed download never reaches a consumer's program.",
+  "preconditions": [],
+  "rules": [
+    "A package has one version, fixed by the URL and the SHA-256 of its source. No parameter chooses a version.",
+    "A source task downloads one archive over HTTPS with rule.http.get and its sha256.",
+    "A download whose hash differs from the recipe's fails the build, and nothing is built from it.",
+    "No recipe grants network access to a job: only the source tasks' downloads reach the network.",
+    "Updating a package changes the URL, the SHA-256 and the version in the task's comment together."
+  ],
+  "invariants": [
+    "PKG-INV-001",
+    "PKG-INV-002"
+  ],
+  "scenarios": [
+    "PKG-002-S01",
+    "PKG-002-S02",
+    "PKG-002-S03"
+  ],
+  "contracts": [],
+  "decisions": [
+    "ADR-0001",
+    "ADR-0002"
+  ],
+  "verification": {
+    "required": [
+      "unit",
+      "acceptance"
+    ]
+  },
+  "open_questions": [
+    "63 of the 72 GitHub sources are archives that GitHub generates from a tag, whose hash can change. The principles prefer an uploaded release file, at the package's next update. Should this requirement say so as a rule?",
+    "The principles say the maintainer compares the hash with what upstream publishes, and that the recipe says so where upstream publishes nothing. No recipe says anything today. Is a comment in the recipe the right place, and does it apply to the packages that are there already?"
+  ]
+}

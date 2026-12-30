@@ -1,0 +1,28 @@
+# Rules that must always hold, across features. Schema: ../schemas/invariants.schema.json
+#
+# Shape of an entry (this comment is an illustration, not a real invariant):
+#
+#   - id: ACCT-INV-001
+#     description: An account balance never goes below zero.
+#     requirements: [ACCT-003, ACCT-007]
+#     verification: [unit, integration]
+invariants:
+  - id: PKG-INV-001
+    description: Every source a package downloads is pinned by its SHA-256.
+    requirements: [PKG-002]
+    verification: [unit]
+  - id: PKG-INV-002
+    description: No package's build jobs get network access.
+    requirements: [PKG-002]
+    verification: [unit]
+  - id: CATALOG-INV-001
+    description: An available package requires only available packages.
+    requirements: []
+    verification: [unit]
+  - id: CATALOG-INV-002
+    description: >-
+      At every commit on the main branch, every available package passes its
+      test in every supported configuration, with the Jolt and the toolchain
+      that joltpkgs tests with.
+    requirements: []
+    verification: [acceptance]

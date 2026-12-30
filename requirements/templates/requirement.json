@@ -1,0 +1,18 @@
+{
+  "id": "CAP-001",
+  "title": "TEMPLATE: replace with a short statement of the behavior",
+  "type": "functional",
+  "priority": "medium",
+  "status": "draft",
+  "intent": "TEMPLATE: who benefits and what outcome they get.",
+  "preconditions": [],
+  "rules": [],
+  "invariants": [],
+  "scenarios": ["CAP-001-S01"],
+  "contracts": [],
+  "decisions": [],
+  "verification": {
+    "required": ["acceptance"]
+  },
+  "open_questions": ["TEMPLATE: every placeholder in this file must be replaced."]
+}

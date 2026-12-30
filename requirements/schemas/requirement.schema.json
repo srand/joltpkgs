@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "requirement.schema.json",
+  "title": "Requirement",
+  "description": "One structured, traceable requirement, stored as features/<capability>/<id>.json. See ../README.md for ID rules, lifecycle, and verification kinds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "type", "priority", "status", "intent", "preconditions", "rules", "scenarios", "contracts", "verification", "open_questions"],
+  "properties": {
+    "id": { "$ref": "#/$defs/requirementId" },
+    "title": { "type": "string", "minLength": 1, "description": "Short statement of the behavior, e.g. 'Sign in with email and password'." },
+    "type": {
+      "enum": ["functional", "quality", "constraint"],
+      "description": "functional: what the system does. quality: a measurable attribute such as latency or availability. constraint: an externally imposed limit such as a regulation or platform."
+    },
+    "priority": { "enum": ["low", "medium", "high", "critical"] },
+    "status": {
+      "enum": ["draft", "approved", "retired"],
+      "description": "Only approved requirements authorize implementation."
+    },
+    "intent": { "type": "string", "minLength": 1, "description": "The user or business outcome, in one or two sentences. Why this exists." },
+    "preconditions": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What must be true before the behavior applies." },
+    "rules": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Specific, testable business rules local to this requirement." },
+    "invariants": { "type": "array", "items": { "$ref": "#/$defs/invariantId" }, "description": "Cross-cutting invariants from domain/invariants.yaml that this requirement must uphold." },
+    "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenarioId" }, "description": "Scenario IDs; must match the scenario tags in the sibling .feature file." },
+    "contracts": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Contract references such as 'contracts/openapi.yaml#createSession'." },
+    "decisions": { "type": "array", "items": { "type": "string", "pattern": "^ADR-[0-9]{4}$" }, "description": "Architecture decisions that constrain this requirement." },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/verificationKind" } },
+        "notes": { "type": "string", "description": "Thresholds or specifics, e.g. 'p95 under 200 ms at 50 rps'." }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Must be empty before status can be approved." }
+  },
+  "if": { "properties": { "status": { "const": "approved" } } },
+  "then": { "properties": { "open_questions": { "maxItems": 0 }, "scenarios": { "minItems": 1 } } },
+  "$defs": {
+    "requirementId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]{3,}$" },
+    "scenarioId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]{3,}-S[0-9]{2,}$" },
+    "invariantId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-INV-[0-9]{3,}$" },
+    "verificationKind": { "enum": ["unit", "integration", "acceptance", "contract", "security", "performance", "manual"] }
+  }
+}

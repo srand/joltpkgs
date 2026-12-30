@@ -1,0 +1,30 @@
+# Checks that must pass before work is considered done. Schema: ../schemas/quality-gates.schema.json
+#
+# Only list commands that actually exist and work in this repository. Agents
+# will run every gate with required: true.
+#
+# Shape of the entries (this comment is an illustration, not configured gates):
+#
+#   - id: SPEC-CHECK
+#     description: Requirements workspace is consistent.
+#     command: [aint, check]
+#     required: true
+#   - id: UNIT-TESTS
+#     description: All unit tests pass.
+#     command: [go, test, ./...]
+#     required: true
+quality_gates:
+  - id: SPEC-CHECK
+    description: Requirements workspace is consistent.
+    command: [aint, check]
+    required: true
+  - id: FORMAT
+    description: Every recipe is in Jolt's canonical format.
+    command: [jolt, fmt, --check]
+    required: true
+  - id: RECIPES-EVALUATE
+    description: Every task evaluates.
+    command: [scripts/check_recipes.sh]
+    required: true
+# OPEN: PACKAGE-TESTS, which builds and tests every available package from a
+# clean cache. Add it when the capability TEST has requirements and a command.

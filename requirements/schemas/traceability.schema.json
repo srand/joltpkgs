@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "traceability.schema.json",
+  "title": "Requirement traceability",
+  "description": "Where each requirement is implemented and the evidence that it is verified. Stored in verification/traceability.yaml. Status, scenarios, and contracts live in the requirement record, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requirements"],
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "implementation", "evidence"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]{3,}$" },
+          "implementation": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Files, packages, or symbols that implement the requirement."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref"],
+              "properties": {
+                "kind": { "enum": ["unit", "integration", "acceptance", "contract", "security", "performance", "manual"] },
+                "ref": { "type": "string", "minLength": 1, "description": "Test location such as 'path/to/file_test.go#TestName', or for manual checks who checked what, and when." }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "PKG-004",
+  "title": "Give consumers a package's headers, libraries and tools without settings of their own",
+  "type": "functional",
+  "priority": "critical",
+  "status": "draft",
+  "intent": "Requiring a package is enough: a consumer's sources compile and link against it without include paths, library names or flags of their own (outcome O2).",
+  "preconditions": [],
+  "rules": [
+    "A C or C++ task that requires a library package compiles with the package's headers, included as the project's own documentation includes them: #include <zlib.h>, #include <fmt/core.h>.",
+    "The same task links the package's libraries, and those of the packages it requires, in an order that links.",
+    "A CMake, Meson or autotools project whose task requires the package finds it as the project looks for it, by find_package or pkg-config, where upstream installs the files for that.",
+    "A package's programs are in its bin artifact under their own names, so that a rule can run them as tools.",
+    "A header-only package has headers and no libraries.",
+    "A library package that needs a system library beyond the C and C++ runtimes links it for the consumer."
+  ],
+  "invariants": [],
+  "scenarios": [
+    "PKG-004-S01",
+    "PKG-004-S02",
+    "PKG-004-S03",
+    "PKG-004-S04",
+    "PKG-004-S05"
+  ],
+  "contracts": [],
+  "decisions": [
+    "ADR-0003"
+  ],
+  "verification": {
+    "required": [
+      "acceptance"
+    ]
+  },
+  "open_questions": [
+    "Rule 2 fails for abseil: a program that requires it and calls absl::StrCat compiles, but doesn't link (tested 2026-12-30). The README says the same of hdf5, xerces_c and static protobuf.lib and re2. rule.cmake can take the libraries and their order from installed pkg-config modules (cmake.pkgconfig), which may fix them; not tried.",
+    "bison's bin artifact holds share/bison beside the program, but whether the program finds it as a tool, and finds m4, hasn't been tested. Does rule 4 promise that a tool runs, or only that it is there?",
+    "Rule 3: the README says rule.cmake and rule.meson don't find packages built with rule.autotools. Is that still so in today's Jolt, and is it a limit to state here?",
+    "Rule 6 is assumed, not read from the recipes. Is it wanted?"
+  ]
+}

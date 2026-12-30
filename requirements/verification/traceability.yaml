@@ -1,0 +1,17 @@
+# Where each requirement is implemented and the evidence that it is verified.
+# Schema: ../schemas/traceability.schema.json
+#
+# Add an entry when implementation of an approved requirement begins. Status,
+# scenarios, and contracts live in the requirement record, not here.
+#
+# Shape of an entry (this comment is an illustration, not a real requirement):
+#
+#   - id: AUTH-001
+#     implementation:
+#       - internal/auth/login.go
+#     evidence:
+#       - kind: unit
+#         ref: internal/auth/login_test.go#TestLoginRejectsUnknownEmail
+#       - kind: acceptance
+#         ref: tests/acceptance/auth_test.go#TestAUTH001
+requirements: []
