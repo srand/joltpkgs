@@ -17,6 +17,8 @@ task ncurses {
   param widechar: bool = false
   requires = [ncurses.src]
   r = use rule.autotools {
+    # make install strips the programs.
+    use host.strip
     srcdir = ncurses.src.download.dir
     shared = shared
     args   = [

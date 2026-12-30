@@ -27,16 +27,17 @@ config linux-amd64-gcc {
 """
 
 
-def jolt(*args, cwd=recipes.ROOT):
+def jolt(*args, cwd=recipes.ROOT, env=None):
     return subprocess.run(
-        [JOLT, *args], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True
+        [shutil.which(JOLT), *args], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env
     )
 
 
 class Consumer:
     """with Consumer({"jolt.build": ..., "main.c": ...}) as c: c.build("app")"""
 
-    def __init__(self, files, shell="import ./joltpkgs/shell.nix"):
+    def __init__(self, files, shell="import ./joltpkgs/shell.nix", env=None):
+        self.env = env
         self.files = {"jolt.workspace": _WORKSPACE, "shell.nix": shell + "\n", "rules/none.rules": "", **files}
 
     def __enter__(self):
@@ -57,7 +58,7 @@ class Consumer:
         self._tmp.cleanup()
 
     def build(self, *requests):
-        return jolt("build", "-k", "-m", "-j", os.environ.get("JOLT_JOBS", "8"), *requests, cwd=self.root)
+        return jolt("build", "-k", "-m", "-j", os.environ.get("JOLT_JOBS", "8"), *requests, cwd=self.root, env=self.env)
 
     def out(self, task):
         return self.root / ".jolt/out" / CONFIG / task

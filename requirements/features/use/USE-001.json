@@ -34,7 +34,7 @@
       "unit",
       "acceptance"
     ],
-    "notes": "On 2026-12-30 the repository isn't published, so including an archive (USE-001-S02) is untested, and README.md has neither the list of programs nor the namespace. Including a directory, a missing host program and both name clash scenarios were tried and work."
+    "notes": "On 2026-12-30 Jolt can't include an archive that GitHub made: it takes the header with the commit for a top-level entry. An archive without that header works. The repository isn't published either. Rule 6 holds for a directory; with an archive, Jolt lets the consumer's task replace the package and prints a note, so that a clash isn't an error."
   },
   "open_questions": []
 }

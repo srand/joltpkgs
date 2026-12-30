@@ -6,7 +6,8 @@ SHA-256, and builds them with the package's own build system.
 
 ## Using the packages
 
-Include this directory in your workspace and require the tasks by name:
+Clone or copy joltpkgs into your workspace, and include its directory in your
+`jolt.workspace`. That line is all it takes:
 
 ```jolt
 # jolt.workspace
@@ -14,7 +15,30 @@ workspace {
   default_config = linux-amd64-gcc
   include        = ["third_party/joltpkgs"]
 }
+
+config linux-amd64-gcc {
+  os        = "linux"
+  arch      = "amd64"
+  toolchain = "gcc"
+}
 ```
+
+Or include the archive of one revision, and keep no copy. Jolt downloads it
+and checks its SHA-256, so that the recipes only change when you change the
+line. (This doesn't work yet: the
+repository isn't published, and Jolt doesn't take the archives that GitHub
+makes, see ["What Jolt would need"](#what-jolt-would-need).)
+
+```jolt
+workspace {
+  default_config = linux-amd64-gcc
+  include        = [{ url = "https://github.com/srand/joltpkgs/archive/<commit>.tar.gz", sha256 = "<sha256>" }]
+}
+```
+
+`curl -sL <url> | sha256sum` prints the SHA-256 of an archive.
+
+Then require the packages by name:
 
 ```jolt
 task app {
@@ -36,9 +60,105 @@ it directly or through other packages. Mixing them isn't supported and gives
 no error: the program can end up with two copies of the library, each with
 its own state.
 
-The packages are built in your workspace's configurations. Task names are
-unique across a workspace and the workspaces it includes, so your own tasks
-can't use the name of a package.
+The packages are built in your workspace's configurations, with your
+toolchain. joltpkgs' own configurations and `shell.nix` aren't used.
+
+### When a task of yours has the name of a package
+
+Task names are unique across a workspace and the workspaces it includes. If
+you have a task `zlib` of your own, a build fails with an error that names both
+definitions. Give joltpkgs a namespace then:
+
+```jolt
+workspace {
+  default_config = linux-amd64-gcc
+  include        = [{ dir = "third_party/joltpkgs", namespace = "pkgs" }]
+}
+```
+
+Every package now has the prefix: `requires = [pkgs.zlib]` is joltpkgs' zlib,
+and `zlib` is yours. The packages still use each other. An archive takes
+`namespace` in the same way, beside `url` and `sha256`.
+
+Without a namespace, a clash with an included archive isn't an error: your task
+takes the package's place, for the other packages too, and Jolt prints a note
+that names both.
+
+## What your machine needs
+
+A package is built with programs of your machine, which Jolt calls host
+programs. Your system's packages or your own Nix shell provide them, on
+`PATH`. If one is missing, the build fails with an error that names it.
+
+For every package: gcc with g++ and binutils. joltpkgs is tested with gcc
+16.2.0 and glibc on Linux amd64.
+
+For each build system, besides that (["Ported"](#ported) says which package
+uses which):
+
+| Build system | Programs |
+| --- | --- |
+| CMake | `cmake`, `ninja` |
+| Meson | `meson`, with the Python it runs on, and `ninja`. For the shared libraries also `sh` and `cp`. |
+| Autotools | `make`, `perl`, `m4`; autoconf (`autoreconf`, `autoconf`, `autoheader`, `autom4te`), automake (`automake`, `aclocal`) and libtool (`libtoolize`); `sh`, `sed`, `grep`, `awk`, coreutils, findutils (`find`, `xargs`) and diffutils (`cmp`, `diff`) |
+
+Jolt asks for all of the Autotools programs, also for a package that has its
+`configure` already.
+
+A package also needs what the packages it requires need: libtiff needs `nasm`,
+because it requires libjpeg_turbo.
+
+### Programs of single packages
+
+These packages need the following too. `scripts/check_programs.py` checks that
+the list is what the recipes grant.
+
+| Package | Programs |
+| --- | --- |
+| blake3 | `uname` |
+| c_ares | `uname` |
+| gmp | `m4`, `nm` |
+| harfbuzz | `python3`, `rm` |
+| lcms2 | `rm` |
+| libdrm | `nm`, `python3`, `rm` |
+| libgpiod | `python3`, `rm` |
+| libjpeg_turbo | `nasm`, `uname` |
+| libpciaccess | `rm`, `sed` |
+| libpng | `uname` |
+| libseccomp | `gperf` |
+| libva | `rm` |
+| lz4 | `uname` |
+| ncurses | `strip` |
+| onetbb | `uname` |
+| re2c | `python3` |
+| simdjson | `uname` |
+| wolfssl | `uname` |
+| xorg.xorgproto | `python3` |
+
+### With Nix
+
+joltpkgs' `shell.nix` has all of these programs, and gcc 16.2.0. To use it in
+your workspace, name a `shell.nix` of your own that imports it:
+
+```jolt
+workspace {
+  default_config = linux-amd64-gcc
+  include        = ["third_party/joltpkgs"]
+  nix { shell = "shell.nix" }
+}
+```
+
+```nix
+# shell.nix
+import ./third_party/joltpkgs/shell.nix
+```
+
+### Known to fail
+
+- **libfastjson**, **libsocketcan** and **libyaml** don't build with the
+  libtool of Ubuntu. Their archives have no `configure`, so the build runs
+  `libtoolize`, and Ubuntu's runs `/bin/sed`, which a job's sandbox doesn't
+  have. They build with the libtool of `shell.nix`.
 
 ## Building the packages on their own
 
@@ -60,7 +180,7 @@ A workspace that includes this one provides them itself: only the
   or a signature of it. `requirements/verification/sources.md` has the last
   check of the sources.
 - `rules/hosts.rules` defines the programs of the machine that the builds
-  run besides the toolchain: `rm`, `sed`, `sh`, `cp`, `nm`, `python3`,
+  run besides the toolchain: `rm`, `sed`, `sh`, `cp`, `nm`, `strip`, `python3`,
   `gperf`, `nasm` and `uname`. A package grants them to its jobs with `use host.<name>`.
 - A package built with `rule.cmake` whose CMake files read
   `CMAKE_SYSTEM_PROCESSOR` grants `use host.uname`. Without it the variable is
@@ -179,7 +299,7 @@ the library of the form, static or shared, that you didn't ask for:
   `include/modbus` besides `include/`, and **dbus** `include/dbus-1.0` and
   `lib/dbus-1.0/include`, which legacy left to pkg-config.
 - **zstd** is built without its programs, which the recipe didn't export.
-- **gmp** runs the machine's m4 (`use host.m4`), and **libseccomp** its
+- **gmp** runs the machine's m4 and nm (`use host.m4`, `use host.nm`), and **libseccomp** its
   gperf (`use host.gperf`), where legacy required the m4 and gperf packages.
   **bison** has the m4 package and `share/bison` in its `bin` artifact, which
   it runs and reads beside its program.
@@ -237,6 +357,11 @@ the library of the form, static or shared, that you didn't ask for:
   a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`.
 - A download whose archive has a symbolic link to a file it doesn't hold
   (capnproto's GitHub archive) fails.
+- An included archive that `git archive` or GitHub made. It starts with a
+  header that holds the commit, which Jolt takes for a second top-level entry,
+  so that it finds no `jolt.workspace` at the archive's root.
+- `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
+  `libtoolize`.
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.

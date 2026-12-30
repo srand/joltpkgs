@@ -15,6 +15,9 @@ host cp
 # nm of the machine's binutils, for symbol checks.
 host nm
 
+# strip of the machine's binutils, with which install strips programs.
+host strip
+
 # Python 3, with its standard library, for the code generators of projects.
 host python3 {
   dirs = ["../lib/python3*"]

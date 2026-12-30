@@ -23,6 +23,8 @@ task gmp {
 
   r = use rule.autotools {
     use host.m4
+    # configure looks at the objects it compiles with nm.
+    use host.nm
     srcdir = p.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.

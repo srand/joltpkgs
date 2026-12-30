@@ -34,6 +34,7 @@ scope and `requirements/architecture/` for constraints and decisions.
 aint check                    # requirements workspace consistency (gate SPEC-CHECK)
 jolt fmt --check              # recipes are in canonical format (gate FORMAT); jolt fmt rewrites them
 scripts/check_recipes.sh      # every task evaluates (gate RECIPES-EVALUATE); JOLT=<path> picks the jolt
+scripts/check_programs.py     # README.md lists the host programs that recipes grant (USE-001)
 python3 -m unittest discover -s tests   # the recipes meet the requirements; JOLT=<path> picks the jolt
 jolt build <package>          # build a package, such as zlib or zlib:shared=true
 jolt inspect <package>        # its parameters, dependencies and exports

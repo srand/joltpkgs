@@ -63,3 +63,11 @@ requirements:
         ref: tests/test_pkg_005.py#Rules
       - kind: acceptance
         ref: tests/test_pkg_005.py#Scenarios
+  - id: USE-001
+    implementation:
+      - README.md
+      - jolt.workspace
+      - scripts/check_programs.py
+    evidence:
+      - kind: unit
+        ref: tests/test_use_001.py#Rules
