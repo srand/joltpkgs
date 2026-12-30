@@ -7,12 +7,10 @@ task libpng.src {
 
 # libpng 1.6.59, the PNG reference library.
 task libpng {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
-  requires = [libpng.src, virtual.zlib { pic = pic, shared = shared }]
+  requires = [libpng.src, virtual.zlib { shared = shared }]
 
   # A post-build step links libpng.a or libpng.so to the library, a file that
   # isn't an output of the edge that runs it, so the edge job doesn't keep it:
@@ -23,14 +21,18 @@ task libpng {
   }
 
   use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
     srcdir  = p.dir
     shared  = shared
-    options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "PNG_TESTS=OFF", "PNG_TOOLS=OFF"]
+    options = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "PNG_TESTS=OFF", "PNG_TOOLS=OFF", shared ? "PNG_SHARED=ON" : "PNG_SHARED=OFF", shared ? "PNG_STATIC=OFF" : "PNG_STATIC=ON"]
     libs    = ["png16"]
   }
 
   switch shared {
-    case true { cmake.options += ["PNG_SHARED=ON", "PNG_STATIC=OFF"] }
-    case false { cmake.options += ["PNG_SHARED=OFF", "PNG_STATIC=ON"] }
+    case false {
+      # The static library needs the maths library.
+      export archive { libs = ["m"] }
+    }
   }
 }

@@ -7,14 +7,12 @@ task zlib_ng.src {
 
 # zlib-ng 2.3.3, a zlib replacement with its own API (zlib-ng.h, libz-ng).
 task zlib_ng {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
   requires      = [zlib_ng.src]
   cmake.srcdir  = zlib_ng.src.download.dir
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "BUILD_TESTING=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "BUILD_TESTING=OFF"]
   cmake.libs    = ["z-ng"]
 }

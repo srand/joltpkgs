@@ -19,7 +19,7 @@ task gmp {
     patches = ["patches/0001-no-usr-bin-file.patch"]
   }
 
-  use rule.autotools {
+  r = use rule.autotools {
     use host.m4
     srcdir = p.dir
     # libtool checks the longest command line by running env until it fails;
@@ -29,4 +29,8 @@ task gmp {
     cflags = ["-O2", "-std=gnu17"]
     libs   = ["gmp"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

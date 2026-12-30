@@ -10,7 +10,7 @@ task mpc.src {
 # and with position independent code.
 task mpc {
   requires = [mpc.src, gmp, mpfr]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = mpc.src.download.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
@@ -18,4 +18,8 @@ task mpc {
     cflags = ["-O2"]
     libs   = ["mpc"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

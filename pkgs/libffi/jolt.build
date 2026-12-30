@@ -11,13 +11,17 @@ task libffi {
   # Build shared libraries.
   param shared: bool = false
   requires = [libffi.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libffi.src.download.dir
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = ["--disable-docs", "--disable-multi-os-directory", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--disable-docs", "--disable-multi-os-directory", "--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["ffi"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

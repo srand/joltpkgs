@@ -8,10 +8,11 @@ task double_conversion.src {
 # double-conversion 3.4.0, conversion between doubles and their decimal representations.
 task double_conversion {
   # Build shared libraries.
-  param shared: bool = true
+  param shared: bool = false
   use rule.cmake
-  requires     = [double_conversion.src]
-  cmake.srcdir = double_conversion.src.download.dir
-  cmake.shared = shared
-  cmake.libs   = ["double-conversion"]
+  requires      = [double_conversion.src]
+  cmake.srcdir  = double_conversion.src.download.dir
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
+  cmake.shared  = shared
+  cmake.libs    = ["double-conversion"]
 }

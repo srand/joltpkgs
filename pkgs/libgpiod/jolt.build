@@ -10,17 +10,24 @@ task libgpiod.src {
 task libgpiod {
   # Build shared libraries.
   param shared: bool = false
-  use rule.meson {
+  r = use rule.meson {
     use host.rm
     use host.python3
   }
-  requires     = [libgpiod.src]
+  requires = [libgpiod.src]
+  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  meson.opaque = true
   meson.srcdir = libgpiod.src.download.dir
   meson.shared = shared
   # Features that are enabled when found would use libraries of the
   # machine: libedit (interactive gpioset) and GLib (GObject bindings,
   # D-Bus).
   meson.options  = [
+    # A shared library or program finds the libraries beside it. Meson drops
+    # $ORIGIN/../lib without the last slash, which it adds for its own build.
+    shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib/" : "c_link_args=",
+    shared ? "cpp_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib/" : "cpp_link_args=",
+
     "bindings-cxx=enabled",
     "bindings-glib=disabled",
     "dbus=disabled",
@@ -32,4 +39,13 @@ task libgpiod {
   ]
   meson.libs     = ["gpiodcxx", "gpiod"]
   meson.programs = ["gpiodetect", "gpioinfo", "gpioget", "gpioset", "gpiomon", "gpionotify"]
+
+  switch shared {
+    case true {
+      # The programs, used as tools, bring the libraries that they load.
+      export bin { files += [r.install / "lib"] }
+      # A program loads the library by its versioned name.
+      use rule.soname { libs = [r.install / "lib/libgpiodcxx.so.2", r.install / "lib/libgpiod.so.3"] }
+    }
+  }
 }

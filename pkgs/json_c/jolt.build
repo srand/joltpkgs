@@ -7,15 +7,13 @@ task json_c.src {
 
 # json-c 0.19, a JSON implementation in C.
 task json_c {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
   requires      = [json_c.src]
   cmake.srcdir  = json_c.src.download.dir
   cmake.shared  = shared
-  cmake.options = ["BUILD_APPS=OFF", "BUILD_TESTING=OFF", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "DISABLE_WERROR=ON"]
+  cmake.options = ["BUILD_APPS=OFF", "BUILD_TESTING=OFF", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "DISABLE_WERROR=ON"]
   cmake.libs    = ["json-c"]
   switch shared {
     case true { cmake.options += ["BUILD_STATIC_LIBS=OFF"] }

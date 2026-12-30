@@ -24,10 +24,12 @@ task lz4 {
   }
 
   use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
     srcdir = p.dir
     shared = shared
     # Not as a subproject, which builds no shared library and installs nothing.
-    options  = ["LZ4_BUNDLED_MODE=OFF"]
+    options  = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "LZ4_BUNDLED_MODE=OFF"]
     libs     = ["lz4"]
     programs = ["lz4"]
   }

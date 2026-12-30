@@ -7,14 +7,12 @@ task xz.src {
 
 # XZ Utils 5.8.4: liblzma and the xz tools.
 task xz {
-  # Build with position independent code.
-  param pic: bool = true
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
   requires      = [xz.src]
   cmake.srcdir  = xz.src.download.dir
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
   cmake.libs    = ["lzma"]
 }

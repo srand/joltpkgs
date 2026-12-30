@@ -6,12 +6,13 @@ task jsoncpp.src {
 }
 
 # JsonCpp 1.9.8, a C++ library for JSON.
+# It is a static library.
 task jsoncpp {
   # Build tests.
   param tests: bool = false
   use rule.cmake
   requires      = [jsoncpp.src]
   cmake.srcdir  = jsoncpp.src.download.dir
-  cmake.options = [tests ? "JSONCPP_WITH_TESTS=ON" : "JSONCPP_WITH_TESTS=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", tests ? "JSONCPP_WITH_TESTS=ON" : "JSONCPP_WITH_TESTS=OFF"]
   cmake.libs    = ["jsoncpp"]
 }

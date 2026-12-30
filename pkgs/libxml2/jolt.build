@@ -15,7 +15,7 @@ task libxml2 {
   cmake.srcdir = libxml2.src.download.dir
   cmake.shared = shared
   # Jobs have no Python for the bindings.
-  cmake.options = ["LIBXML2_WITH_ICONV=OFF", "LIBXML2_WITH_PYTHON=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "LIBXML2_WITH_ICONV=OFF", "LIBXML2_WITH_PYTHON=OFF"]
   cmake.libs    = ["xml2"]
   switch shared {
     case false {

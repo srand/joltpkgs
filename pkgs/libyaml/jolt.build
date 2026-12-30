@@ -11,18 +11,20 @@ task libyaml.src {
 
 # LibYAML 0.2.5, a YAML parser and emitter in C.
 task libyaml {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [libyaml.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libyaml.src.download.dir
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = [pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["yaml"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

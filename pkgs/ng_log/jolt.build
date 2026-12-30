@@ -10,8 +10,11 @@ task ng_log {
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
-  requires     = [ng_log.src]
-  cmake.srcdir = ng_log.src.download.dir
-  cmake.shared = shared
-  cmake.libs   = ["ng-log"]
+  # What the headers need from those who include them.
+  export headers { defines = shared ? ["NGLOG_USE_EXPORT"] : ["NGLOG_USE_EXPORT", "NGLOG_STATIC_DEFINE"] }
+  requires      = [ng_log.src]
+  cmake.srcdir  = ng_log.src.download.dir
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
+  cmake.shared  = shared
+  cmake.libs    = ["ng-log"]
 }

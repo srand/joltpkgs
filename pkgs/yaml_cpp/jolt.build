@@ -14,6 +14,7 @@ task yaml_cpp {
   cmake.srcdir  = yaml_cpp.src.download.dir
   cmake.shared  = shared
   cmake.options = [
+    "CMAKE_POSITION_INDEPENDENT_CODE=ON",
     "CMAKE_POLICY_VERSION_MINIMUM=3.5",
     shared ? "YAML_BUILD_SHARED_LIBS=ON" : "YAML_BUILD_SHARED_LIBS=OFF",
     "YAML_BUILD_TOOLS=OFF",

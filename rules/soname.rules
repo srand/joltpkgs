@@ -1,0 +1,21 @@
+# Shared libraries under the names that programs load them by.
+#
+# A Meson library has a versioned soname, as libfoo.so.1. Jolt places
+# libfoo.so beside a program that links it, not the file its soname names, so
+# that the program doesn't start. This rule copies that file to the top of an
+# artifact, and adds it to what the task's libraries need at run time:
+#
+#   use rule.soname { libs = [r.install / "lib/libfoo.so.1"] }
+rule soname {
+  param libs: list<path>
+  use host.sh
+  use host.cp
+
+  job {
+    inputs  = libs
+    outputs = [for l in libs: l.name]
+    run     = ["${host.sh}", "-c", "cp=$1; out=$2; shift 2; for f; do \"$cp\" -L \"$f\" \"$out/\" || exit 1; done", "sh", "${host.cp}", "${out}"] + libs
+  }
+
+  export shared { runtime += outputs("") }
+}

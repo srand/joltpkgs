@@ -10,12 +10,24 @@ task mpfr.src {
 # rounding, static and with position independent code.
 task mpfr {
   requires = [mpfr.src, gmp]
-  use rule.autotools {
-    srcdir = mpfr.src.download.dir
+
+  # libmpfr.la names libgmp.la below its own prefix, where it isn't when
+  # another task links (mpc): the patch names the library instead.
+  p = use rule.patch {
+    dir     = mpfr.src.download.dir
+    patches = ["patches/0001-name-libraries-in-libtool-archive.patch"]
+  }
+
+  r = use rule.autotools {
+    srcdir = p.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
     args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["mpfr"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

@@ -9,8 +9,6 @@ task libjpeg_turbo.src {
 # libjpeg-turbo 3.2.1, the JPEG codec with SIMD extensions: libjpeg and
 # libturbojpeg.
 task libjpeg_turbo {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [libjpeg_turbo.src]
@@ -22,7 +20,7 @@ task libjpeg_turbo {
     srcdir  = libjpeg_turbo.src.download.dir
     shared  = shared
     options = [
-      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       shared ? "ENABLE_SHARED=ON" : "ENABLE_SHARED=OFF",
       shared ? "ENABLE_STATIC=OFF" : "ENABLE_STATIC=ON",
       "WITH_TESTS=OFF",

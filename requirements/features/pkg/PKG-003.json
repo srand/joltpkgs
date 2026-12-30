@@ -32,8 +32,7 @@
     "required": [
       "unit",
       "acceptance"
-    ],
-    "notes": "On 2026-12-30 double_conversion, gflags, glog, libdrm, libpciaccess and libva don't meet rule 2: they default to shared = true. Not checked: whether a static libva can load its drivers. 34 recipes have a parameter pic, which rule 3 removes; fmt and zlib fail to link into a shared library with their defaults and Ubuntu's gcc 15.2. The gcc of shell.nix adds position independent code by itself (Nix's hardening), so a test with it can't tell: check the options the package's build gets, or test with that hardening off. libdrm and dbus don't meet rule 4: they require libpciaccess and libexpat without passing shared on. virtual.zlib { shared = true } doesn't link: a task that only requires another doesn't hand its shared library on, so shared libpng, and what else requires virtual.zlib, fails too. libpng linked in a trial that required zlib directly. Rule 6: alsa_lib, google.benchmark, jsoncpp, libfastjson, libseccomp, libunwind, libxslt and readline don't say that they are static. hdf5 is always shared and becomes static, if a static one works; not tried. dbus stays shared, as its project always builds libdbus so. libpng, capnproto and c_ares don't meet rule 1: their cmake.options += lines have no effect beside options in the use block, so static libpng builds the shared library too, and doesn't build at all with Ubuntu's gcc 15.2."
+    ]
   },
   "open_questions": []
 }

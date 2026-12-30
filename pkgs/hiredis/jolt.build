@@ -9,14 +9,12 @@ task hiredis.src {
 # Without SSL support: legacy Jolt's ssl parameter waits for the openssl
 # package.
 task hiredis {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
   requires      = [hiredis.src]
   cmake.srcdir  = hiredis.src.download.dir
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "DISABLE_TESTS=ON", "ENABLE_NUGET=OFF", "ENABLE_SSL=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "DISABLE_TESTS=ON", "ENABLE_NUGET=OFF", "ENABLE_SSL=OFF"]
   cmake.libs    = ["hiredis"]
 }

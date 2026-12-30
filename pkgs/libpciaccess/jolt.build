@@ -8,13 +8,24 @@ task libpciaccess.src {
 # libpciaccess 0.19, a library for access to PCI buses and devices.
 task libpciaccess {
   # Build shared libraries.
-  param shared: bool = true
-  use rule.meson {
+  param shared: bool = false
+  r = use rule.meson {
     use host.rm
     use host.sed
   }
-  requires     = [libpciaccess.src, virtual.zlib { pic = true }]
+  requires = [libpciaccess.src, virtual.zlib { shared = shared }]
+  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  meson.opaque = true
   meson.srcdir = libpciaccess.src.download.dir
   meson.shared = shared
-  meson.libs   = ["pciaccess"]
+  # A shared library or program finds the libraries beside it.
+  meson.options = [shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args="]
+  meson.libs    = ["pciaccess"]
+
+  switch shared {
+    case true {
+      # A program loads the library by its versioned name.
+      use rule.soname { libs = [r.install / "lib/libpciaccess.so.0"] }
+    }
+  }
 }

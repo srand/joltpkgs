@@ -8,19 +8,28 @@ task alsa_lib.src {
 
 # alsa-lib 1.2.16.1, the ALSA library. It reads its configuration and
 # plugins from the machine's /usr/share/alsa and /usr/lib/alsa-lib.
+# It is a static library.
 task alsa_lib {
   requires = [alsa_lib.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = alsa_lib.src.download.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = [
+    args = [
       "--disable-python",
       "--with-configdir=/usr/share/alsa",
       "--with-plugindir=/usr/lib/alsa-lib",
       "lt_cv_sys_max_cmd_len=1572864",
     ]
-    cflags = ["-O2"]
+    # configure refuses --with-pic for a static library.
+    cflags = ["-O2", "-fPIC"]
     libs   = ["asound"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+
+  # The headers use POSIX types, which -std=c17 hides.
+  export headers { defines = ["_DEFAULT_SOURCE"] }
 }

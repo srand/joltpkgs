@@ -7,14 +7,19 @@ task libfastjson.src {
 }
 
 # libfastjson 1.2609.0, rsyslog's fast JSON library, forked from json-c.
+# It is a static library.
 task libfastjson {
   requires = [libfastjson.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libfastjson.src.download.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args      = ["lt_cv_sys_max_cmd_len=1572864"]
+    args      = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags    = ["-O2"]
     pkgconfig = ["libfastjson"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

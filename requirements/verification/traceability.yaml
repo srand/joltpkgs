@@ -24,3 +24,24 @@ requirements:
         ref: tests/test_pkg_001.py#Rules
       - kind: acceptance
         ref: tests/test_pkg_001.py#Scenarios
+  - id: PKG-003
+    implementation:
+      - pkgs
+      - rules/soname.rules
+      - README.md
+    evidence:
+      - kind: unit
+        ref: tests/test_pkg_003.py#Rules
+      - kind: acceptance
+        ref: tests/test_pkg_003.py#Scenarios
+  - id: PKG-004
+    implementation:
+      - pkgs
+      - rules/soname.rules
+    evidence:
+      - kind: acceptance
+        ref: tests/test_pkg_004.py#EveryLibrary
+      - kind: acceptance
+        ref: tests/test_pkg_004.py#EveryTool
+      - kind: acceptance
+        ref: tests/test_pkg_004.py#Scenarios

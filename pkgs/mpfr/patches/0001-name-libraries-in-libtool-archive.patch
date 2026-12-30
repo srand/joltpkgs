@@ -1,0 +1,16 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a build that installs each package in a place of its own needs it
+
+--- a/ltmain.sh
++++ b/ltmain.sh
+@@ -11153,7 +11153,9 @@
+ 		eval libdir=`$SED -n -e 's/^libdir=\(.*\)$/\1/p' $func_resolve_sysroot_result`
+ 		test -z "$libdir" && \
+ 		  func_fatal_error "'$deplib' is not a valid libtool archive"
+-		func_append newdependency_libs " ${lt_sysroot:+=}$libdir/$name"
++		# By name, as the archive isn't in $libdir when another task links.
++	func_stripname 'lib' '.la' "$name"
++	func_append newdependency_libs " -l$func_stripname_result"
+ 		;;
+ 	      -L*)
+ 		func_stripname -L '' "$deplib"

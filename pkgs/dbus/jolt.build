@@ -11,11 +11,12 @@ task dbus.src {
 # builds it so whatever BUILD_SHARED_LIBS says. C/C++ tasks get
 # include/dbus-1.0 and lib/dbus-1.0/include, as pkg-config projects do.
 task dbus {
-  requires = [dbus.src, libexpat]
+  requires = [dbus.src, libexpat { shared = true }]
   r = use rule.cmake {
     srcdir  = dbus.src.download.dir
     shared  = true
     options = [
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       # X11 and GLib would be the machine's.
       "CMAKE_DISABLE_FIND_PACKAGE_GLIB2=ON",
       "CMAKE_DISABLE_FIND_PACKAGE_X11=ON",

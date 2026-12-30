@@ -8,17 +8,17 @@ task blake3.src {
 
 # BLAKE3 1.8.7, the C implementation of the BLAKE3 cryptographic hash function.
 task blake3 {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
   requires = [blake3.src]
 
   use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
     srcdir  = blake3.src.download.dir / "c"
     shared  = shared
-    options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+    options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
     libs    = ["blake3"]
   }
 }

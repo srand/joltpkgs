@@ -7,8 +7,6 @@ task libuv.src {
 
 # libuv 1.53.0, cross-platform asynchronous I/O.
 task libuv {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
@@ -17,9 +15,12 @@ task libuv {
   cmake.shared  = shared
   cmake.options = [
     "BUILD_TESTING=OFF",
-    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "CMAKE_POSITION_INDEPENDENT_CODE=ON",
     "LIBUV_BUILD_BENCH=OFF",
     shared ? "LIBUV_BUILD_SHARED=ON" : "LIBUV_BUILD_SHARED=OFF",
   ]
   cmake.libs    = ["uv"]
+
+  # The headers use POSIX types, which -std=c17 hides.
+  export headers { defines = ["_DEFAULT_SOURCE"] }
 }

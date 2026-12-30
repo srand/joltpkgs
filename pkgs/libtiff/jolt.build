@@ -9,23 +9,24 @@ task libtiff.src {
 # LibTIFF 4.7.2, the TIFF image library, with JPEG, WebP, deflate, LZMA and
 # Zstandard compression.
 task libtiff {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [
     libtiff.src,
-    libjpeg_turbo { pic = pic, shared = shared },
-    libwebp { pic = pic, shared = shared },
-    virtual.zlib { pic = pic, shared = shared },
+    libjpeg_turbo { shared = shared },
+    libwebp { shared = shared },
+    virtual.zlib { shared = shared },
     xz { shared = shared },
-    zstd { pic = pic, shared = shared },
+    zstd { shared = shared },
   ]
   use rule.cmake {
     srcdir  = libtiff.src.download.dir
     shared  = shared
     options = [
-      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      # Link -lm, not the path find_library finds in the C library.
+      "CMath_LIBRARY:STRING=m",
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       "jbig=OFF",
       "jpeg=ON",
       "lerc=OFF",
@@ -40,5 +41,12 @@ task libtiff {
       "zstd=ON",
     ]
     libs    = ["tiff"]
+  }
+
+  switch shared {
+    case false {
+      # The static library needs the maths library.
+      export archive { libs = ["m"] }
+    }
   }
 }

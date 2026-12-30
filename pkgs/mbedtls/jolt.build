@@ -10,8 +10,6 @@ task mbedtls.src {
 
 # Mbed TLS 4.2.0, a TLS and cryptography library for embedded systems.
 task mbedtls {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
@@ -21,7 +19,8 @@ task mbedtls {
     srcdir  = mbedtls.src.download.dir
     shared  = shared
     options = [
-      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       "ENABLE_PROGRAMS=OFF",
       "ENABLE_TESTING=OFF",
       "GEN_FILES=OFF",

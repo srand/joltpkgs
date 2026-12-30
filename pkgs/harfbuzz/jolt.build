@@ -10,14 +10,26 @@ task harfbuzz.src {
 task harfbuzz {
   # Build shared libraries.
   param shared: bool = false
+  # Meson runs the project's Python scripts as programs, which start
+  # /usr/bin/env: the sandbox has none.
+  p = use rule.patch {
+    dir     = harfbuzz.src.download.dir
+    patches = ["patches/0001-run-scripts-with-python3.patch"]
+  }
   r = use rule.meson {
+    srcdir = p.dir
     use host.rm
     use host.python3
   }
-  requires      = [harfbuzz.src, freetype { pic = true, shared = shared }]
-  meson.srcdir  = harfbuzz.src.download.dir
+  requires = [harfbuzz.src, freetype { shared = shared }]
+  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  meson.opaque  = true
   meson.shared  = shared
   meson.options = [
+    # A shared library or program finds the libraries beside it.
+    shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args=",
+    shared ? "cpp_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "cpp_link_args=",
+
     "cairo=disabled",
     "chafa=disabled",
     "docs=disabled",
@@ -32,4 +44,15 @@ task harfbuzz {
   meson.libs    = ["harfbuzz"]
 
   export headers { incpaths = [r.install / "include/harfbuzz"] }
+
+  switch shared {
+    case true {
+      # A program loads the library by its versioned name.
+      use rule.soname { libs = [r.install / "lib/libharfbuzz.so.0"] }
+    }
+    case false {
+      # The static library needs the maths library.
+      export archive { libs = ["m"] }
+    }
+  }
 }

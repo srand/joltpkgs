@@ -9,18 +9,20 @@ task libsodium.src {
 # libsodium 1.0.22, a library for encryption, decryption, signatures and
 # password hashing.
 task libsodium {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [libsodium.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libsodium.src.download.dir
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = [pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["sodium"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

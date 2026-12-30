@@ -6,15 +6,25 @@ task libyajl.src {
 }
 
 # YAJL 2.1.0, a JSON parser and generator library in C.
-# The project always builds a static (yajl_s) and a shared (yajl) library.
+# The static library is called yajl_s, the shared one yajl.
 task libyajl {
-  # Use the shared library.
+  # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+  # CMake 4 removed the LOCATION property that the project reads. The project
+  # also installs both libraries, with a yajl.pc for the shared one: the patch
+  # installs the one that is asked for, and names it there.
+  p = use rule.patch {
+    dir     = libyajl.src.download.dir
+    patches = ["patches/0001-cmake-4-and-one-library.patch"]
+  }
+  use rule.cmake {
+    # An edge that archives the library also copies the headers, unnamed.
+    opaque = true
+    srcdir = p.dir
+  }
   requires      = [libyajl.src]
-  cmake.srcdir  = libyajl.src.download.dir
   cmake.shared  = shared
-  cmake.options = ["CMAKE_POLICY_VERSION_MINIMUM=3.5"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "CMAKE_POLICY_VERSION_MINIMUM=3.5"]
   switch shared {
     case true { cmake.libs = ["yajl"] }
     case false { cmake.libs = ["yajl_s"] }

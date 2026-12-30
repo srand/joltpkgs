@@ -7,17 +7,23 @@ task zlib.src {
 
 # zlib 1.3.2, a compression library.
 task zlib {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
   requires = [zlib.src]
 
-  use rule.cmake
-  cmake.srcdir  = zlib.src.download.dir
+  # zlib.pc writes exec_prefix out: pkg-config, which moves only what follows
+  # prefix, then gives projects include directories that don't exist.
+  p = use rule.patch {
+    dir     = zlib.src.download.dir
+    patches = ["patches/0001-relocatable-pc-file.patch"]
+  }
+
+  use rule.cmake {
+    srcdir = p.dir
+  }
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "ZLIB_BUILD_TESTING=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "ZLIB_BUILD_TESTING=OFF"]
   cmake.libs    = ["z"]
   switch shared {
     case true { cmake.options += ["ZLIB_BUILD_SHARED=ON", "ZLIB_BUILD_STATIC=OFF"] }
@@ -27,9 +33,17 @@ task zlib {
 
 # The zlib that other packages require.
 task virtual.zlib {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
-  requires = [zlib { pic = pic, shared = shared }]
+  requires = [zlib { shared = shared }]
+  # A task that only requires another doesn't hand its shared libraries on.
+  switch shared {
+    case true {
+      export shared {
+        files = zlib.shared.files
+      }
+    }
+    case false {
+    }
+  }
 }

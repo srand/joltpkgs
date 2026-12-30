@@ -21,14 +21,28 @@ task numactl {
     patches = ["patches/0001-no-usr-bin-file.patch"]
   }
 
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = p.dir
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args     = ["lt_cv_sys_max_cmd_len=1572864"]
+    args = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    # A shared program finds the libraries beside it. make and then the shell
+    # read this.
+    ldflags  = shared ? ["-Wl,-rpath,\\$$ORIGIN/../lib"] : []
     cflags   = ["-O2"]
     libs     = ["numa"]
     programs = ["numactl"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+
+  switch shared {
+    case true {
+      # The programs, used as tools, bring the libraries that they load.
+      export bin { files += [r.install / "lib"] }
+    }
   }
 }

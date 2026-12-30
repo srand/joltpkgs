@@ -8,8 +8,6 @@ task openjpeg.src {
 # OpenJPEG 2.5.4, a JPEG 2000 codec library.
 # C/C++ tasks get include/openjpeg-2.5, as CMake and pkg-config projects do.
 task openjpeg {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   r = use rule.cmake
@@ -21,11 +19,13 @@ task openjpeg {
     "BUILD_CODEC=OFF",
     shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
     "BUILD_TESTING=OFF",
-    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "CMAKE_POSITION_INDEPENDENT_CODE=ON",
   ]
   cmake.libs    = ["openjp2"]
   switch shared {
     case false {
+      # The static library needs the maths library.
+      export archive { libs = ["m"] }
       export headers { defines = ["OPJ_STATIC"] }
     }
   }

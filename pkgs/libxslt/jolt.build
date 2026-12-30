@@ -6,11 +6,12 @@ task libxslt.src {
 }
 
 # libxslt 1.1.45, an XSLT processor library.
+# It is a static library.
 task libxslt {
   use rule.cmake
   requires     = [libxslt.src, libxml2]
   cmake.srcdir = libxslt.src.download.dir
   # Jobs have no Python for the bindings.
-  cmake.options = ["LIBXSLT_WITH_PYTHON=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "LIBXSLT_WITH_PYTHON=OFF"]
   cmake.libs    = ["exslt", "xslt"]
 }

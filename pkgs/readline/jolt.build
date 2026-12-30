@@ -7,11 +7,16 @@ task readline.src {
 }
 
 # GNU Readline 8.3, the line editing library, and its history library.
+# It is a static library.
 task readline {
-  requires = [readline.src]
-  use rule.autotools {
+  requires = [readline.src, ncurses]
+  r = use rule.autotools {
     srcdir = readline.src.download.dir
-    cflags = ["-O2"]
+    cflags = ["-O2", "-fPIC"]
     libs   = ["readline", "history"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

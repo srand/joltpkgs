@@ -6,10 +6,11 @@ task google.benchmark.src {
 }
 
 # Google Benchmark 1.10.0, a microbenchmark library for C++.
+# It is a static library.
 task google.benchmark {
   use rule.cmake
   requires      = [google.benchmark.src]
   cmake.srcdir  = google.benchmark.src.download.dir
-  cmake.options = ["BENCHMARK_ENABLE_TESTING=OFF"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "BENCHMARK_ENABLE_TESTING=OFF"]
   cmake.libs    = ["benchmark"]
 }

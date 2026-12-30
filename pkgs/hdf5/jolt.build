@@ -6,13 +6,14 @@ task hdf5.src {
 }
 
 # HDF5 2.2.0, a library and file format for storing scientific data.
-# Built as shared libraries, which CMake and pkg-config projects find in the
-# installed tree. cmake.libs isn't set yet: C/C++ tasks that require hdf5
-# get its headers but link none of its libraries.
+# Its libraries are static: the C library and the high level one.
 task hdf5 {
   use rule.cmake
   requires      = [hdf5.src]
   cmake.srcdir  = hdf5.src.download.dir
-  cmake.shared  = true
-  cmake.options = ["HDF5_BUILD_EXAMPLES=OFF"]
+  cmake.libs    = ["hdf5_hl", "hdf5"]
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "BUILD_TESTING=OFF", "HDF5_BUILD_EXAMPLES=OFF"]
+
+  # The static library needs the maths library.
+  export archive { libs = ["m"] }
 }

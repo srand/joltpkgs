@@ -33,8 +33,7 @@
   "verification": {
     "required": [
       "acceptance"
-    ],
-    "notes": "On 2026-12-30 abseil, hdf5, xerces_c, protobuf.lib and re2 don't meet rule 2. Static abseil and re2 did in a trial with abseil's pkg-config modules named in cmake.pkgconfig; shared abseil needs its libraries listed in cmake.libs. bison doesn't meet rule 4: it finds share/bison but runs m4 from PATH, so that the consumer's rule needs use host.m4. Packages built with rule.autotools don't meet rule 3, as rule.cmake and rule.meson search the cmake and meson artifacts only: in a trial, libffi with export cmake and export meson blocks that name its install tree was found by both. To propose to Jolt: search autotools artifacts too, which would make the blocks unnecessary. sqlite doesn't meet rule 6 for C programs; it did in a trial that took its libraries from its pkg-config module sqlite3. glog doesn't meet rule 1: its headers refuse to compile unless the consumer defines GLOG_USE_GLOG_EXPORT. onetbb and libpciaccess, and so libdrm and libva, don't build at all, in either form. c_ares doesn't configure, with shell.nix either (2026-12-30): CMakeLists.txt line 906 compares an empty processor name, probably because the recipe doesn't grant uname."
+    ]
   },
   "open_questions": []
 }

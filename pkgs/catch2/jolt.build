@@ -14,9 +14,10 @@ task catch2 {
   requires = [catch2.src]
 
   use rule.cmake
-  cmake.srcdir = catch2.src.download.dir
-  cmake.shared = shared
-  cmake.libs   = ["Catch2"]
+  cmake.srcdir  = catch2.src.download.dir
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
+  cmake.shared  = shared
+  cmake.libs    = ["Catch2"]
 }
 
 # Catch2 with its main().

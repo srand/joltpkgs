@@ -7,7 +7,12 @@ task re2c.src {
 
 # re2c 4.6, a lexer generator.
 task re2c {
-  use rule.cmake
+  use rule.cmake {
+    # Compile commands name the install directory, for the standard library
+    # of rules, which Jolt refuses in an edge.
+    opaque = true
+    use host.python3
+  }
   requires       = [re2c.src]
   cmake.srcdir   = re2c.src.download.dir
   cmake.programs = ["re2c"]

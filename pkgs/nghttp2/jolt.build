@@ -7,8 +7,6 @@ task nghttp2.src {
 
 # nghttp2 1.71.0, an HTTP/2 library in C.
 task nghttp2 {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
@@ -18,7 +16,7 @@ task nghttp2 {
   cmake.options = [
     shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
     "BUILD_TESTING=OFF",
-    pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+    "CMAKE_POSITION_INDEPENDENT_CODE=ON",
     "ENABLE_DOC=OFF",
     "ENABLE_LIB_ONLY=ON",
   ]

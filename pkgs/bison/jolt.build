@@ -6,17 +6,17 @@ task bison.src {
   }
 }
 
-# GNU Bison 3.8.2, a parser generator. It runs m4 of the machine, and reads
-# share/bison beside its bin.
+# GNU Bison 3.8.2, a parser generator. It runs the m4 and reads the
+# share/bison that come beside it.
 task bison {
-  requires = [bison.src]
+  requires = [bison.src, m4]
   r = use rule.autotools {
-    use host.m4
-    srcdir   = bison.src.download.dir
-    args     = ["--enable-relocatable", "M4=m4"]
+    srcdir = bison.src.download.dir
+    # The m4 below the prefix, /, which moves with it: configure can't try it.
+    args     = ["--enable-relocatable", "ac_cv_path_M4=//bin/m4", "ac_cv_prog_gnu_m4_gnu=yes"]
     cflags   = ["-O2"]
     programs = ["bison"]
   }
 
-  export bin { files += [r.install / "share/bison"] }
+  export bin { files += m4.bin.program + [r.install / "share/bison"] }
 }

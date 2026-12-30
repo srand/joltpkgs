@@ -12,12 +12,10 @@ task pcre2.src {
 task pcre2 {
   # Enable just-in-time compilation.
   param jit: bool = true
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
-  requires = [pcre2.src, virtual.zlib { pic = pic, shared = shared }]
+  requires = [pcre2.src, virtual.zlib { shared = shared }]
 
   # The project removes copies of config.h and pcre2.h from its source
   # directory, which the sandbox forbids: the release tarball has none.
@@ -31,7 +29,8 @@ task pcre2 {
     shared  = shared
     options = [
       shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
-      pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF",
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       "PCRE2_BUILD_PCRE2_16=ON",
       "PCRE2_BUILD_PCRE2_32=ON",
       "PCRE2_BUILD_TESTS=OFF",

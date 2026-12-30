@@ -8,8 +8,6 @@ task brotli.src {
 
 # Brotli 1.2.1, a compression library.
 task brotli {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
@@ -18,7 +16,14 @@ task brotli {
   use rule.cmake {
     srcdir  = brotli.src.download.dir
     shared  = shared
-    options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+    options = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON"]
     libs    = ["brotlienc", "brotlidec", "brotlicommon"]
+  }
+
+  switch shared {
+    case false {
+      # The static library needs the maths library.
+      export archive { libs = ["m"] }
+    }
   }
 }

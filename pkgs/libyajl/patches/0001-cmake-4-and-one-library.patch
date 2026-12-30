@@ -1,0 +1,98 @@
+Origin: written for joltpkgs
+Upstream: not submitted, the project is no longer maintained
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,6 +16,8 @@
+ 
+ PROJECT(YetAnotherJSONParser C)
+ 
++OPTION(BUILD_SHARED_LIBS "Install the shared library, not the static one" OFF)
++
+ SET (YAJL_MAJOR 2)
+ SET (YAJL_MINOR 1)
+ SET (YAJL_MICRO 0)
+--- a/reformatter/CMakeLists.txt
++++ b/reformatter/CMakeLists.txt
+@@ -35,7 +35,7 @@
+ ENDIF (NOT WIN32)
+ 
+ # copy the binary into the output directory
+-GET_TARGET_PROPERTY(binPath json_reformat LOCATION)
++SET(binPath $<TARGET_FILE:json_reformat>)
+ 
+ ADD_CUSTOM_COMMAND(TARGET json_reformat POST_BUILD
+     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${binPath} ${binDir})
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -37,6 +37,7 @@
+ 
+ ADD_LIBRARY(yajl_s STATIC ${SRCS} ${HDRS} ${PUB_HDRS})
+ 
++IF(BUILD_SHARED_LIBS)
+ ADD_LIBRARY(yajl SHARED ${SRCS} ${HDRS} ${PUB_HDRS})
+ 
+ #### setup shared library version number
+@@ -44,6 +45,7 @@
+                       DEFINE_SYMBOL YAJL_SHARED
+                       SOVERSION ${YAJL_MAJOR}
+                       VERSION ${YAJL_MAJOR}.${YAJL_MINOR}.${YAJL_MICRO})
++ENDIF(BUILD_SHARED_LIBS)
+ 
+ #### ensure a .dylib has correct absolute installation paths upon installation
+ IF(APPLE)
+@@ -60,6 +62,11 @@
+ 
+ # generate build-time source
+ SET(dollar $)
++IF(BUILD_SHARED_LIBS)
++  SET(pcLib yajl)
++ELSE(BUILD_SHARED_LIBS)
++  SET(pcLib yajl_s)
++ENDIF(BUILD_SHARED_LIBS)
+ CONFIGURE_FILE(api/yajl_version.h.cmake ${incDir}/yajl_version.h)
+ CONFIGURE_FILE(yajl.pc.cmake ${shareDir}/yajl.pc)
+ 
+@@ -77,11 +84,14 @@
+ 
+ # at build time you may specify the cmake variable LIB_SUFFIX to handle
+ # 64-bit systems which use 'lib64'
++IF(BUILD_SHARED_LIBS)
+ INSTALL(TARGETS yajl
+         RUNTIME DESTINATION lib${LIB_SUFFIX}
+         LIBRARY DESTINATION lib${LIB_SUFFIX}
+         ARCHIVE DESTINATION lib${LIB_SUFFIX})
++ELSE(BUILD_SHARED_LIBS)
+ INSTALL(TARGETS yajl_s ARCHIVE DESTINATION lib${LIB_SUFFIX})
++ENDIF(BUILD_SHARED_LIBS)
+ INSTALL(FILES ${PUB_HDRS} DESTINATION include/yajl)
+ INSTALL(FILES ${incDir}/yajl_version.h DESTINATION include/yajl)
+ INSTALL(FILES ${shareDir}/yajl.pc DESTINATION share/pkgconfig)
+--- a/src/yajl.pc.cmake
++++ b/src/yajl.pc.cmake
+@@ -6,4 +6,4 @@
+ Description: A Portable JSON parsing and serialization library in ANSI C
+ Version: ${YAJL_MAJOR}.${YAJL_MINOR}.${YAJL_MICRO}
+ Cflags: -I${dollar}{includedir}
+-Libs: -L${dollar}{libdir} -lyajl
++Libs: -L${dollar}{libdir} -l${pcLib}
+--- a/test/api/CMakeLists.txt
++++ b/test/api/CMakeLists.txt
+@@ -21,5 +21,5 @@
+ FOREACH (test ${TESTS})
+   GET_FILENAME_COMPONENT(testProg ${test} NAME_WE)
+   ADD_EXECUTABLE(${testProg} ${test})
+-  TARGET_LINK_LIBRARIES(${testProg} yajl)
++  TARGET_LINK_LIBRARIES(${testProg} yajl_s)
+ ENDFOREACH()
+--- a/verify/CMakeLists.txt
++++ b/verify/CMakeLists.txt
+@@ -29,7 +29,7 @@
+ TARGET_LINK_LIBRARIES(json_verify yajl_s)
+ 
+ # copy in the binary
+-GET_TARGET_PROPERTY(binPath json_verify LOCATION)
++SET(binPath $<TARGET_FILE:json_verify>)
+ 
+ ADD_CUSTOM_COMMAND(TARGET json_verify POST_BUILD
+     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${binPath} ${binDir})

@@ -8,12 +8,20 @@ task onetbb.src {
 # oneTBB 2023.2.0, oneAPI Threading Building Blocks, a library for task parallelism.
 task onetbb {
   # Build shared libraries.
+  # Upstream advises against a static library: a program must have one
+  # scheduler only.
   param shared: bool = true
-  use rule.cmake
+  use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
+  }
   requires     = [onetbb.src]
   cmake.srcdir = onetbb.src.download.dir
   cmake.shared = shared
+  # The archive step of the static library runs a script that Jolt doesn't
+  # give to an edge.
+  cmake.opaque = !shared
   # TBBBind would use the machine's hwloc.
-  cmake.options = ["TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON", "TBB_STRICT=OFF", "TBB_TEST=OFF"]
+  cmake.options = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON", "TBB_STRICT=OFF", "TBB_TEST=OFF"]
   cmake.libs    = ["tbb", "tbbmalloc"]
 }

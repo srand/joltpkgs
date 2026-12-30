@@ -33,13 +33,15 @@ task libdrm {
   # Enable VMware graphics support.
   param vmwgfx: bool = true
   # Build shared libraries.
-  param shared: bool = true
-  use rule.meson {
+  param shared: bool = false
+  r = use rule.meson {
     use host.rm
     use host.nm
     use host.python3
   }
-  requires      = [libdrm.src]
+  requires = [libdrm.src]
+  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  meson.opaque  = true
   meson.srcdir  = libdrm.src.download.dir
   meson.shared  = shared
   meson.options = [
@@ -54,9 +56,22 @@ task libdrm {
     tegra ? "tegra=enabled" : "tegra=disabled",
     vc4 ? "vc4=enabled" : "vc4=disabled",
     vmwgfx ? "vmwgfx=enabled" : "vmwgfx=disabled",
+    # A shared library finds the libraries beside it.
+    # The linker doesn't find the zlib that libpciaccess needs; the loader does.
+    shared ? "c_link_args=-Wl,--allow-shlib-undefined,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args=",
   ]
   meson.libs    = ["drm"]
   switch intel {
-    case true { requires += [libpciaccess] }
+    case true { requires += [libpciaccess { shared = shared }] }
   }
+
+  switch shared {
+    case true {
+      # A program loads the library by its versioned name.
+      use rule.soname { libs = [r.install / "lib/libdrm.so.2"] }
+    }
+  }
+
+  # The headers include <drm.h>, as libdrm.pc says.
+  export headers { incpaths += [r.install / "include/libdrm"] }
 }

@@ -19,10 +19,22 @@ workspace {
 ```jolt
 task app {
   use rule.cxx.executable
-  requires    = [fmt, virtual.zlib { pic = true }]
+  requires    = [fmt, virtual.zlib]
   cxx.sources = ["main.cpp"]
 }
 ```
+
+A library is static unless you ask for the shared one, with
+`requires = [fmt { shared = true }]`. The choice reaches the packages it
+requires. onetbb is shared by default, as its project advises. Static
+libraries have position independent code, so they link into shared libraries
+too. A package without the parameter `shared` comes in one form, which the
+comment above its task names.
+
+Use one form of a package in a program, static or shared, whether you require
+it directly or through other packages. Mixing them isn't supported and gives
+no error: the program can end up with two copies of the library, each with
+its own state.
 
 The packages are built in your workspace's configurations. Task names are
 unique across a workspace and the workspaces it includes, so your own tasks
@@ -44,8 +56,11 @@ A workspace that includes this one provides them itself: only the
   may be renamed or removed at any time. `<name>` builds
   them with `rule.cmake`, `rule.meson` or `rule.autotools`.
 - `rules/hosts.rules` defines the programs of the machine that the builds
-  run besides the toolchain: `rm`, `sed`, `nm`, `python3`, `gperf`, `nasm`
-  and `uname`. A package grants them to its jobs with `use host.<name>`.
+  run besides the toolchain: `rm`, `sed`, `sh`, `cp`, `nm`, `python3`,
+  `gperf`, `nasm` and `uname`. A package grants them to its jobs with `use host.<name>`.
+- A package built with `rule.cmake` whose CMake files read
+  `CMAKE_SYSTEM_PROCESSOR` grants `use host.uname`. Without it the variable is
+  empty, and the project quietly leaves out its code for the processor.
 - Every `rule.autotools` package whose `configure` comes from libtool passes
   `lt_cv_sys_max_cmd_len=1572864` (see "What Jolt would need").
 - Task names are the legacy names with `-` written as `_` and `/` as `.`:
@@ -55,8 +70,21 @@ A workspace that includes this one provides them itself: only the
   name, in lower case.
 - The version is fixed by the download's URL and SHA-256. Legacy Jolt's
   `version` parameter is gone: change both to build another version.
-- The parameters `shared` and `pic` are kept, with their legacy defaults.
-  A package passes them on to the packages it requires.
+- Of legacy's parameters `shared` and `pic`, `shared` is kept, `false` by
+  default except for onetbb. A package passes it on to the packages it
+  requires. Static libraries always have position independent code.
+- A package built with `rule.cmake` whose shared libraries need each other,
+  or those of other packages, sets `CMAKE_INSTALL_RPATH`, so that they find
+  the ones beside them.
+- One built with `rule.meson` sets the same search path with `c_link_args`, and
+  `rule.soname` (`rules/soname.rules`) places its library under its versioned
+  name too, which programs load it by.
+- A package with programs that load its own shared libraries adds `lib` to its
+  `bin` artifact, so that they run as tools.
+- A static library that needs the maths library exports it:
+  `export archive { libs = ["m"] }`. C programs don't link it by themselves.
+- A package built with `rule.autotools` exports its install tree as `cmake`
+  and `meson` too, so that projects of those build systems find it.
 - `virtual/compiler` requirements are gone: the configuration's toolchain
   compiles everything.
 - Only Linux is ported. `rule.cmake` doesn't build with msvc, so the
@@ -91,25 +119,9 @@ ncurses, numactl, readline and sqlite.
 
 Header-only, without a build: cista.
 
-All of them parse, are in canonical format (`jolt fmt --check`) and
-evaluate (`jolt inspect`). These have been built with `linux-amd64-gcc`:
-
-- abseil, blake3, capnproto, eigen, freetype, libpng, libxml2, lz4,
-  mbedtls, openjpeg, pcre2, protobuf, protobuf_c and zlib; a C++ program
-  linking eigen, freetype, libxml2, openjpeg, pcre2, lz4, blake3 and
-  mbedtls builds and runs.
-- alsa_lib, cista, dbus, gmp, libexpat, libffi, libfastjson, libjpeg_turbo,
-  libmodbus, libseccomp, libsocketcan, libsodium, libunwind, libyaml,
-  ncurses, numactl, readline and sqlite; a C++ program linking all of them
-  builds and runs. bison, gperf, m4, numactl, sqlite3 and tic run.
-- libwebp and zstd.
-- With a jolt that has jopp's fixes of 2026-12-13 (the autotools build
-  job's include directories, URLs in CMake commands): libedit, libtiff,
-  mpfr and xz; a C++ program linking mpfr, gmp, libedit and libtiff builds
-  and runs.
-
-mpc doesn't build yet (see "Known differences"). The others haven't been
-built yet.
+Each library package has a small program in `tests/smoke.py`, which
+`tests/test_pkg_004.py` builds with `linux-amd64-gcc` and runs, for each form
+the package has. It also runs the packages' programs as tools of a rule.
 
 ### Patched sources
 
@@ -128,6 +140,13 @@ doesn't allow:
   protobuf 33 and later, and generates its `.pb.cc` with a custom command.
 - **pcre2** doesn't remove `config.h` and `pcre2.h` from its source
   directory.
+- **zlib** writes `exec_prefix` in `zlib.pc` relative to `prefix`, so that
+  pkg-config finds its headers where they are.
+- **libyajl** configures with CMake 4, and installs the static or the shared
+  library, not both.
+- **harfbuzz** runs its Python scripts with python3, not `/usr/bin/env`.
+- **mpfr** names gmp in `libmpfr.la` as `-lgmp`, not by its path below the
+  prefix, where it isn't when mpc links.
 - **gmp** and **numactl** don't run `/usr/bin/file` in `configure`, which
   the libtool of their release tarballs does on x86_64 Linux to tell 32-bit
   from 64-bit. libyaml uses its tag's archive instead, which has no
@@ -136,11 +155,7 @@ doesn't allow:
 
 ### Known differences from the legacy packages
 
-- **abseil, hdf5, xerces_c** don't set `cmake.libs`: C/C++ tasks that
-  require them get their headers but link nothing. CMake and pkg-config
-  projects find the libraries in the installed tree. Abseil's libraries
-  need a link order, which is easiest to take from a first build. This also
-  affects C/C++ tasks that link `protobuf.lib` or `re2` statically.
+- **hdf5** is static, where legacy built it shared.
 - **libxml2** exports `include/libxml2` as well, which legacy left to the
   consumer.
 - **hiredis** and **nng** are built without TLS, until openssl is ported
@@ -152,31 +167,28 @@ doesn't allow:
   `cmake.programs`, which the legacy recipes left to the consumer.
 - **google.benchmark, brotli, glog, gflags, jsoncpp, libxslt, libyajl** set
   `cmake.libs`, which the legacy recipes left to the consumer.
-- **harfbuzz** doesn't build: Meson runs `src/gen-hb-version.py` as a
-  program, which fails in the configure job, and its checks of FreeType
-  functions fail. Not looked into yet.
 - **dbus** is always shared (the project builds libdbus shared whatever
   `BUILD_SHARED_LIBS` says), and is built without systemd, X11 and GLib.
 - **ncurses** and **libmodbus** export `include/ncurses` and
   `include/modbus` besides `include/`, and **dbus** `include/dbus-1.0` and
   `lib/dbus-1.0/include`, which legacy left to pkg-config.
-- **mpc** doesn't build: mpfr installs `lib/libmpfr.la`, which names
-  `//lib/libgmp.la`, a path below the prefix that isn't there when mpc
-  links, and libtool fails with "'//lib/libgmp.la' is not a valid libtool
-  archive" (see below).
 - **zstd** is built without its programs, which the recipe didn't export.
-- **gmp** and **bison** run the machine's m4 (`use host.m4`), and
-  **libseccomp** its gperf (`use host.gperf`), where legacy required the m4
-  and gperf packages. **bison** exports `share/bison` in its `bin` artifact,
-  which it reads beside its program.
+- **gmp** runs the machine's m4 (`use host.m4`), and **libseccomp** its
+  gperf (`use host.gperf`), where legacy required the m4 and gperf packages.
+  **bison** has the m4 package and `share/bison` in its `bin` artifact, which
+  it runs and reads beside its program.
 - **gmp, mpfr, mpc** are static with position independent code, as legacy
   built them; **libffi, libunwind, libseccomp, libfastjson, readline,
   alsa_lib** are static, where legacy built both kinds.
+- **libedit** and **protobuf_c** are static only (see "What Jolt would need").
+- **readline** requires ncurses, which has the terminal functions it calls.
+- **alsa_lib** and **libuv** define `_DEFAULT_SOURCE` for their consumers: their
+  headers use POSIX types that `-std=c17` hides.
 - **sqlite** is built from the amalgamation tarball, and only on POSIX
   (legacy's `sqlite/win32` isn't ported).
-- **libva** is built with its DRM backend only, until the X11 and Wayland
-  packages are ported.
-- **libdrm, libpciaccess, libva** have a `shared` parameter, `true` by
+- **libva** is always shared, as its project builds it, and has its DRM
+  backend only, until the X11 and Wayland packages are ported.
+- **libdrm** and **libpciaccess** have a `shared` parameter, `false` by
   default: the legacy recipes always built them shared.
 - **libdrm** sets `meson.libs` to `drm` only, not the drivers' libraries.
 - The legacy recipes' edits of installed files (pkg-config files of
@@ -189,7 +201,7 @@ doesn't allow:
 | bzip2 | Its legacy recipe compiles the sources itself; CMake projects (pcre2) would need it installed with a CMake or pkg-config file. |
 | curl, grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | openssl, which has its own build system. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
-| libzmq, cppzmq | libsodium is ported, but `rule.cmake` doesn't search the install trees of `rule.autotools` dependencies (see below). |
+| libzmq, cppzmq | libsodium is ported, nothing else known. |
 | libtirpc | Its release tarball has `INSTALL` as a link to `/usr/share/automake-1.18/INSTALL`, which the download rejects, and git.linux-nfs.org refuses snapshot downloads. |
 | flex | Not tried yet: its release tarball has a libtool that runs `/usr/bin/file`, and it runs m4, as bison does. |
 | texinfo, help2man | Perl modules in the sandbox; not checked yet. |
@@ -200,7 +212,7 @@ doesn't allow:
 | cmake, ninja | Nothing: prebuilt downloads, not ported yet. Both are builtin host programs today. |
 | vulkan_loader, sdl, mstch, llvm, mysql, opencv, qt | Dependencies that aren't ported. |
 | fontconfig, libxkbcommon | Not tried yet: they need bison and gperf on `PATH` (as host programs, see below). |
-| glib, wayland, wayland_protocols | libffi is ported, but `rule.meson` doesn't search the install trees of `rule.autotools` dependencies. |
+| glib, wayland, wayland_protocols | Not tried yet: libffi is ported. |
 | libglvnd, mesa, the other xorg packages | The X11 libraries (autotools). |
 | pkgconf | Jobs already get Jolt's own pkg-config. |
 | gcc, clang, golang, rust, cpython, nodejs, openjdk, zig, boost, ... | Their own build systems or prebuilt downloads. |
@@ -222,22 +234,45 @@ doesn't allow:
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
-- A way for a tool to bring environment variables. bison finds m4 through
-  `M4` or `PATH`, neither of which its package can set for a consumer's rule.
+- A way for a tool to bring environment variables, for one that finds its
+  helper programs or data only through them.
+- `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:
+  the edge import takes any letters after a `-` for the option's name. The
+  `rule.meson` packages with libraries set `meson.opaque = true` until then.
+- Its pkg-config moves a variable that is `prefix` followed by a path, but not
+  one that is `prefix` alone, as `exec_prefix=/install` in zlib's and
+  protobuf's files.
+- `$ORIGIN` as the search path of shared libraries that `rule.cmake`,
+  `rule.meson` and `rule.autotools` install, as `rule.cxx.library` gives its
+  own. The packages set `CMAKE_INSTALL_RPATH`.
+- `rule.autotools` passing `-L` for the shared libraries of dependencies, as it
+  does for the static ones. Shared libedit doesn't find ncurses without it.
+- An edge that runs a dependency's program seeing the shared libraries that the
+  program needs. protobuf_c can't run a shared protoc without it.
+- An edge seeing the script that its command runs, when the edge doesn't list
+  it: a post-build step of static oneTBB runs one with `cmake -P`, so that
+  onetbb sets `cmake.opaque`.
+- `rule.meson` placing the file that a shared library's soname names beside a
+  program, as `rule.autotools` does. `rule.soname` does it until then.
+- The `bin` artifact of a shared package bringing the libraries that its
+  programs load, those of the packages it requires too. protobuf adds
+  abseil's.
+- `rule.cmake` and `rule.meson` looking in the artifacts of `rule.autotools`
+  too: the packages export those as `cmake` and `meson`.
 - A warning when a link gets both the static and the shared form of a task's
   library: the program ends up with two copies of it. Only Jolt sees the whole
   link.
 - A task that only requires another passes its static libraries on, but not its
   shared ones: a program that requires `virtual.zlib { shared = true }` doesn't
-  link.
+  link. virtual.zlib exports them itself.
 
 `rule.autotools`:
 
 - The libtool archives (`.la`) that a dependency installs name its other
   libraries by their paths below the prefix (`//lib/libgmp.la`), where
-  they aren't when the task links, so libtool fails on them. This blocks
-  mpc. A way to edit installed files, or the rule leaving the `.la` files
-  out, would fix it.
+  they aren't when the task links, so libtool fails on them. mpfr
+  has a patch for mpc. A way to edit installed files, or the rule leaving the
+  `.la` files out, would make it unnecessary.
 - libtool's check of the longest command line runs `env echo` with ever
   longer arguments until `execve` fails with `E2BIG`; the shell then tries
   the `env` of every later directory of `PATH`, ending with `/bin/env`,
@@ -254,8 +289,5 @@ doesn't allow:
   them.
 - The configure job needs the perl toolchain and `autoreconf` on `PATH`
   even when the project has a `configure` and `autoreconf` doesn't run.
-- `rule.cmake` and `rule.meson` don't search the install trees of
-  `rule.autotools` dependencies (`deps.autotools.prefix` is missing from
-  their `prefix_path`), and `rule.autotools` puts no dependency's programs
-  on `PATH` (libseccomp's gperf, bison's and gmp's m4 come from the machine
-  instead).
+- `rule.autotools` puts no dependency's programs on `PATH` (libseccomp's
+  gperf and gmp's m4 come from the machine instead).

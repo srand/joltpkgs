@@ -8,22 +8,17 @@ task c_ares.src {
 
 # c-ares 1.34.9, an asynchronous DNS resolver library.
 task c_ares {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
 
   requires = [c_ares.src]
 
   use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
     srcdir  = c_ares.src.download.dir
     shared  = shared
-    options = ["CARES_BUILD_TESTS=OFF", pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF"]
+    options = ["CARES_BUILD_TESTS=OFF", "CMAKE_POSITION_INDEPENDENT_CODE=ON", shared ? "CARES_SHARED=ON" : "CARES_SHARED=OFF", shared ? "CARES_STATIC=OFF" : "CARES_STATIC=ON"]
     libs    = ["cares"]
-  }
-
-  switch shared {
-    case true { cmake.options += ["CARES_SHARED=ON", "CARES_STATIC=OFF"] }
-    case false { cmake.options += ["CARES_SHARED=OFF", "CARES_STATIC=ON"] }
   }
 }

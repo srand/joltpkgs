@@ -9,9 +9,13 @@ task simdjson.src {
 task simdjson {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires     = [simdjson.src]
-  cmake.srcdir = simdjson.src.download.dir
-  cmake.shared = shared
-  cmake.libs   = ["simdjson"]
+  use rule.cmake {
+    # CMake takes the processor from uname.
+    use host.uname
+  }
+  requires      = [simdjson.src]
+  cmake.srcdir  = simdjson.src.download.dir
+  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON"]
+  cmake.shared  = shared
+  cmake.libs    = ["simdjson"]
 }

@@ -7,6 +7,11 @@ host rm
 
 host sed
 
+# The shell and cp, with which rule.soname copies a library.
+host sh
+
+host cp
+
 # nm of the machine's binutils, for symbol checks.
 host nm
 

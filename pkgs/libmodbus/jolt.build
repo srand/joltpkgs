@@ -9,8 +9,6 @@ task libmodbus.src {
 # libmodbus 3.2.0, a Modbus library. C/C++ tasks get include/modbus besides
 # include/, as pkg-config projects do.
 task libmodbus {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [libmodbus.src]
@@ -19,10 +17,14 @@ task libmodbus {
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = ["--disable-tests", pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--disable-tests", "--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["modbus"]
   }
 
   export headers { incpaths += [r.install / "include/modbus"] }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

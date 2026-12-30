@@ -1,25 +1,14 @@
 """PKG-001: names of packages, their tasks and their directories."""
 
 import os
-import pathlib
 import re
-import shutil
-import subprocess
-import tempfile
 import unittest
 
 import recipes
-
-JOLT = os.environ.get("JOLT", "jolt")
+from consumer import Consumer, errors, jolt
 
 # Tasks whose legacy name isn't below their package's main task (rules 2, 4).
 LEGACY_NAMES = {"google.mock.main": "google.test"}
-
-
-def jolt(*args, cwd=recipes.ROOT):
-    return subprocess.run(
-        [JOLT, *args], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True
-    )
 
 
 class Rules(unittest.TestCase):
@@ -101,40 +90,16 @@ class Scenarios(unittest.TestCase):
         self.assertIn("protobuf.lib_lite", run.stdout)
 
     def test_PKG_001_S02_virtual_package_gives_the_package_it_stands_for(self):
-        with tempfile.TemporaryDirectory(prefix="joltpkgs-") as tmp:
-            workspace = pathlib.Path(tmp)
-            joltpkgs = workspace / "joltpkgs"
-            for name in ("pkgs", "rules"):
-                shutil.copytree(recipes.ROOT / name, joltpkgs / name)
-            for name in ("jolt.workspace", "shell.nix"):
-                shutil.copy(recipes.ROOT / name, joltpkgs / name)
-            (workspace / "jolt.workspace").write_text(
-                "workspace {\n"
-                "  default_config = linux-amd64-gcc\n"
-                '  include        = ["joltpkgs"]\n'
-                '  nix { shell = "joltpkgs/shell.nix" }\n'
-                "}\n\n"
-                "config linux-amd64-gcc {\n"
-                '  os        = "linux"\n'
-                '  arch      = "amd64"\n'
-                '  toolchain = "gcc"\n'
-                "}\n"
-            )
-            (workspace / "jolt.build").write_text(
-                "task app {\n"
-                "  use rule.cxx.executable\n"
-                "  requires    = [virtual.zlib]\n"
-                '  cxx.sources = ["main.cpp"]\n'
-                "}\n"
-            )
-            (workspace / "main.cpp").write_text(
-                "#include <cstdio>\n#include <zlib.h>\n"
-                "int main() { std::puts(zlibVersion()); }\n"
-            )
-            run = jolt("build", "app", cwd=workspace)
-            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            app = workspace / ".jolt/out/linux-amd64-gcc/app/bin/app"
-            version = subprocess.run([app], capture_output=True, text=True).stdout.strip()
+        files = {
+            "jolt.build": "task app {\n  use rule.cxx.executable\n"
+            '  requires    = [virtual.zlib]\n  cxx.sources = ["main.cpp"]\n}\n',
+            "main.cpp": "#include <cstdio>\n#include <zlib.h>\n"
+            "int main() { std::puts(zlibVersion()); }\n",
+        }
+        with Consumer(files) as consumer:
+            run = consumer.build("app")
+            self.assertEqual(run.returncode, 0, errors(run))
+            version = consumer.run("app").stdout.strip()
         zlib = recipes.main_task(recipes.packages()["zlib"])
         self.assertIn(f"zlib {version},", zlib.comment)
 

@@ -1,0 +1,69 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a sandbox without /usr/bin/env needs it
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -1,7 +1,8 @@
+ fs = import('fs')
++python3 = find_program('python3')
+ 
+ hb_version_h = configure_file(
+-               command: [find_program('gen-hb-version.py'), meson.project_version(), '@OUTPUT@', '@INPUT@'],
++               command: [python3, files('gen-hb-version.py'), meson.project_version(), '@OUTPUT@', '@INPUT@'],
+                input: 'hb-version.h.in',
+                output: 'hb-version.h',
+                install: true,
+@@ -481,7 +482,7 @@
+   input: hb_base_sources + hb_glib_sources + hb_ft_sources +
+          hb_graphite2_sources + hb_uniscribe_sources + hb_gdi_sources +
+          hb_directwrite_sources + hb_coretext_sources + hb_wasm_sources,
+-  command: [find_program('gen-harfbuzzcc.py'),
++  command: [python3, files('gen-harfbuzzcc.py'),
+             '@OUTPUT@', meson.current_source_dir(), '@INPUT@'],
+ )
+ 
+@@ -627,8 +628,8 @@
+ 
+ 
+ # Base and default-included sources and headers
+-gen_def = find_program('gen-def.py')
+-gen_def_cmd = [gen_def, '@OUTPUT@', '@INPUT@']
++gen_def = files('gen-def.py')
++gen_def_cmd = [python3, gen_def, '@OUTPUT@', '@INPUT@']
+ if get_option('experimental_api')
+   gen_def_cmd += '--experimental-api'
+ endif
+@@ -707,7 +708,7 @@
+     build_by_default: true,
+     output: 'harfbuzz-subset.cc',
+     input: hb_base_sources + hb_subset_sources,
+-    command: [find_program('gen-harfbuzzcc.py'),
++    command: [python3, files('gen-harfbuzzcc.py'),
+               '@OUTPUT@', meson.current_source_dir(), '@INPUT@'],
+   )
+ 
+@@ -851,13 +852,13 @@
+   [ 'hb-gpu-paint-fragment.hlsl', 'hb-gpu-paint-fragment-hlsl.hh' ],
+ ]
+ 
+-hb_gpu_shader_helper = find_program('gen-gpu-shader-artifacts.py')
++hb_gpu_shader_helper = files('gen-gpu-shader-artifacts.py')
+ foreach p: hb_gpu_shader_sources
+   custom_target('@0@'.format(p.get(1)),
+     build_by_default: true,
+     input: p.get(0),
+     output: p.get(1),
+-    command: [ hb_gpu_shader_helper, '@OUTPUT@',
++    command: [ python3, hb_gpu_shader_helper, '@OUTPUT@',
+ 	       meson.current_source_dir(), '@INPUT@' ])
+ endforeach
+ 
+@@ -1414,7 +1415,7 @@
+   build_by_default: true,
+   output: 'harfbuzz-world.cc',
+   input: ['harfbuzz-world.cc.in'],
+-  command: [find_program('gen-harfbuzz-world.py'),
++  command: [python3, files('gen-harfbuzz-world.py'),
+             '@OUTPUT@', meson.current_source_dir(), '@INPUT@',
+             '--BASE_SOURCES'] + hb_base_sources +
+            ['--FREETYPE_SOURCES'] + hb_ft_sources +

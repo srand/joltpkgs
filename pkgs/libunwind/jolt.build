@@ -7,14 +7,19 @@ task libunwind.src {
 }
 
 # libunwind 1.8.3, a library to determine the call chain of a program.
+# It is a static library.
 task libunwind {
   requires = [libunwind.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libunwind.src.download.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args      = ["--disable-documentation", "--disable-tests", "lt_cv_sys_max_cmd_len=1572864"]
+    args      = ["--disable-documentation", "--disable-tests", "--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags    = ["-O2"]
     pkgconfig = ["libunwind", "libunwind-generic", "libunwind-coredump", "libunwind-ptrace", "libunwind-setjmp"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

@@ -8,18 +8,20 @@ task libsocketcan.src {
 
 # libsocketcan 0.0.12, a library to control CAN network interfaces.
 task libsocketcan {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   requires = [libsocketcan.src]
-  use rule.autotools {
+  r = use rule.autotools {
     srcdir = libsocketcan.src.download.dir
     shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
-    args   = [pic ? "--with-pic" : "--without-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["socketcan"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

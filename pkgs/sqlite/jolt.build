@@ -11,11 +11,20 @@ task sqlite {
   # Build shared libraries.
   param shared: bool = false
   requires = [sqlite.src]
-  use rule.autotools {
-    srcdir   = sqlite.src.download.dir
-    shared   = shared
-    cflags   = ["-O2"]
-    libs     = ["sqlite3"]
-    programs = ["sqlite3"]
+  r = use rule.autotools {
+    srcdir = sqlite.src.download.dir
+    shared = shared
+    # Without a soname a program would load the library by its path in the
+    # sandbox.
+    args   = shared ? ["--soname=legacy"] : []
+    cflags = ["-O2", "-fPIC"]
+    libs   = shared ? ["sqlite3"] : []
+    # sqlite3.pc names the maths library too, which the static library needs.
+    pkgconfig = shared ? [] : ["sqlite3"]
+    programs  = ["sqlite3"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

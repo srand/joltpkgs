@@ -8,18 +8,21 @@ task libedit.src {
 
 # libedit 20260512-3.1, the BSD line editing library, which also emulates
 # the Readline API (editline/readline.h). It links ncurses.
+# It is a static library: rule.autotools doesn't tell configure where shared
+# ones are, so that it doesn't find a shared ncurses.
 task libedit {
-  # Build shared libraries.
-  param shared: bool = false
-  requires = [libedit.src, ncurses { pic = true }]
-  use rule.autotools {
+  requires = [libedit.src, ncurses]
+  r = use rule.autotools {
     srcdir = libedit.src.download.dir
-    shared = shared
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
     # configure runs /bin/false in place of a missing nroff; false is on PATH.
-    args   = ["--disable-examples", "ac_cv_path_NROFF=false", "lt_cv_sys_max_cmd_len=1572864"]
+    args   = ["--disable-examples", "ac_cv_path_NROFF=false", "--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
     cflags = ["-O2"]
     libs   = ["edit"]
   }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
 }

@@ -6,17 +6,13 @@ task re2.src {
 }
 
 # RE2 2025-11-05, a regular expression library.
-# C/C++ tasks don't link the Abseil libraries RE2 needs until abseil sets
-# cmake.libs; CMake and pkg-config projects find them in the installed trees.
 task re2 {
-  # Build with position independent code.
-  param pic: bool = false
   # Build shared libraries.
   param shared: bool = false
   use rule.cmake
   requires      = [re2.src, abseil { shared = shared }]
   cmake.srcdir  = re2.src.download.dir
   cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "RE2_BUILD_TESTING=OFF"]
+  cmake.options = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "RE2_BUILD_TESTING=OFF"]
   cmake.libs    = ["re2"]
 }
