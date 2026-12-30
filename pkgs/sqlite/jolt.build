@@ -1,3 +1,5 @@
+# The amalgamation tarball: a tag's archive has the sources that sqlite3.c is
+# generated from. The project publishes the hash of sqlite3.c.
 task sqlite.src {
   use rule.http.get {
     url    = "https://sqlite.org/2026/sqlite-autoconf-3540100.tar.gz"

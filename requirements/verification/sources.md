@@ -1,0 +1,37 @@
+# Check of the sources
+
+PKG-002 rule 7: a source is checked when its version is added or updated, and
+before the package becomes available. This is the check of 2026-12-30, of all
+95 sources, which Claude Code made. The maintainer's own look at it is open.
+
+## Tag archives
+
+- Of the 77 tags, 57 are GitHub releases that aren't drafts or prereleases, and
+  eigen's is a GitLab release.
+- These tags have no such release, but the project publishes a file of the same
+  version: freetype, libdrm, libgpiod, libpciaccess, libpng, libsocketcan,
+  libwebp, libxml2, libxslt, xerces_c.
+- vulkan_headers' tag is a commit named "Update for Vulkan-Docs 1.4.368".
+  libyajl's web page names 2.1.0.
+- The other seven came from uploaded files until this check, as libexpat and
+  libjpeg_turbo did: dbus, json_c, libsodium, libtiff, ncurses, readline and
+  xorg.xorgproto. In all nine, no file that is in both archives differs. The
+  uploaded files of libsodium (by a key from keyserver.ubuntu.com), ncurses
+  and readline had a good signature; the others' weren't checked.
+
+## Uploaded files
+
+| Source | Published | Result |
+| --- | --- | --- |
+| alsa_lib | Signature | Good, by the key on the project's site |
+| bison, gmp, gperf, m4, mpc, mpfr | Signature | Good, by GNU's keyring; the keys of gmp and mpc have expired since |
+| libseccomp | Signature | Good, by the key that the project's README names |
+| libunwind, pcre2 | Signature | Good, by a key from keyserver.ubuntu.com, which carries the name of the person who made the release; the project's own word on the key wasn't found |
+| mbedtls | SHA-256 | Same |
+| sqlite | SHA3-256 of sqlite3.c | Same |
+| capnproto, libedit, libffi, libmodbus, numactl | Nothing | Not checked. GitHub shows the hash of libffi's and libmodbus' files, which it takes itself: the same |
+
+## Commits
+
+- rapidjson: a commit of the project's master, of 2025-02-05. The last release,
+  1.1.0, doesn't compile with GCC 15.

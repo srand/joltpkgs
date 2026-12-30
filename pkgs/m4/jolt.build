@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. GNU signs it.
 task m4.src {
   use rule.http.get {
     url    = "https://ftpmirror.gnu.org/m4/m4-1.4.21.tar.xz"

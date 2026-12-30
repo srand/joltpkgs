@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. The project signs it.
 task libunwind.src {
   use rule.http.get {
     url    = "https://github.com/libunwind/libunwind/releases/download/v1.8.3/libunwind-1.8.3.tar.gz"

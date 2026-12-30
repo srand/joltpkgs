@@ -1,11 +1,11 @@
 task zstd.src {
   use rule.http.get
-  http.url    = "https://github.com/facebook/zstd/archive/ebc93b0c9162861d0195e81c757d5cf40ec626e3.tar.gz"
-  http.sha256 = "9189f5b49b7d403fac2fd503b6a00a7215aa9eaa6187f840cbabfc062a41df5c"
+  http.url    = "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz"
+  http.sha256 = "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e"
   http.strip  = 1
 }
 
-# Zstandard at commit ebc93b0, a compression library.
+# Zstandard 1.6.0, a compression library.
 task zstd {
   # Build shared libraries.
   param shared: bool = false

@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. The project publishes no hash or signature for it.
 task libmodbus.src {
   use rule.http.get {
     url    = "https://github.com/stephane/libmodbus/releases/download/v3.2.0/libmodbus-3.2.0.tar.gz"

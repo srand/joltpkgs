@@ -1,3 +1,5 @@
+# The release tarball, which has the sources of sljit, the just-in-time
+# compiler: a tag's archive lacks submodules. The project signs it.
 task pcre2.src {
   use rule.http.get {
     url    = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"

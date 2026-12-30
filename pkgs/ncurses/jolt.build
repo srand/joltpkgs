@@ -1,7 +1,7 @@
 task ncurses.src {
   use rule.http.get {
-    url    = "https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz"
-    sha256 = "355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11"
+    url    = "https://github.com/ThomasDickey/ncurses-snapshots/archive/refs/tags/v6_6.tar.gz"
+    sha256 = "5109f372b0e80f59603808947f6fc63c8fd4146768ebfa13982459946113effd"
     strip  = 1
   }
 }

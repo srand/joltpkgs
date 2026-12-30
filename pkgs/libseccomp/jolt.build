@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. The project signs it.
 task libseccomp.src {
   use rule.http.get {
     url    = "https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz"

@@ -1,7 +1,7 @@
 task dbus.src {
   use rule.http.get {
-    url    = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.4.tar.xz"
-    sha256 = "d08b05526c2cb7966a5fb79210d6112b1aca3d135f315c1b302e14b4b0297dac"
+    url    = "https://gitlab.freedesktop.org/dbus/dbus/-/archive/dbus-1.16.4/dbus-dbus-1.16.4.tar.gz"
+    sha256 = "6ad2d06177510f9294fd3f442a141433c5316d0d0ed7033a2bd7ae90e55e1dac"
     strip  = 1
   }
 }

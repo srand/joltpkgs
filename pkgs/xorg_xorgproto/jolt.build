@@ -1,7 +1,7 @@
 task xorg.xorgproto.src {
   use rule.http.get
-  http.url    = "https://www.x.org/releases/individual/proto/xorgproto-2026.1.tar.gz"
-  http.sha256 = "7fa90e48cbaca6bc4c99d176e88c5c147ab0ed42358e14a0869ee9c8a610ae7e"
+  http.url    = "https://gitlab.freedesktop.org/xorg/proto/xorgproto/-/archive/xorgproto-2026.1/xorgproto-xorgproto-2026.1.tar.gz"
+  http.sha256 = "059231a0babafc11c28885da0f673929b1bc316eec13921471e558467c8386d7"
   http.strip  = 1
 }
 

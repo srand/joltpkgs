@@ -24,6 +24,15 @@ requirements:
         ref: tests/test_pkg_001.py#Rules
       - kind: acceptance
         ref: tests/test_pkg_001.py#Scenarios
+  - id: PKG-002
+    implementation:
+      - pkgs
+      - README.md
+    evidence:
+      - kind: unit
+        ref: tests/test_pkg_002.py#Rules
+      - kind: acceptance
+        ref: tests/test_pkg_002.py#Scenarios
   - id: PKG-003
     implementation:
       - pkgs

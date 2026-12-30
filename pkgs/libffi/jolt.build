@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. The project publishes no hash or signature for it.
 task libffi.src {
   use rule.http.get {
     url    = "https://github.com/libffi/libffi/releases/download/v3.8.1/libffi-3.8.1.tar.gz"

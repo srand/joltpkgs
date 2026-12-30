@@ -1,5 +1,6 @@
-# The C++ release tarball: GitHub's archive of the tag has symbolic links into
-# submodules it doesn't include, which fail the download.
+# The C++ release tarball: GitHub's archive of the tag has symbolic links to
+# files it doesn't include, which fail the download. The project
+# publishes no hash or signature for it.
 task capnproto.src {
   use rule.http.get {
     url    = "https://capnproto.org/capnproto-c++-1.5.0.tar.gz"

@@ -35,8 +35,7 @@
       "unit",
       "acceptance",
       "manual"
-    ],
-    "notes": "On 2026-12-30 69 sources are tag or commit archives and 26 are uploaded files, none of which has the comment of rules 3 and 7. The maintainer's check of a source is manual. zstd and rapidjson are built from unreleased commits without a reason."
+    ]
   },
   "open_questions": []
 }

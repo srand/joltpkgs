@@ -1,3 +1,5 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. GNU signs it.
 task gperf.src {
   use rule.http.get {
     url    = "https://ftpmirror.gnu.org/gperf/gperf-3.3.tar.gz"

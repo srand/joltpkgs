@@ -55,6 +55,10 @@ A workspace that includes this one provides them itself: only the
 - `<name>.src` downloads the sources with `rule.http.get`, and is internal: it
   may be renamed or removed at any time. `<name>` builds
   them with `rule.cmake`, `rule.meson` or `rule.autotools`.
+- The source is the archive of the project's tag. Where it is another file, the
+  comment above `<name>.src` says why, and whether the project publishes a hash
+  or a signature of it. `requirements/verification/sources.md` has the last
+  check of the sources.
 - `rules/hosts.rules` defines the programs of the machine that the builds
   run besides the toolchain: `rm`, `sed`, `sh`, `cp`, `nm`, `python3`,
   `gperf`, `nasm` and `uname`. A package grants them to its jobs with `use host.<name>`.
@@ -232,7 +236,7 @@ the library of the form, static or shared, that you didn't ask for:
 - The edge import rejects an absolute path in a command even when it's only
   a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`.
 - A download whose archive has a symbolic link to a file it doesn't hold
-  (capnproto's GitHub archive, into a submodule) fails.
+  (capnproto's GitHub archive) fails.
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.

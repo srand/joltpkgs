@@ -1,5 +1,6 @@
 # Release tarballs include the TF-PSA-Crypto submodule and the generated
-# files, which git checkouts generate with Python and Jinja.
+# files, which git checkouts generate with Python and Jinja. The project
+# publishes their SHA-256.
 task mbedtls.src {
   use rule.http.get {
     url    = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.2.0/mbedtls-4.2.0.tar.bz2"
