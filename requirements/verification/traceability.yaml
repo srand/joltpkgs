@@ -14,4 +14,13 @@
 #         ref: internal/auth/login_test.go#TestLoginRejectsUnknownEmail
 #       - kind: acceptance
 #         ref: tests/acceptance/auth_test.go#TestAUTH001
-requirements: []
+requirements:
+  - id: PKG-001
+    implementation:
+      - pkgs
+      - README.md
+    evidence:
+      - kind: unit
+        ref: tests/test_pkg_001.py#Rules
+      - kind: acceptance
+        ref: tests/test_pkg_001.py#Scenarios

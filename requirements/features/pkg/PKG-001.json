@@ -28,8 +28,7 @@
     "required": [
       "unit",
       "acceptance"
-    ],
-    "notes": "On 2026-12-30 five directories don't meet rule 1, cares, yamlcpp, googletest, googlebenchmark and xorg, and zlib_ng is in pkgs/zlib. Three source tasks don't meet the rule on their names: googletest.src, googlebenchmark.src and xorgproto.src."
+    ]
   },
   "open_questions": []
 }

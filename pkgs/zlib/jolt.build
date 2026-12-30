@@ -25,27 +25,6 @@ task zlib {
   }
 }
 
-task zlib_ng.src {
-  use rule.http.get
-  http.url    = "https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz"
-  http.sha256 = "f9c65aa9c852eb8255b636fd9f07ce1c406f061ec19a2e7d508b318ca0c907d1"
-  http.strip  = 1
-}
-
-# zlib-ng 2.3.3, a zlib replacement with its own API (zlib-ng.h, libz-ng).
-task zlib_ng {
-  # Build with position independent code.
-  param pic: bool = false
-  # Build shared libraries.
-  param shared: bool = false
-  use rule.cmake
-  requires      = [zlib_ng.src]
-  cmake.srcdir  = zlib_ng.src.download.dir
-  cmake.shared  = shared
-  cmake.options = [pic ? "CMAKE_POSITION_INDEPENDENT_CODE=ON" : "CMAKE_POSITION_INDEPENDENT_CODE=OFF", "BUILD_TESTING=OFF"]
-  cmake.libs    = ["z-ng"]
-}
-
 # The zlib that other packages require.
 task virtual.zlib {
   # Build with position independent code.

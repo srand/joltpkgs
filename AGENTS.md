@@ -15,7 +15,9 @@ packages with their own toolchain. See `requirements/product/vision.md` for
 scope and `requirements/architecture/` for constraints and decisions.
 
 - `pkgs/<name>/jolt.build` is a package's recipe, `pkgs/<name>/patches/` the
-  patches to its source.
+  patches to its source. The names follow PKG-001.
+- `tests/` checks the recipes against the requirements; tests for a scenario
+  are named after its ID (`test_PKG_001_S02_...`).
 - `rules/hosts.rules` defines the host programs that builds run, and
   `shell.nix` provides them, with gcc, when joltpkgs is built on its own.
 - `README.md` describes the conventions, which packages are ported, and what
@@ -32,6 +34,7 @@ scope and `requirements/architecture/` for constraints and decisions.
 aint check                    # requirements workspace consistency (gate SPEC-CHECK)
 jolt fmt --check              # recipes are in canonical format (gate FORMAT); jolt fmt rewrites them
 scripts/check_recipes.sh      # every task evaluates (gate RECIPES-EVALUATE); JOLT=<path> picks the jolt
+python3 -m unittest discover -s tests   # the recipes meet the requirements; JOLT=<path> picks the jolt
 jolt build <package>          # build a package, such as zlib or zlib:shared=true
 jolt inspect <package>        # its parameters, dependencies and exports
 ```

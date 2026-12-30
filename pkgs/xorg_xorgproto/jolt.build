@@ -1,4 +1,4 @@
-task xorgproto.src {
+task xorg.xorgproto.src {
   use rule.http.get
   http.url    = "https://www.x.org/releases/individual/proto/xorgproto-2026.1.tar.gz"
   http.sha256 = "7fa90e48cbaca6bc4c99d176e88c5c147ab0ed42358e14a0869ee9c8a610ae7e"
@@ -10,6 +10,6 @@ task xorg.xorgproto {
   use rule.meson {
     use host.python3
   }
-  requires     = [xorgproto.src]
-  meson.srcdir = xorgproto.src.download.dir
+  requires     = [xorg.xorgproto.src]
+  meson.srcdir = xorg.xorgproto.src.download.dir
 }

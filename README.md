@@ -38,8 +38,10 @@ A workspace that includes this one provides them itself: only the
 ## Conventions
 
 - One directory per package, `pkgs/<name>/jolt.build`, named after the
-  legacy module (`jolt/pkgs/<name>.py`).
-- `<name>.src` downloads the sources with `rule.http.get`; `<name>` builds
+  package's main task with each dot as `_`: `google.test` is in
+  `pkgs/google_test`.
+- `<name>.src` downloads the sources with `rule.http.get`, and is internal: it
+  may be renamed or removed at any time. `<name>` builds
   them with `rule.cmake`, `rule.meson` or `rule.autotools`.
 - `rules/hosts.rules` defines the programs of the machine that the builds
   run besides the toolchain: `rm`, `sed`, `nm`, `python3`, `gperf`, `nasm`
@@ -48,7 +50,9 @@ A workspace that includes this one provides them itself: only the
   `lt_cv_sys_max_cmd_len=1572864` (see "What Jolt would need").
 - Task names are the legacy names with `-` written as `_` and `/` as `.`:
   `c-ares` is `c_ares`, `google/test` is `google.test`, `virtual/zlib` is
-  `virtual.zlib`.
+  `virtual.zlib`. A `+` becomes `p`. bzip2, which legacy called `libbzip2`,
+  will be `bzip2`. A package that legacy didn't have has the project's own
+  name, in lower case.
 - The version is fixed by the download's URL and SHA-256. Legacy Jolt's
   `version` parameter is gone: change both to build another version.
 - The parameters `shared` and `pic` are kept, with their legacy defaults.
