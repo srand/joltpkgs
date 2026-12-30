@@ -145,9 +145,6 @@ class Scenarios(unittest.TestCase):
     def test_USE_001_S02_a_pinned_revision(self):
         self.include_archive()
 
-    # Jolt takes the header for a second top-level entry, and then finds no
-    # jolt.workspace at the archive's root. Remove the mark when it's fixed.
-    @unittest.expectedFailure
     def test_USE_001_S02_an_archive_as_github_makes_it(self):
         """git archive, and so GitHub, starts it with a header of the commit."""
         self.include_archive(format=tarfile.PAX_FORMAT, pax_headers={"comment": "0" * 40})

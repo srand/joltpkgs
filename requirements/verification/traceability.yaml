@@ -71,3 +71,5 @@ requirements:
     evidence:
       - kind: unit
         ref: tests/test_use_001.py#Rules
+      - kind: acceptance
+        ref: tests/test_use_001.py#Scenarios

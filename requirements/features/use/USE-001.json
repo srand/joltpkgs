@@ -34,7 +34,7 @@
       "unit",
       "acceptance"
     ],
-    "notes": "On 2026-12-30 Jolt can't include an archive that GitHub made: it takes the header with the commit for a top-level entry. An archive without that header works. The repository isn't published either. Rule 6 holds for a directory; with an archive, Jolt lets the consumer's task replace the package and prints a note, so that a clash isn't an error."
+    "notes": "Rule 6 holds for an included directory. With an included archive a name clash isn't an error: Jolt lets the consumer's task replace the package and prints a note that names both (Jolt's DSL-024). Whether to limit the rule to directories is the maintainer's decision, open since 2026-12-30."
   },
   "open_questions": []
 }

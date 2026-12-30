@@ -25,9 +25,9 @@ config linux-amd64-gcc {
 
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
-line. (This doesn't work yet: the
-repository isn't published, and Jolt doesn't take the archives that GitHub
-makes, see ["What Jolt would need"](#what-jolt-would-need).)
+line. (The repository isn't published yet, so this address doesn't work today.
+It takes a Jolt built from commit 75eebbee or later: earlier ones refuse the
+archives that GitHub makes.)
 
 ```jolt
 workspace {
@@ -357,9 +357,6 @@ the library of the form, static or shared, that you didn't ask for:
   a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`.
 - A download whose archive has a symbolic link to a file it doesn't hold
   (capnproto's GitHub archive) fails.
-- An included archive that `git archive` or GitHub made. It starts with a
-  header that holds the commit, which Jolt takes for a second top-level entry,
-  so that it finds no `jolt.workspace` at the archive's root.
 - `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
   `libtoolize`.
 - A way to edit installed files, which several legacy recipes do
