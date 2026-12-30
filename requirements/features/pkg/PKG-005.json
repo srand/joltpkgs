@@ -11,7 +11,7 @@
     "Patch files are named <NNNN>-<what-it-does>.patch, numbered from 0001 in the order they are applied.",
     "The recipe says in a comment above the rule.patch line what each patch does and why the package doesn't build without it.",
     "A patch file starts with two lines. Origin: says who wrote it: joltpkgs, or the upstream commit or distribution it comes from, with a link. Upstream: says whether it was submitted to the project, with a link, or why it wasn't.",
-    "A patch changes only the project's build, or what is needed to compile with the versions joltpkgs has. It doesn't add, remove or change what the library or its programs do for their users, and the package still installs every file that upstream's build with the same options installs, links included.",
+    "A patch changes only the project's build, or what is needed to compile with the versions joltpkgs has. It doesn't add, remove or change what the library or its programs do for their users, and the package still installs every file that upstream's build with the same options installs, links included. The one exception is the library of the form, static or shared, that wasn't asked for (PKG-003): a patch may leave it out where the project always installs both.",
     "A patch that no longer applies fails the package's build.",
     "A patch is under the license of the project it changes."
   ],
@@ -30,8 +30,7 @@
     "required": [
       "unit",
       "manual"
-    ],
-    "notes": "On 2026-12-30 three packages don't meet rule 5: libpng leaves out libpng.a and libpng.so, lz4 leaves out lz4cat and unlz4, and capnproto's capnp no longer finds its standard schemas by itself. In a trial, libpng's links were kept by making them in the install step with install(CODE \"file(CREATE_LINK ... SYMBOLIC)\"). None of the 10 patches has the lines of rule 4; where protobuf_c's change for protobuf 33 comes from has to be checked first."
+    ]
   },
   "open_questions": []
 }

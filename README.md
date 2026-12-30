@@ -127,17 +127,19 @@ the package has. It also runs the packages' programs as tools of a rule.
 
 Some packages patch their downloaded sources with `rule.patch`, from the
 files in `pkgs/<name>/patches`, where a project does something a Jolt build
-doesn't allow:
+doesn't allow. The first two lines of each file say who wrote it and whether
+the project got it. A patch leaves out nothing that the project installs, but for
+the library of the form, static or shared, that you didn't ask for:
 
-- **capnproto** doesn't compile the install's absolute include directory
-  into capnp as a standard import path.
-- **libpng** doesn't make the unversioned `libpng.a`/`libpng.so` links, which
-  a post-build step writes beside the library, outside the edge's outputs.
+- **capnproto**'s capnp finds its standard schemas in the install tree it is
+  in, not in the absolute path it was configured with.
+- **libpng** makes the unversioned `libpng.a` or `libpng.so` link in the install
+  step, not in a post-build step, which writes it outside the edge's outputs.
 - **lz4** and **protobuf_c** get a top-level `CMakeLists.txt` that builds
   the project in `build/cmake` or `build-cmake`, which reads the
-  directories above it. lz4 also doesn't make the `lz4cat` and `unlz4`
-  links, which custom targets make. protobuf_c's plugin builds against
-  protobuf 33 and later, and generates its `.pb.cc` with a custom command.
+  directories above it. lz4 makes the `lz4cat` and
+  `unlz4` links in the install step, not with custom targets. protobuf_c's plugin builds against
+  protobuf 34 and later, and generates its `.pb.cc` with a custom command.
 - **pcre2** doesn't remove `config.h` and `pcre2.h` from its source
   directory.
 - **zlib** writes `exec_prefix` in `zlib.pc` relative to `prefix`, so that
@@ -225,8 +227,8 @@ doesn't allow:
   `CMakeLists.txt` instead.
 - The edge import fails on a custom target's output (`CMakeFiles/<target>`),
   which is never written, and drops files a post-build step writes beside a
-  target (`cmake -E create_symlink`). lz4, libpng and protobuf_c patch them
-  out.
+  target (`cmake -E create_symlink`). lz4 and libpng make those files in the
+  install step instead, and protobuf_c has a custom command.
 - The edge import rejects an absolute path in a command even when it's only
   a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`.
 - A download whose archive has a symbolic link to a file it doesn't hold

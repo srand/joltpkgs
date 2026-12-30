@@ -1,3 +1,6 @@
+Origin: legacy Jolt's recipe of protobuf-c, https://github.com/srand/jolt
+Upstream: fixed another way after 1.5.2, https://github.com/protobuf-c/protobuf-c/pull/819
+
 diff --git a/protoc-gen-c/c_bytes_field.cc b/protoc-gen-c/c_bytes_field.cc
 index c8ac772..a17c95d 100644
 --- a/protoc-gen-c/c_bytes_field.cc

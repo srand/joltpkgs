@@ -12,7 +12,7 @@ task libyajl {
   param shared: bool = false
   # CMake 4 removed the LOCATION property that the project reads. The project
   # also installs both libraries, with a yajl.pc for the shared one: the patch
-  # installs the one that is asked for, and names it there.
+  # installs the one that is asked for (PKG-003), and names it there.
   p = use rule.patch {
     dir     = libyajl.src.download.dir
     patches = ["patches/0001-cmake-4-and-one-library.patch"]

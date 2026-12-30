@@ -1,0 +1,41 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only an install tree that moves needs it
+
+--- a/src/capnp/CMakeLists.txt
++++ b/src/capnp/CMakeLists.txt
+@@ -189,7 +189,7 @@
+     $<JOIN:$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>,$<INSTALL_INTERFACE:${CMAKE_INSTALL_BINDIR}/..>>
+   )
+   target_compile_definitions(capnp_tool PRIVATE
+-    "CAPNP_INCLUDE_DIR=\"${CMAKE_INSTALL_FULL_INCLUDEDIR}\""
++    "CAPNP_RELATIVE_INCLUDE_DIR=\"${CMAKE_INSTALL_INCLUDEDIR}\""
+     "VERSION=\"${VERSION}\""
+   )
+ 
+--- a/src/capnp/compiler/capnp.c++
++++ b/src/capnp/compiler/capnp.c++
+@@ -362,6 +362,24 @@
+           // ignore standard path that doesn't exist
+         }
+       }
++#if defined(CAPNP_RELATIVE_INCLUDE_DIR) && __linux__
++      // The include directory of the install tree that this program is in, wherever that is.
++      char exe[4096];
++      ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
++      if (n > 0) {
++        exe[n] = '\0';
++        kj::StringPtr dir(exe, n);
++        for (int i = 0; i < 2; i++) {
++          KJ_IF_MAYBE(slash, dir.findLast('/')) {
++            exe[*slash] = '\0';
++            dir = kj::StringPtr(exe, *slash);
++          }
++        }
++        KJ_IF_MAYBE(include, getSourceDirectory(kj::str(dir, "/" CAPNP_RELATIVE_INCLUDE_DIR), false)) {
++          loader.addImportPath(*include);
++        }
++      }
++#endif
+ 
+       addStandardImportPaths = false;
+     }

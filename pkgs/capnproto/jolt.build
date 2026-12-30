@@ -20,12 +20,12 @@ task capnproto {
 
   requires = [capnproto.src]
 
-  # capnp compiles in the absolute include directory of the install as a
-  # standard import path, which only names the install tree on the machine
-  # that built it: the patch leaves it out. Pass capnp the import path.
+  # capnp has the absolute include directory of its install in it, to find its
+  # standard schemas. The edge import refuses that path in a compile command,
+  # and the install tree moves: the patch makes capnp look beside itself.
   p = use rule.patch {
     dir     = capnproto.src.download.dir
-    patches = ["patches/0001-no-install-include-dir.patch"]
+    patches = ["patches/0001-find-schemas-beside-the-program.patch"]
   }
 
   r = use rule.cmake {
@@ -41,10 +41,6 @@ task capnproto {
     case true { requires += [virtual.zlib { shared = shared }] }
   }
 
-  switch shared {
-    case true {
-      # The programs, used as tools, bring the libraries that they load.
-      export bin { files += [r.install / "lib"] }
-    }
-  }
+  # As a tool, capnp brings its standard schemas, and its libraries when shared.
+  export bin { files += [r.install / "include"] + (shared ? [r.install / "lib"] : []) }
 }

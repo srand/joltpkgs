@@ -13,11 +13,11 @@ task libpng {
   requires = [libpng.src, virtual.zlib { shared = shared }]
 
   # A post-build step links libpng.a or libpng.so to the library, a file that
-  # isn't an output of the edge that runs it, so the edge job doesn't keep it:
-  # the patch leaves the links out. png16 and libpng16.pc stay.
+  # isn't an output of the edge that runs it, so that its job doesn't keep it
+  # and the install fails: the patch makes the link in the install step.
   p = use rule.patch {
     dir     = libpng.src.download.dir
-    patches = ["patches/0001-no-unversioned-library-links.patch"]
+    patches = ["patches/0001-make-links-at-install.patch"]
   }
 
   use rule.cmake {

@@ -1,14 +1,12 @@
-diff --git a/build/cmake/CMakeLists.txt b/build/cmake/CMakeLists.txt
-index 3cf7d2c..ea1890b 100644
+Origin: written for joltpkgs
+Upstream: not submitted, only a build that keeps no undeclared output needs it
+
 --- a/build/cmake/CMakeLists.txt
 +++ b/build/cmake/CMakeLists.txt
-@@ -401,23 +401,7 @@ if(NOT LZ4_BUNDLED_MODE)
- #-----------------------------------------------------------------------------
- # SYMLINKS - Create and install Unix symlinks and manpage aliases
- #-----------------------------------------------------------------------------
--  # Install lz4cat and unlz4 symlinks on Unix systems
+@@ -404,18 +404,8 @@
+   # Install lz4cat and unlz4 symlinks on Unix systems
    if(UNIX AND LZ4_BUILD_CLI)
--    foreach(cli_tool IN ITEMS lz4cat unlz4)
+     foreach(cli_tool IN ITEMS lz4cat unlz4)
 -      # Create a custom target for the symlink creation
 -      add_custom_target("create_${cli_tool}_symlink" ALL
 -        COMMAND ${CMAKE_COMMAND} -E create_symlink
@@ -21,8 +19,8 @@ index 3cf7d2c..ea1890b 100644
 -      install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${cli_tool}"
 -        DESTINATION ${CMAKE_INSTALL_BINDIR}
 -        RENAME ${cli_tool})
--    endforeach()
--
++      # The install step makes the link: no edge has it as an output.
++      install(CODE "file(CREATE_LINK \"$<TARGET_FILE_NAME:lz4cli>\" \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/${cli_tool}\" SYMBOLIC)")
+     endforeach()
+ 
      # create manpage aliases
-     foreach(f lz4cat unlz4)
-       file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${f}.1" ".so man1/lz4.1\n")

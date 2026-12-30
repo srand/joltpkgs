@@ -1,3 +1,6 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a read-only source directory needs it
+
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 701233a..fee87db 100644
 --- a/CMakeLists.txt

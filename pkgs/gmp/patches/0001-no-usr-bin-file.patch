@@ -1,3 +1,6 @@
+Origin: written for joltpkgs
+Upstream: not submitted, newer libtool doesn't run it
+
 diff --git a/configure b/configure
 --- a/configure
 +++ b/configure

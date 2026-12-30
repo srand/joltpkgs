@@ -1,3 +1,6 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
 diff --git a/build-cmake/CMakeLists.txt b/build-cmake/CMakeLists.txt
 index 83526e5..623d96f 100644
 --- a/build-cmake/CMakeLists.txt

@@ -17,10 +17,10 @@ task lz4 {
   # it, which a srcdir of download.dir / "build/cmake" doesn't stage: the first
   # patch adds a CMakeLists.txt at the top that builds it. The lz4cat and unlz4
   # links are made by custom targets, whose outputs are never written, which
-  # their edge jobs fail on: the second patch leaves them out.
+  # their edge jobs fail on: the second patch makes them in the install step.
   p = use rule.patch {
     dir     = lz4.src.download.dir
-    patches = ["patches/0001-root-cmakelists.patch", "patches/0002-no-cli-symlinks.patch"]
+    patches = ["patches/0001-root-cmakelists.patch", "patches/0002-make-links-at-install.patch"]
   }
 
   use rule.cmake {

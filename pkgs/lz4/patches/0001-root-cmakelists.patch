@@ -1,3 +1,6 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a build that stages the source directory alone needs it
+
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 new file mode 100644
 index 0000000..5aa5d58

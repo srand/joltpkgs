@@ -45,3 +45,12 @@ requirements:
         ref: tests/test_pkg_004.py#EveryTool
       - kind: acceptance
         ref: tests/test_pkg_004.py#Scenarios
+  - id: PKG-005
+    implementation:
+      - pkgs
+      - README.md
+    evidence:
+      - kind: unit
+        ref: tests/test_pkg_005.py#Rules
+      - kind: acceptance
+        ref: tests/test_pkg_005.py#Scenarios

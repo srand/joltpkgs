@@ -14,7 +14,7 @@ task protobuf_c {
   # The plugin links with the protoc library.
   requires = [protobuf_c.src, protobuf]
 
-  # Protobuf 33 removed FieldDescriptor::label(): the first patch derives the
+  # Protobuf 34 removed FieldDescriptor::label(): the first patch derives the
   # label from the predicates that remain. The project in build-cmake reads its
   # sources from the directory above it, which a srcdir of
   # download.dir / "build-cmake" doesn't stage: the second patch adds a
@@ -24,7 +24,7 @@ task protobuf_c {
   p = use rule.patch {
     dir     = protobuf_c.src.download.dir
     patches = [
-      "patches/0001-protobuf-33-field-label.patch",
+      "patches/0001-protobuf-34-field-label.patch",
       "patches/0002-root-cmakelists.patch",
       "patches/0003-generate-with-custom-command.patch",
     ]
