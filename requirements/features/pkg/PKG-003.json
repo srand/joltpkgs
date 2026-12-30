@@ -1,25 +1,30 @@
 {
   "id": "PKG-003",
-  "title": "Choose static, position independent or shared libraries with the parameters shared and pic",
+  "title": "Choose static or shared libraries with the parameter shared, all usable in programs and shared libraries",
   "type": "functional",
   "priority": "high",
-  "status": "draft",
-  "intent": "A consumer gets a library in the form their program needs, with the same two parameters on every package.",
+  "status": "approved",
+  "intent": "A consumer gets a library in the form their program needs, with the same parameter on every package, and can link any static one into a shared library too.",
   "preconditions": [],
   "rules": [
     "A package whose library can be built both ways has the parameter shared: bool. shared = false builds static libraries only, and shared = true shared libraries only.",
-    "shared is false by default.",
-    "A package whose static library can be built with or without position independent code has the parameter pic: bool, false by default. pic = true builds it with position independent code.",
-    "A package passes shared and pic on to each package it requires that has the parameter, so that one choice holds for the whole chain.",
-    "A header-only package, and a package that is only a tool, has neither parameter.",
-    "A package that builds in one form only has no parameter for it, and the comment above its task says which form that is: \"static and with position independent code\"."
+    "shared is false by default, unless upstream advises against linking the library statically, which the recipe then says in a comment. Today that is onetbb alone, whose scheduler must be in a program only once.",
+    "Every static library is built with position independent code, so that it links into programs and shared libraries alike, whatever the consumer's compiler does by default. There is no parameter for it.",
+    "A package passes its own form on to each package it requires that has the parameter shared, so that one choice holds for the whole chain. A package that is always shared requires the shared form of them, and one that is always static the static form.",
+    "A header-only package, and a package that is only a tool, doesn't have the parameter shared.",
+    "A package that builds in one form only has no parameter shared, and the comment above its task says which form that is. It is static, unless the project can't be built or used as a static library: the comment then says why it is shared.",
+    "One program uses one form of a package. joltpkgs' documentation says that requiring both, the static and the shared form, directly or through other packages, isn't supported: the program can end up with two copies of the library."
   ],
   "invariants": [],
   "scenarios": [
     "PKG-003-S01",
     "PKG-003-S02",
     "PKG-003-S03",
-    "PKG-003-S04"
+    "PKG-003-S04",
+    "PKG-003-S05",
+    "PKG-003-S06",
+    "PKG-003-S07",
+    "PKG-003-S08"
   ],
   "contracts": [],
   "decisions": [],
@@ -27,14 +32,8 @@
     "required": [
       "unit",
       "acceptance"
-    ]
+    ],
+    "notes": "On 2026-12-30 double_conversion, gflags, glog, libdrm, libpciaccess and libva don't meet rule 2: they default to shared = true. Not checked: whether a static libva can load its drivers. 34 recipes have a parameter pic, which rule 3 removes; fmt and zlib fail to link into a shared library with their defaults and Ubuntu's gcc 15.2. The gcc of shell.nix adds position independent code by itself (Nix's hardening), so a test with it can't tell: check the options the package's build gets, or test with that hardening off. libdrm and dbus don't meet rule 4: they require libpciaccess and libexpat without passing shared on. virtual.zlib { shared = true } doesn't link: a task that only requires another doesn't hand its shared library on, so shared libpng, and what else requires virtual.zlib, fails too. libpng linked in a trial that required zlib directly. Rule 6: alsa_lib, google.benchmark, jsoncpp, libfastjson, libseccomp, libunwind, libxslt and readline don't say that they are static. hdf5 is always shared and becomes static, if a static one works; not tried. dbus stays shared, as its project always builds libdbus so. libpng, capnproto and c_ares don't meet rule 1: their cmake.options += lines have no effect beside options in the use block, so static libpng builds the shared library too, and doesn't build at all with Ubuntu's gcc 15.2."
   },
-  "open_questions": [
-    "Rule 6: the comments of alsa_lib, google.benchmark, hdf5, jsoncpp, libfastjson, libseccomp, libunwind, libxslt and readline don't say which form they build, and dbus is always shared. Add it to each?",
-    "Rule 2 isn't what seven packages do: double_conversion, gflags, glog, libdrm, libpciaccess, libva and onetbb default to shared = true, as they did in legacy Jolt. Change them, or allow exceptions? oneTBB advises against static linking, so it at least may deserve one.",
-    "Rule 3: xz has pic = true by default.",
-    "Rule 4 isn't followed everywhere: libxslt requires libxml2 without its parameters, libdrm requires libpciaccess so, and re2 passes abseil shared but not pic, which both have. Are these oversights?",
-    "harfbuzz, libedit and libpciaccess require a dependency with pic = true whatever their own parameters say. Is that right?",
-    "Two tasks of one program can require the same package with different parameters, such as zlib with and without pic. What should happen then? It hasn't been tested."
-  ]
+  "open_questions": []
 }

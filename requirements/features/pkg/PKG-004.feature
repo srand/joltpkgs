@@ -39,3 +39,36 @@ Feature: Using a package
     And the tool is "task lz4"
     When the consumer builds a task that uses the rule
     Then the job runs the lz4 program of joltpkgs
+
+  @PKG-004-S06
+  Scenario: The shared form links too
+    Given a C++ program that calls absl::StrCat
+    And its task requires "abseil { shared = true }" and sets nothing else but its sources
+    When the consumer builds the task
+    Then the build succeeds
+
+  @PKG-004-S07
+  Scenario: A tool that needs another program
+    Given a rule that runs a tool and uses no host program
+    And the tool is "task bison"
+    When the consumer builds a task that generates a parser with the rule
+    Then the job writes the parser
+
+  @PKG-004-S08
+  Scenario Outline: A project finds a package that is built with autotools
+    Given a <build system> project that looks for the pkg-config module "libffi"
+    And its task requires "libffi"
+    When the consumer builds the task
+    Then the project is configured with the libffi of joltpkgs
+
+    Examples:
+      | build system |
+      | CMake        |
+      | Meson        |
+
+  @PKG-004-S09
+  Scenario: A C program with a library that needs the maths library
+    Given a C program that calls sqlite3_open
+    And its task requires "sqlite" and sets nothing else but its sources
+    When the consumer builds the task
+    Then the build succeeds

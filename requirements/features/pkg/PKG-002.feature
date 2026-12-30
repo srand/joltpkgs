@@ -23,3 +23,9 @@ Feature: Pinned source
   Scenario: There is no version parameter
     When the consumer builds "zlib:version=1.2.13"
     Then the build fails with an error saying that zlib has no parameter "version"
+
+  @PKG-002-S04
+  Scenario: An uploaded file has its reason in the recipe
+    Given the source of "gmp" is a release file that the project uploaded
+    When the consumer reads the recipe of "gmp"
+    Then a comment says why the file is used rather than the archive of a tag

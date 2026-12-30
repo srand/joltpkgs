@@ -34,9 +34,11 @@ one exists. Delete sections that do not apply. -->
   recipe. Don't change what the library does.
 - When Jolt lacks something, propose it to Jolt first. Work around it in the
   recipe only if the package can't wait.
-- Download the release file a project uploaded rather than the archive GitHub
-  generates from a tag, whose bytes, and so hash, can change. A recipe that
-  uses a generated archive changes at its next update.
+- Download the archive of the project's tag rather than a release file it
+  uploaded, unless the build needs something only the file has, such as a
+  generated `configure`. An uploaded file can hold code that isn't in the
+  project's repository, as xz's did in 2024, and nobody would notice; if the
+  bytes of a tag's archive change, the hash fails the build.
 - Build static libraries by default, and shared ones with `shared = true`.
 
 ## Quality attributes
@@ -56,9 +58,10 @@ joltpkgs has no users who sign in and holds no personal data. The untrusted
 input is upstream source, which every consumer links.
 
 - Every download is over HTTPS and pinned by its SHA-256 (PKG-INV-001).
-- When a version is added or updated, the maintainer compares the hash with
-  the one the project publishes, or checks its signature, where the project
-  provides either. Where it provides neither, the recipe says so.
+- When a version is added or updated, and before a package becomes available,
+  the maintainer checks its source (PKG-002). For the archive of a tag: that
+  the tag is the release the project announced. For an uploaded file: its hash
+  or signature against the one the project publishes.
 - Only the maintainer merges to the main branch. Contributions arrive as pull
   requests, and changed URLs, hashes and patches are reviewed by a person.
 - The repository holds no credentials.

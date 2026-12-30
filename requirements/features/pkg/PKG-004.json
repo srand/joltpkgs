@@ -3,16 +3,16 @@
   "title": "Give consumers a package's headers, libraries and tools without settings of their own",
   "type": "functional",
   "priority": "critical",
-  "status": "draft",
+  "status": "approved",
   "intent": "Requiring a package is enough: a consumer's sources compile and link against it without include paths, library names or flags of their own (outcome O2).",
   "preconditions": [],
   "rules": [
     "A C or C++ task that requires a library package compiles with the package's headers, included as the project's own documentation includes them: #include <zlib.h>, #include <fmt/core.h>.",
-    "The same task links the package's libraries, and those of the packages it requires, in an order that links.",
-    "A CMake, Meson or autotools project whose task requires the package finds it as the project looks for it, by find_package or pkg-config, where upstream installs the files for that.",
-    "A package's programs are in its bin artifact under their own names, so that a rule can run them as tools.",
+    "The same task links the package's libraries, and those of the packages it requires, in an order that links. This holds for each form the package offers, static and shared: a package that can't keep it for one form doesn't have the parameter for that form (PKG-003).",
+    "A CMake, Meson or autotools project whose task requires a library package finds it as the project looks for it, by find_package or pkg-config, where upstream installs the files for that. This holds whichever build system the package itself is built with.",
+    "A package's programs are in its bin artifact under their own names, and each runs when a rule uses it as a tool, with nothing extra from the consumer: a data file or helper program it needs comes with the package.",
     "A header-only package has headers and no libraries.",
-    "A library package that needs a system library beyond the C and C++ runtimes links it for the consumer."
+    "A library package links the system libraries it needs beyond the C library itself, for C and C++ consumers alike: a C program that requires sqlite links with the maths library, -lm, without naming it."
   ],
   "invariants": [],
   "scenarios": [
@@ -20,7 +20,11 @@
     "PKG-004-S02",
     "PKG-004-S03",
     "PKG-004-S04",
-    "PKG-004-S05"
+    "PKG-004-S05",
+    "PKG-004-S06",
+    "PKG-004-S07",
+    "PKG-004-S08",
+    "PKG-004-S09"
   ],
   "contracts": [],
   "decisions": [
@@ -29,12 +33,8 @@
   "verification": {
     "required": [
       "acceptance"
-    ]
+    ],
+    "notes": "On 2026-12-30 abseil, hdf5, xerces_c, protobuf.lib and re2 don't meet rule 2. Static abseil and re2 did in a trial with abseil's pkg-config modules named in cmake.pkgconfig; shared abseil needs its libraries listed in cmake.libs. bison doesn't meet rule 4: it finds share/bison but runs m4 from PATH, so that the consumer's rule needs use host.m4. Packages built with rule.autotools don't meet rule 3, as rule.cmake and rule.meson search the cmake and meson artifacts only: in a trial, libffi with export cmake and export meson blocks that name its install tree was found by both. To propose to Jolt: search autotools artifacts too, which would make the blocks unnecessary. sqlite doesn't meet rule 6 for C programs; it did in a trial that took its libraries from its pkg-config module sqlite3. glog doesn't meet rule 1: its headers refuse to compile unless the consumer defines GLOG_USE_GLOG_EXPORT. onetbb and libpciaccess, and so libdrm and libva, don't build at all, in either form."
   },
-  "open_questions": [
-    "Rule 2 fails for abseil: a program that requires it and calls absl::StrCat compiles, but doesn't link (tested 2026-12-30). The README says the same of hdf5, xerces_c and static protobuf.lib and re2. rule.cmake can take the libraries and their order from installed pkg-config modules (cmake.pkgconfig), which may fix them; not tried.",
-    "bison's bin artifact holds share/bison beside the program, but whether the program finds it as a tool, and finds m4, hasn't been tested. Does rule 4 promise that a tool runs, or only that it is there?",
-    "Rule 3: the README says rule.cmake and rule.meson don't find packages built with rule.autotools. Is that still so in today's Jolt, and is it a limit to state here?",
-    "Rule 6 is assumed, not read from the recipes. Is it wanted?"
-  ]
+  "open_questions": []
 }

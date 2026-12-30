@@ -3,21 +3,24 @@
   "title": "Patch a source only so that it builds in Jolt, and say why",
   "type": "functional",
   "priority": "medium",
-  "status": "draft",
+  "status": "approved",
   "intent": "A consumer gets the library that upstream released, and a maintainer who updates it can tell whether each patch is still needed.",
   "preconditions": [],
   "rules": [
     "A source is changed only by patch files in the package's directory, pkgs/<name>/patches/, applied with rule.patch. No recipe edits sources with a command.",
     "Patch files are named <NNNN>-<what-it-does>.patch, numbered from 0001 in the order they are applied.",
     "The recipe says in a comment above the rule.patch line what each patch does and why the package doesn't build without it.",
-    "A patch changes only the project's build, or what is needed to compile with the versions joltpkgs has. It doesn't add, remove or change what the library does for its users.",
+    "A patch file starts with two lines. Origin: says who wrote it: joltpkgs, or the upstream commit or distribution it comes from, with a link. Upstream: says whether it was submitted to the project, with a link, or why it wasn't.",
+    "A patch changes only the project's build, or what is needed to compile with the versions joltpkgs has. It doesn't add, remove or change what the library or its programs do for their users, and the package still installs every file that upstream's build with the same options installs, links included.",
     "A patch that no longer applies fails the package's build.",
     "A patch is under the license of the project it changes."
   ],
   "invariants": [],
   "scenarios": [
     "PKG-005-S01",
-    "PKG-005-S02"
+    "PKG-005-S02",
+    "PKG-005-S03",
+    "PKG-005-S04"
   ],
   "contracts": [],
   "decisions": [
@@ -27,10 +30,8 @@
     "required": [
       "unit",
       "manual"
-    ]
+    ],
+    "notes": "On 2026-12-30 three packages don't meet rule 5: libpng leaves out libpng.a and libpng.so, lz4 leaves out lz4cat and unlz4, and capnproto's capnp no longer finds its standard schemas by itself. In a trial, libpng's links were kept by making them in the install step with install(CODE \"file(CREATE_LINK ... SYMBOLIC)\"). None of the 10 patches has the lines of rule 4; where protobuf_c's change for protobuf 33 comes from has to be checked first."
   },
-  "open_questions": [
-    "libpng's patch leaves out the links libpng.a and libpng.so, and lz4's the programs lz4cat and unlz4, which upstream installs. Is leaving out installed files allowed by rule 4?",
-    "Should a patch record where it comes from (written here, or taken from upstream or a distribution) and whether it was sent upstream? None does today."
-  ]
+  "open_questions": []
 }

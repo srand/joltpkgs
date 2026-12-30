@@ -38,3 +38,10 @@ Feature: Including joltpkgs
     And it includes joltpkgs without a namespace
     When the consumer builds any task
     Then the build fails with an error that names both definitions of "zlib"
+
+  @USE-001-S06
+  Scenario: A recipe needs a program that the README doesn't list
+    Given the maintainer adds "use host.python3" to a package's recipe
+    And README.md doesn't list python3 for that package
+    When the maintainer runs the check
+    Then it fails, naming the package and "python3"

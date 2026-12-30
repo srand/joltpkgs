@@ -3,22 +3,24 @@
   "title": "Name packages, their tasks and their directories predictably",
   "type": "functional",
   "priority": "high",
-  "status": "draft",
+  "status": "approved",
   "intent": "A consumer who knows a project's name can guess the task to require, and one coming from legacy Jolt finds the packages under names they know.",
   "preconditions": [],
   "rules": [
-    "A package's recipe is pkgs/<name>/jolt.build, and its patches are in pkgs/<name>/patches/.",
-    "A package task ported from legacy Jolt has the legacy package's name with each - written as _ and each / as a dot: c-ares is c_ares, google/test is google.test, protobuf/lib-lite is protobuf.lib_lite.",
-    "A further task of a package, such as a library variant, is named below the package's main task with a dot: google.test.main, protobuf.lib.",
+    "Each package has a directory of its own, named after its main task with each dot as _: google.test is in pkgs/google_test, c_ares in pkgs/c_ares. The recipe is its jolt.build, and the patches are in its patches/. A virtual task is in the directory of the package it requires.",
+    "A package that legacy Jolt had keeps its name there, with each - written as _, each / as a dot and each + as p: c-ares is c_ares, google/test is google.test, protobuf/lib-lite is protobuf.lib_lite, grpc/c++ is grpc.cpp. bzip2, which was libbzip2, is the one exception, and README.md says so.",
+    "Any other package has the project's own name, in lower case and with - and + written as in rule 2: opentelemetry_cpp, libsigcpp. It has a dotted prefix only where the project's name alone is too general, as test in google.test.",
+    "A further task of a package, such as a library variant, is named below the package's main task with a dot: google.test.main, protobuf.lib. A task whose name rule 2 gives otherwise keeps that name: google.mock.main.",
     "A task named virtual.<name> builds nothing itself. It requires the package that joltpkgs uses for <name>, so that recipes and consumers get the same one: virtual.zlib requires zlib.",
-    "A source task's name ends in .src. Source tasks are internal and may be renamed or removed at any time.",
+    "A package's source task is named after its main task with .src added: google.test.src for google.test. Source tasks are internal and may be renamed or removed at any time.",
     "The comment right above a package task says what it is, and for a package's main task also the version: \"# LZ4 1.11.1, a fast compression library, and the lz4 program.\""
   ],
   "invariants": [],
   "scenarios": [
     "PKG-001-S01",
     "PKG-001-S02",
-    "PKG-001-S03"
+    "PKG-001-S03",
+    "PKG-001-S04"
   ],
   "contracts": [],
   "decisions": [],
@@ -26,12 +28,8 @@
     "required": [
       "unit",
       "acceptance"
-    ]
+    ],
+    "notes": "On 2026-12-30 five directories don't meet rule 1, cares, yamlcpp, googletest, googlebenchmark and xorg, and zlib_ng is in pkgs/zlib. Three source tasks don't meet the rule on their names: googletest.src, googlebenchmark.src and xorgproto.src."
   },
-  "open_questions": [
-    "Directories keep the legacy module's name, which often differs from the task's: c_ares is in pkgs/cares, yaml_cpp in pkgs/yamlcpp, google.test in pkgs/googletest. Should a directory be named after its main task instead?",
-    "pkgs/zlib holds two packages, zlib and zlib_ng, though the glossary says one project per directory. Should zlib_ng move to its own directory?",
-    "How is a package that legacy Jolt didn't have named? Rule 2 covers ported ones only.",
-    "Three source tasks aren't named after their package task: googlebenchmark.src, googletest.src and xorgproto.src. Does it matter, as they are internal?"
-  ]
+  "open_questions": []
 }

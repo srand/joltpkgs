@@ -17,7 +17,7 @@ agent may read it as a real requirement.
 
 | Code | Directory | Covers |
 | --- | --- | --- |
-| `PKG` | `pkg/` | What every package does: its name, pinned source, the `shared` and `pic` parameters, what it exports to consumers, how its source is patched, and stating its license |
+| `PKG` | `pkg/` | What every package does: its name, pinned source, the `shared` parameter, what it exports to consumers, how its source is patched, and stating its license |
 | `CATALOG` | `catalog/` | Which packages exist and what makes one available; requirements of a single package that differs in a way consumers notice |
 | `USE` | `use/` | Including joltpkgs in a workspace, and what the consumer's machine provides |
 | `TEST` | `test/` | The test program of each package, and the command that tests a package and everything that depends on it |

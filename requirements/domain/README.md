@@ -6,7 +6,9 @@
   `pkgs/<name>/` describes it. It has a pinned source, a license, one or more
   tasks that consumers require, and a state. The package maintainer owns it.
 - **Test program:** a small program that uses a package as a consumer would,
-  or, for a tool, a run of the tool itself. It belongs to one package.
+  or, for a tool, a run of the tool itself. It belongs to one package. A C
+  library's test program is written in C, as a C++ compiler links the maths
+  library by itself and so hides that a package doesn't.
 - **Package list:** the record of each package's state.
 - **Revision:** a commit of joltpkgs, and so a set of package versions tested
   together. A consumer pins one.

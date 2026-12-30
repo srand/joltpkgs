@@ -218,6 +218,14 @@ doesn't allow:
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
+- A way for a tool to bring environment variables. bison finds m4 through
+  `M4` or `PATH`, neither of which its package can set for a consumer's rule.
+- A warning when a link gets both the static and the shared form of a task's
+  library: the program ends up with two copies of it. Only Jolt sees the whole
+  link.
+- A task that only requires another passes its static libraries on, but not its
+  shared ones: a program that requires `virtual.zlib { shared = true }` doesn't
+  link.
 
 `rule.autotools`:
 

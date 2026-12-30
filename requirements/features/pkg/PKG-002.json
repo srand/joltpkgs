@@ -3,15 +3,17 @@
   "title": "Build one version of each package from a source pinned by its SHA-256",
   "type": "functional",
   "priority": "critical",
-  "status": "draft",
+  "status": "approved",
   "intent": "Everyone who builds a revision of joltpkgs builds the same source, and a tampered or changed download never reaches a consumer's program.",
   "preconditions": [],
   "rules": [
     "A package has one version, fixed by the URL and the SHA-256 of its source. No parameter chooses a version.",
     "A source task downloads one archive over HTTPS with rule.http.get and its sha256.",
+    "The archive is the one of the project's tag. An uploaded release file is used only where the project has no public repository to take it from, or where the build needs something that only the file has, such as a generated configure script; the archive of a commit that isn't released only where no release will do. In both cases a comment in the recipe says why.",
     "A download whose hash differs from the recipe's fails the build, and nothing is built from it.",
     "No recipe grants network access to a job: only the source tasks' downloads reach the network.",
-    "Updating a package changes the URL, the SHA-256 and the version in the task's comment together."
+    "Updating a package changes the URL, the SHA-256 and the version in the task's comment together.",
+    "The maintainer checks a source when its version is added or updated, and before the package becomes available: that a tag is the release the project announced, or that an uploaded file's hash or signature is the one the project publishes. Where the project publishes neither for an uploaded file, the comment that says why the file is used says so."
   ],
   "invariants": [
     "PKG-INV-001",
@@ -20,7 +22,8 @@
   "scenarios": [
     "PKG-002-S01",
     "PKG-002-S02",
-    "PKG-002-S03"
+    "PKG-002-S03",
+    "PKG-002-S04"
   ],
   "contracts": [],
   "decisions": [
@@ -30,11 +33,10 @@
   "verification": {
     "required": [
       "unit",
-      "acceptance"
-    ]
+      "acceptance",
+      "manual"
+    ],
+    "notes": "On 2026-12-30 69 sources are tag or commit archives and 26 are uploaded files, none of which has the comment of rules 3 and 7. The maintainer's check of a source is manual. zstd and rapidjson are built from unreleased commits without a reason."
   },
-  "open_questions": [
-    "63 of the 72 GitHub sources are archives that GitHub generates from a tag, whose hash can change. The principles prefer an uploaded release file, at the package's next update. Should this requirement say so as a rule?",
-    "The principles say the maintainer compares the hash with what upstream publishes, and that the recipe says so where upstream publishes nothing. No recipe says anything today. Is a comment in the recipe the right place, and does it apply to the packages that are there already?"
-  ]
+  "open_questions": []
 }

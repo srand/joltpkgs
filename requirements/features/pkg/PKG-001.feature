@@ -21,3 +21,9 @@ Feature: Predictable names
   Scenario: The version is in the package's description
     When the consumer reads the comment above the task "lz4" in pkgs/lz4/jolt.build
     Then it names LZ4 and the version that the task builds
+
+  @PKG-001-S04
+  Scenario: The recipe is where the task's name says
+    Given the consumer requires "google.test"
+    When they look for its recipe in pkgs/google_test
+    Then jolt.build there defines the task "google.test"
