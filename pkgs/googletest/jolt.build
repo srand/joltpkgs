@@ -19,12 +19,10 @@ task google.test {
 
 # googletest and googlemock with the main() of gtest_main.
 task google.test.main : google.test {
-  use rule.cmake
   cmake.libs = ["gtest_main", "gmock", "gtest"]
 }
 
 # googletest and googlemock with the main() of gmock_main.
 task google.mock.main : google.test {
-  use rule.cmake
   cmake.libs = ["gmock_main", "gmock", "gtest"]
 }

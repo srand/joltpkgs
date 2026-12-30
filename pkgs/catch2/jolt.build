@@ -21,6 +21,5 @@ task catch2 {
 
 # Catch2 with its main().
 task catch2.main : catch2 {
-  use rule.cmake
   cmake.libs = ["Catch2Main", "Catch2"]
 }

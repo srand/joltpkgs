@@ -25,18 +25,15 @@ task protobuf {
 
 # The protobuf library.
 task protobuf.lib : protobuf {
-  use rule.cmake
   cmake.libs = ["protobuf"]
 }
 
 # The protobuf lite library.
 task protobuf.lib_lite : protobuf {
-  use rule.cmake
   cmake.libs = ["protobuf-lite"]
 }
 
 # The protobuf compiler library, libprotoc.
 task protobuf.lib_compiler : protobuf {
-  use rule.cmake
   cmake.libs = ["protoc", "protobuf"]
 }
