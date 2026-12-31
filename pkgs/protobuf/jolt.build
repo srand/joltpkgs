@@ -16,10 +16,12 @@ task protobuf {
   cmake.srcdir = protobuf.src.download.dir
   cmake.shared = shared
   # The project sets the search path of what it installs itself. As a tool,
-  # protoc has abseil's libraries two directories up.
+  # protoc has abseil's libraries two directories up; in the build of a CMake
+  # or Meson project they are where protoc's own build found them.
   cmake.options  = [
     "CMAKE_CXX_STANDARD=17",
     shared ? "CMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,\\$ORIGIN/../.." : "CMAKE_EXE_LINKER_FLAGS=",
+    shared ? "CMAKE_INSTALL_RPATH_USE_LINK_PATH=ON" : "CMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF",
     "CMAKE_POSITION_INDEPENDENT_CODE=ON",
     shared ? "CMAKE_SHARED_LINKER_FLAGS=-Wl,-rpath,\\$ORIGIN/../.." : "CMAKE_SHARED_LINKER_FLAGS=",
     "protobuf_BUILD_TESTS=OFF",

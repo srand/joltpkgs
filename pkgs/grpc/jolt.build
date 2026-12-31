@@ -7,17 +7,18 @@ task grpc.src {
 }
 
 # gRPC 1.86.1, a remote procedure call framework, with its protoc plugins.
-# grpc.cpp and grpc.c are its C++ and C libraries. They are static: the build
-# runs protoc, which doesn't find its own libraries when it is shared.
+# grpc.cpp and grpc.c are its C++ and C libraries.
 task grpc {
+  # Build shared libraries.
+  param shared: bool = false
   requires = [
     grpc.src,
-    abseil,
-    c_ares,
-    openssl,
-    protobuf.lib_compiler,
-    re2,
-    virtual.zlib,
+    abseil { shared = shared },
+    c_ares { shared = shared },
+    openssl { shared = shared },
+    protobuf.lib_compiler { shared = shared },
+    re2 { shared = shared },
+    virtual.zlib { shared = shared },
   ]
 
   # The tag's archive lacks the project's submodules, whose proto files its
@@ -32,9 +33,14 @@ task grpc {
 
   r = use rule.cmake {
     srcdir   = p.dir
+    shared   = shared
     options  = [
       "CMAKE_CXX_STANDARD=17",
+      # As tools, the plugins have the libraries of other packages two
+      # directories up; in the build of a CMake or Meson project they are where
+      # this build found them.
       "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib:$ORIGIN/../..",
+      shared ? "CMAKE_INSTALL_RPATH_USE_LINK_PATH=ON" : "CMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF",
       "CMAKE_POSITION_INDEPENDENT_CODE=ON",
       "gRPC_ABSL_PROVIDER=package",
       "gRPC_BUILD_TESTS=OFF",
@@ -56,6 +62,15 @@ task grpc {
       "grpc_ruby_plugin",
     ]
   }
+  switch shared {
+    case true {
+      # The plugins, used as tools, bring the libraries that they load.
+      export bin { files += [r.install / "lib"] + protobuf.lib_compiler.shared.files + abseil.shared.files + virtual.zlib.shared.files }
+      # The headers call abseil and protobuf, which a shared library doesn't
+      # pass on to a link.
+      export shared { files += abseil.shared.files + protobuf.lib_compiler.shared.files }
+    }
+  }
 }
 
 # The C++ library, grpc++, with those for reflection, channelz, ALTS, error
@@ -75,6 +90,8 @@ task grpc.cpp : grpc {
 # The C library, grpc.
 task grpc.c : grpc {
   cmake.libs = ["grpc"] + ["gpr", "address_sorting", "upb_textformat_lib", "upb_json_lib", "upb_reflection_lib", "upb_wire_lib", "upb_message_lib", "utf8_range_lib", "upb_descriptor_lib", "upb_mini_descriptor_lib", "upb_mini_table_lib", "upb_hash_lib", "upb_mem_lib", "upb_base_lib", "upb_lex_lib"]
-  # It is written in C++.
-  export archive { libs = ["stdc++", "m"] }
+  # The static library is written in C++.
+  switch shared {
+    case false { export archive { libs = ["stdc++", "m"] } }
+  }
 }

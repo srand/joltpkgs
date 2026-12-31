@@ -26,7 +26,7 @@ config linux-amd64-gcc {
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
 line. (The repository isn't published yet, so this address doesn't work today.
-Jolt has to be built from commit a51ba5cf or later: earlier ones don't know the
+Jolt has to be built from commit 7c78c9cc or later: earlier ones don't know the
 `path` of a host program, and some refuse the archives that GitHub makes.)
 
 ```jolt
@@ -349,8 +349,8 @@ the library of the form, static or shared, that you didn't ask for:
   `BUILD_SHARED_LIBS` says), and is built without systemd, X11 and GLib.
 - **openssl** has only the target `linux-x86_64`, not legacy's parameter
   `target`. It reads the machine's `/etc/ssl`, as legacy's did.
-- **grpc** is static only (see "What Jolt would need"), and `grpc/c++` is
-  `grpc.cpp`, which also has the libraries for reflection and channelz.
+- `grpc/c++` is `grpc.cpp`, which also has the libraries for reflection and
+  channelz.
 - **ncurses** and **libmodbus** export `include/ncurses` and
   `include/modbus` besides `include/`, and **dbus** `include/dbus-1.0` and
   `lib/dbus-1.0/include`, which legacy left to pkg-config.
@@ -365,7 +365,7 @@ the library of the form, static or shared, that you didn't ask for:
 - **libarchive** and **libevent** have a static and a shared form; legacy
   libevent built what its project does by default. libarchive is built without
   libacl, which legacy took from the machine if it was there.
-- **libedit** and **protobuf_c** are static only (see "What Jolt would need").
+- **libedit** is static only (see "What Jolt would need").
 - **readline** requires ncurses, which has the terminal functions it calls.
 - **alsa_lib** and **libuv** define `_DEFAULT_SOURCE` for their consumers: their
   headers use POSIX types that `-std=c17` hides.
@@ -430,8 +430,6 @@ the library of the form, static or shared, that you didn't ask for:
   own. The packages set `CMAKE_INSTALL_RPATH`.
 - `rule.autotools` passing `-L` for the shared libraries of dependencies, as it
   does for the static ones. Shared libedit doesn't find ncurses without it.
-- An edge that runs a dependency's program seeing the shared libraries that the
-  program needs. protobuf_c and grpc can't run a shared protoc without it.
 - An edge seeing the script that its command runs, when the edge doesn't list
   it: a post-build step of static oneTBB runs one with `cmake -P`, so that
   onetbb sets `cmake.opaque`.
