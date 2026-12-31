@@ -13,7 +13,7 @@ Upstream: not submitted, only a sandbox without /usr/bin/env needs it
                 input: 'hb-version.h.in',
                 output: 'hb-version.h',
                 install: true,
-@@ -481,7 +482,7 @@
+@@ -482,7 +483,7 @@
    input: hb_base_sources + hb_glib_sources + hb_ft_sources +
           hb_graphite2_sources + hb_uniscribe_sources + hb_gdi_sources +
           hb_directwrite_sources + hb_coretext_sources + hb_wasm_sources,
@@ -22,7 +22,7 @@ Upstream: not submitted, only a sandbox without /usr/bin/env needs it
              '@OUTPUT@', meson.current_source_dir(), '@INPUT@'],
  )
  
-@@ -627,8 +628,8 @@
+@@ -628,8 +629,8 @@
  
  
  # Base and default-included sources and headers
@@ -33,7 +33,7 @@ Upstream: not submitted, only a sandbox without /usr/bin/env needs it
  if get_option('experimental_api')
    gen_def_cmd += '--experimental-api'
  endif
-@@ -707,7 +708,7 @@
+@@ -708,7 +709,7 @@
      build_by_default: true,
      output: 'harfbuzz-subset.cc',
      input: hb_base_sources + hb_subset_sources,
@@ -42,14 +42,15 @@ Upstream: not submitted, only a sandbox without /usr/bin/env needs it
                '@OUTPUT@', meson.current_source_dir(), '@INPUT@'],
    )
  
-@@ -851,13 +852,13 @@
+@@ -853,14 +854,14 @@
    [ 'hb-gpu-paint-fragment.hlsl', 'hb-gpu-paint-fragment-hlsl.hh' ],
  ]
  
 -hb_gpu_shader_helper = find_program('gen-gpu-shader-artifacts.py')
 +hb_gpu_shader_helper = files('gen-gpu-shader-artifacts.py')
+ hb_gpu_shader_headers = []
  foreach p: hb_gpu_shader_sources
-   custom_target('@0@'.format(p.get(1)),
+   hb_gpu_shader_headers += custom_target('@0@'.format(p.get(1)),
      build_by_default: true,
      input: p.get(0),
      output: p.get(1),
@@ -58,7 +59,7 @@ Upstream: not submitted, only a sandbox without /usr/bin/env needs it
  	       meson.current_source_dir(), '@INPUT@' ])
  endforeach
  
-@@ -1414,7 +1415,7 @@
+@@ -1429,7 +1430,7 @@
    build_by_default: true,
    output: 'harfbuzz-world.cc',
    input: ['harfbuzz-world.cc.in'],

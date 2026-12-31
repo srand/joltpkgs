@@ -134,6 +134,7 @@ the list is what the recipes grant.
 | simdjson | `uname` |
 | wolfssl | `uname` |
 | xorg.xorgproto | `python3` |
+| xz | `uname` |
 
 ### With Nix
 
@@ -264,8 +265,6 @@ the library of the form, static or shared, that you didn't ask for:
   directories above it. lz4 makes the `lz4cat` and
   `unlz4` links in the install step, not with custom targets. protobuf_c's plugin builds against
   protobuf 34 and later, and generates its `.pb.cc` with a custom command.
-- **pcre2** doesn't remove `config.h` and `pcre2.h` from its source
-  directory.
 - **zlib** writes `exec_prefix` in `zlib.pc` relative to `prefix`, so that
   pkg-config finds its headers where they are.
 - **libyajl** configures with CMake 4, and installs the static or the shared

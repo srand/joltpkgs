@@ -1,12 +1,12 @@
 task dbus.src {
   use rule.http.get {
-    url    = "https://gitlab.freedesktop.org/dbus/dbus/-/archive/dbus-1.16.4/dbus-dbus-1.16.4.tar.gz"
-    sha256 = "6ad2d06177510f9294fd3f442a141433c5316d0d0ed7033a2bd7ae90e55e1dac"
+    url    = "https://gitlab.freedesktop.org/dbus/dbus/-/archive/dbus-1.16.6/dbus-dbus-1.16.6.tar.gz"
+    sha256 = "823963ad1c6ba0b43e1c239aa2c9d548048a0dc03f9baeb166ecbe1cdf84f7b3"
     strip  = 1
   }
 }
 
-# D-Bus 1.16.4: libdbus, the message bus daemon and its tools, without
+# D-Bus 1.16.6: libdbus, the message bus daemon and its tools, without
 # systemd, X11 or GLib support. libdbus is always shared: the project
 # builds it so whatever BUILD_SHARED_LIBS says. C/C++ tasks get
 # include/dbus-1.0 and lib/dbus-1.0/include, as pkg-config projects do.

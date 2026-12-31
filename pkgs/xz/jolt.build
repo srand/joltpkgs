@@ -1,15 +1,19 @@
 task xz.src {
   use rule.http.get
-  http.url    = "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4.tar.gz"
-  http.sha256 = "b6b34c52e672e810d339db14e0c10b5b6f5f67a30d8d05cdac5d8cb4d82f78d5"
+  http.url    = "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.5.tar.gz"
+  http.sha256 = "bb8cd43164df8cc54ed3359a66a78e8805a1fed0d40c7bac04ba89fac837c4f1"
   http.strip  = 1
 }
 
-# XZ Utils 5.8.4: liblzma and the xz tools.
+# XZ Utils 5.8.5: liblzma and the xz tools.
 task xz {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+  use rule.cmake {
+    # CMake before 4.1 takes the processor from uname -m; without it the
+    # library reads unaligned integers byte by byte.
+    use host.uname
+  }
   requires      = [xz.src]
   cmake.srcdir  = xz.src.download.dir
   cmake.shared  = shared

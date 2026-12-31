@@ -1,11 +1,11 @@
 task vulkan_headers.src {
   use rule.http.get
-  http.url    = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.368.tar.gz"
-  http.sha256 = "5c5c6f64fcce28a24cc934143a048707af036a858e4ed11d7f71fe016006ecda"
+  http.url    = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.372.tar.gz"
+  http.sha256 = "836b7b577972bbc7b263a0f42471dae3763f73b1c9936c07995abf53daaaa182"
   http.strip  = 1
 }
 
-# Vulkan-Headers 1.4.368, the Vulkan header files and API registry.
+# Vulkan-Headers 1.4.372, the Vulkan header files and API registry.
 task vulkan_headers {
   use rule.cmake
   requires      = [vulkan_headers.src]

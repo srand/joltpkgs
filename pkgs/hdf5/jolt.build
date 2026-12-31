@@ -1,11 +1,11 @@
 task hdf5.src {
   use rule.http.get
-  http.url    = "https://github.com/HDFGroup/hdf5/archive/refs/tags/2.2.0.tar.gz"
-  http.sha256 = "5b8d75125ae7b4fef55d3b39e8d3dbfd238cdf63b6518afd67fa69ac80f06542"
+  http.url    = "https://github.com/HDFGroup/hdf5/archive/refs/tags/2.3.1.tar.gz"
+  http.sha256 = "2bd001544e1983aded240594d362ea774973ed75573f50ebb664574e31c61c08"
   http.strip  = 1
 }
 
-# HDF5 2.2.0, a library and file format for storing scientific data.
+# HDF5 2.3.1, a library and file format for storing scientific data.
 # Its libraries are static: the C library and the high level one.
 task hdf5 {
   use rule.cmake

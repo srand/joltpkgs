@@ -1,11 +1,11 @@
 task re2.src {
   use rule.http.get
-  http.url    = "https://github.com/google/re2/archive/refs/tags/2025-11-05.tar.gz"
-  http.sha256 = "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67"
+  http.url    = "https://github.com/google/re2/archive/refs/tags/2026-12-08.tar.gz"
+  http.sha256 = "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e"
   http.strip  = 1
 }
 
-# RE2 2025-11-05, a regular expression library.
+# RE2 2026-12-08, a regular expression library.
 task re2 {
   # Build shared libraries.
   param shared: bool = false

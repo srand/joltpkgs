@@ -26,7 +26,7 @@ before the package becomes available. This is the check of 2026-12-30, of all
 | alsa_lib | Signature | Good, by the key on the project's site |
 | bison, gmp, gperf, m4, mpc, mpfr | Signature | Good, by GNU's keyring; the keys of gmp and mpc have expired since |
 | libseccomp | Signature | Good, by the key that the project's README names |
-| libunwind, pcre2 | Signature | Good, by a key from keyserver.ubuntu.com, which carries the name of the person who made the release; the project's own word on the key wasn't found |
+| libunwind (1.8.3), pcre2 | Signature | Good, by a key from keyserver.ubuntu.com, which carries the name of the person who made the release; the project's own word on the key wasn't found |
 | mbedtls | SHA-256 | Same |
 | sqlite | SHA3-256 of sqlite3.c | Same |
 | capnproto, libedit, libffi, libmodbus, numactl | Nothing | Not checked. GitHub shows the hash of libffi's and libmodbus' files, which it takes itself: the same |
@@ -35,3 +35,19 @@ before the package becomes available. This is the check of 2026-12-30, of all
 
 - rapidjson: a commit of the project's master, of 2025-02-05. The last release,
   1.1.0, doesn't compile with GCC 15.
+
+## Updates of 2026-12-30
+
+Claude Code updated 33 packages after that check, and checked their sources:
+
+- The 26 that use the tag's archive: every tag is a GitHub release that isn't a
+  draft or prerelease, except for dbus' and libpciaccess', whose projects
+  announce their releases elsewhere, and vulkan_headers', which has tags only.
+- libseccomp and pcre2: the signature is good, by the same key as before.
+- libunwind 1.10.0: the signature is good, by another key than 1.8.3's. It is the
+  same maintainer's, and GitHub lists it on the account that made both
+  releases. The tarball has no file that differs from the tag's.
+- mbedtls and sqlite: the published hashes are the same.
+- libffi: nothing published to check. GitHub's hash of the file is the same.
+- capnproto: nothing published to check. No file of the tarball that the tag's
+  archive has too differs from it.

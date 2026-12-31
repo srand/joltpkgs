@@ -3,13 +3,13 @@
 # publishes no hash or signature for it.
 task capnproto.src {
   use rule.http.get {
-    url    = "https://capnproto.org/capnproto-c++-1.5.0.tar.gz"
-    sha256 = "77dbc13ca82d9c87ddb4581dd49559d45b63096433d3dadea08b7f31b360a5ba"
+    url    = "https://capnproto.org/capnproto-c++-1.6.1.tar.gz"
+    sha256 = "7df1c88ff3923b90355186751f6cbe0a4720965229c86602ab2dc24dd0e7ac50"
     strip  = 1
   }
 }
 
-# Cap'n Proto 1.5.0, a data interchange format and capability-based RPC
+# Cap'n Proto 1.6.1, a data interchange format and capability-based RPC
 # system: the capnp compiler and its C++ plugin, and the runtime libraries.
 # Without OpenSSL support: legacy Jolt's ssl parameter waits for the openssl
 # package.

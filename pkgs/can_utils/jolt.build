@@ -1,12 +1,12 @@
 task can_utils.src {
   use rule.http.get {
-    url    = "https://github.com/linux-can/can-utils/archive/refs/tags/v2025.01.tar.gz"
-    sha256 = "88b30feace372c4a61e6adb2534791c0cfba6123ebcca7f59bbb76580d4a6915"
+    url    = "https://github.com/linux-can/can-utils/archive/refs/tags/v2026.12.tar.gz"
+    sha256 = "cc43b12d38aeecf1523a81072194bad756cba1fe916a6f388c13bca7f0d1c65e"
     strip  = 1
   }
 }
 
-# can-utils 2025.01, the SocketCAN command line utilities: candump, cansend, cangen and others.
+# can-utils 2026.12, the SocketCAN command line utilities: candump, cansend, cangen and others.
 task can_utils {
   requires = [can_utils.src]
 

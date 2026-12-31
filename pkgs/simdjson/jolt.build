@@ -1,11 +1,11 @@
 task simdjson.src {
   use rule.http.get
-  http.url    = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.1.1.tar.gz"
-  http.sha256 = "d669fa399613c20bbf7705f057a72984331b223cd5e8d20666ef063dbf97f3e6"
+  http.url    = "https://github.com/simdjson/simdjson/archive/refs/tags/v5.6.0.tar.gz"
+  http.sha256 = "c06a2f5a9d06affb1e6025203eb0b3fd7312ff7d69ab0cbd784cf1630a7b5c95"
   http.strip  = 1
 }
 
-# simdjson 5.1.1, a JSON parser that uses SIMD instructions.
+# simdjson 5.6.0, a JSON parser that uses SIMD instructions.
 task simdjson {
   # Build shared libraries.
   param shared: bool = false

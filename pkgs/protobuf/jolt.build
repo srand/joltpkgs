@@ -1,11 +1,11 @@
 task protobuf.src {
   use rule.http.get
-  http.url    = "https://github.com/protocolbuffers/protobuf/archive/refs/tags/v36.2.tar.gz"
-  http.sha256 = "7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530"
+  http.url    = "https://github.com/protocolbuffers/protobuf/archive/refs/tags/v37.1.tar.gz"
+  http.sha256 = "8925a1372fbf57fdacf5968eb957f8f0812b25bbe4a683021cee06ce1073fad7"
   http.strip  = 1
 }
 
-# Protocol Buffers 36.2: protoc and the protobuf libraries.
+# Protocol Buffers 37.1: protoc and the protobuf libraries.
 # protoc, the headers and the installed tree. To link a library, require
 # protobuf.lib, protobuf.lib_lite or protobuf.lib_compiler.
 task protobuf {

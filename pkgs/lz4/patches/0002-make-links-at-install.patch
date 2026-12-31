@@ -3,13 +3,19 @@ Upstream: not submitted, only a build that keeps no undeclared output needs it
 
 --- a/build/cmake/CMakeLists.txt
 +++ b/build/cmake/CMakeLists.txt
-@@ -404,18 +404,8 @@
+@@ -403,24 +403,9 @@
+ #-----------------------------------------------------------------------------
    # Install lz4cat and unlz4 symlinks on Unix systems
-   if(UNIX AND LZ4_BUILD_CLI)
+   if((UNIX OR MINGW) AND LZ4_BUILD_CLI)
+-    if(WIN32)
+-      set(LZ4_CLI_LINK_CMD copy)
+-    else()
+-      set(LZ4_CLI_LINK_CMD create_symlink)
+-    endif()
      foreach(cli_tool IN ITEMS lz4cat unlz4)
 -      # Create a custom target for the symlink creation
 -      add_custom_target("create_${cli_tool}_symlink" ALL
--        COMMAND ${CMAKE_COMMAND} -E create_symlink
+-        COMMAND ${CMAKE_COMMAND} -E ${LZ4_CLI_LINK_CMD}
 -          $<TARGET_FILE_NAME:lz4cli> ${cli_tool}
 -        DEPENDS lz4cli
 -        COMMENT "Creating symlink for ${cli_tool}"
@@ -18,7 +24,7 @@ Upstream: not submitted, only a build that keeps no undeclared output needs it
 -      # Install the symlink into the binary installation directory
 -      install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${cli_tool}"
 -        DESTINATION ${CMAKE_INSTALL_BINDIR}
--        RENAME ${cli_tool})
+-        RENAME ${cli_tool}${CMAKE_EXECUTABLE_SUFFIX})
 +      # The install step makes the link: no edge has it as an output.
 +      install(CODE "file(CREATE_LINK \"$<TARGET_FILE_NAME:lz4cli>\" \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/${cli_tool}\" SYMBOLIC)")
      endforeach()

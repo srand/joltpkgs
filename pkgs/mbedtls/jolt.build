@@ -3,13 +3,13 @@
 # publishes their SHA-256.
 task mbedtls.src {
   use rule.http.get {
-    url    = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.2.0/mbedtls-4.2.0.tar.bz2"
-    sha256 = "2bed9d713b4668f76553b097e72b8aa30bc8f112a940d7ae228d524bbde6ffea"
+    url    = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.3.0/mbedtls-4.3.0.tar.bz2"
+    sha256 = "1c87cba094cb40f097ebe0eba440a74939b71dab4e1d0d566bc90749ff381d18"
     strip  = 1
   }
 }
 
-# Mbed TLS 4.2.0, a TLS and cryptography library for embedded systems.
+# Mbed TLS 4.3.0, a TLS and cryptography library for embedded systems.
 task mbedtls {
   # Build shared libraries.
   param shared: bool = false

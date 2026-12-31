@@ -2,13 +2,13 @@
 # generated from. The project publishes the hash of sqlite3.c.
 task sqlite.src {
   use rule.http.get {
-    url    = "https://sqlite.org/2026/sqlite-autoconf-3540100.tar.gz"
-    sha256 = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+    url    = "https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz"
+    sha256 = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     strip  = 1
   }
 }
 
-# SQLite 3.54.1, from its amalgamation, and the sqlite3 shell.
+# SQLite 3.55.0, from its amalgamation, and the sqlite3 shell.
 task sqlite {
   # Build shared libraries.
   param shared: bool = false

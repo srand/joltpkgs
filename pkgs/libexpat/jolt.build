@@ -1,11 +1,11 @@
 task libexpat.src {
   use rule.http.get
-  http.url    = "https://github.com/libexpat/libexpat/archive/refs/tags/R_2_10_0.tar.gz"
-  http.sha256 = "b3644a12f62d7762b62c444f69d169ba0234f13138d0240244bca64cbe35286f"
+  http.url    = "https://github.com/libexpat/libexpat/archive/refs/tags/R_2_11_0.tar.gz"
+  http.sha256 = "4b85df712560046e50a272887c0d558ad0c58528dd49fd40cae3630993d4e813"
   http.strip  = 1
 }
 
-# Expat 2.10.0, a stream-oriented XML parser library.
+# Expat 2.11.0, a stream-oriented XML parser library.
 task libexpat {
   # Build shared libraries.
   param shared: bool = false

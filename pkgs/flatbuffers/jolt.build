@@ -1,11 +1,11 @@
 task flatbuffers.src {
   use rule.http.get
-  http.url    = "https://github.com/google/flatbuffers/archive/refs/tags/v25.12.19.tar.gz"
-  http.sha256 = "f81c3162b1046fe8b84b9a0dbdd383e24fdbcf88583b9cb6028f90d04d90696a"
+  http.url    = "https://github.com/google/flatbuffers/archive/refs/tags/v26.12.11.tar.gz"
+  http.sha256 = "e08a67d118193cde575ad720f8c153984cfa2309971343cf7196612e689cb301"
   http.strip  = 1
 }
 
-# FlatBuffers 25.12.19, a serialization library, and its compiler flatc.
+# FlatBuffers 26.12.11, a serialization library, and its compiler flatc.
 task flatbuffers {
   # Build shared libraries.
   param shared: bool = false

@@ -2,13 +2,13 @@
 # compiler: a tag's archive lacks submodules. The project signs it.
 task pcre2.src {
   use rule.http.get {
-    url    = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
-    sha256 = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
+    url    = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2"
+    sha256 = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
     strip  = 1
   }
 }
 
-# PCRE2 10.49, Perl compatible regular expressions for 8, 16 and 32-bit code
+# PCRE2 10.50, Perl compatible regular expressions for 8, 16 and 32-bit code
 # units. pcre2grep reads zlib-compressed files; bzip2 support waits for the
 # bzip2 package.
 task pcre2 {
@@ -19,15 +19,8 @@ task pcre2 {
 
   requires = [pcre2.src, virtual.zlib { shared = shared }]
 
-  # The project removes copies of config.h and pcre2.h from its source
-  # directory, which the sandbox forbids: the release tarball has none.
-  p = use rule.patch {
-    dir     = pcre2.src.download.dir
-    patches = ["patches/0001-keep-source-dir.patch"]
-  }
-
   use rule.cmake {
-    srcdir  = p.dir
+    srcdir  = pcre2.src.download.dir
     shared  = shared
     options = [
       shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",

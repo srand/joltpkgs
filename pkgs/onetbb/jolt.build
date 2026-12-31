@@ -1,11 +1,11 @@
 task onetbb.src {
   use rule.http.get
-  http.url    = "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2023.2.0.tar.gz"
-  http.sha256 = "80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c"
+  http.url    = "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2023.3.0.tar.gz"
+  http.sha256 = "f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20"
   http.strip  = 1
 }
 
-# oneTBB 2023.2.0, oneAPI Threading Building Blocks, a library for task parallelism.
+# oneTBB 2023.3.0, oneAPI Threading Building Blocks, a library for task parallelism.
 task onetbb {
   # Build shared libraries.
   # Upstream advises against a static library: a program must have one
