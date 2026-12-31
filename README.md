@@ -358,10 +358,11 @@ the library of the form, static or shared, that you didn't ask for:
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
-- The C toolchain in a rule of a workspace: such a rule gets `${toolchain.perl}`
-  but not the compiler, and `rule.autotools`, which gets the compiler, gives
-  `make` no Perl. OpenSSL needs both: its `Configure` and its makefile run Perl.
-  The compiler would also do for the plain `make` projects.
+- `/bin/sh` in the jobs of a workspace's own rule. Such a rule has the compiler
+  on its jobs' `PATH` and Perl as `${toolchain.perl}`, but Perl and `make` start
+  the shell as `/bin/sh`, which only the builtin rules give their jobs. OpenSSL
+  waits for it: with `/bin/sh`, a rule of our own builds it. Plain `make`
+  projects could be built in the same way.
 - A way for a tool to bring environment variables, for one that finds its
   helper programs or data only through them.
 - `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:
