@@ -14,7 +14,7 @@
     "The consumer sets nothing else in jolt.workspace to use a package.",
     "The consumer's machine, or their own Nix shell, provides the host programs that a package's build runs. Building a package whose host program is missing fails with an error that names the program.",
     "README.md lists the programs that a consumer without joltpkgs' shell.nix needs: those for every package, those for each build system, and those that single packages need beyond them. A script fails when that last list isn't what the recipes grant with use host.<name>.",
-    "A consumer whose tasks have the name of a package includes joltpkgs under a namespace, and requires pkgs.zlib in place of zlib. Without a namespace, the clash is an error naming both tasks. README.md shows how."
+    "A consumer whose tasks have the name of a package includes joltpkgs under a namespace, and requires pkgs.zlib in place of zlib. Without a namespace, the clash is an error naming both tasks if joltpkgs is included as a directory. If it is included as an archive, the consumer's task replaces the package, and Jolt prints a note naming both. README.md shows how."
   ],
   "invariants": [],
   "scenarios": [
@@ -33,8 +33,7 @@
     "required": [
       "unit",
       "acceptance"
-    ],
-    "notes": "Rule 6 holds for an included directory. With an included archive a name clash isn't an error: Jolt lets the consumer's task replace the package and prints a note that names both (Jolt's DSL-024). Whether to limit the rule to directories is the maintainer's decision, open since 2026-12-30."
+    ]
   },
   "open_questions": []
 }
