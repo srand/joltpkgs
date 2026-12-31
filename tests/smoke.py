@@ -41,6 +41,10 @@ PROGRAMS = {
     "google.benchmark": (CXX, ["benchmark/benchmark.h"], "benchmark::Shutdown();"),
     "google.mock.main": (CXX, ["gmock/gmock.h"], None),
     "google.test.main": (CXX, ["gtest/gtest.h"], None),
+    "grpc.c": (C, ["grpc/grpc.h"], "grpc_init(); if (!grpc_version_string()) return 1; grpc_shutdown();"),
+    "grpc.cpp": (CXX, ["grpcpp/grpcpp.h", "grpcpp/ext/proto_server_reflection_plugin.h"],
+                 "grpc::reflection::InitProtoReflectionServerBuilderPlugin(); "
+                 'auto c = grpc::CreateChannel("localhost:1", grpc::InsecureChannelCredentials()); if (!c || grpc::Version().empty()) return 1;'),
     "harfbuzz": (C, ["hb.h", "hb-ft.h"], "hb_buffer_t* b = hb_buffer_create(); hb_buffer_destroy(b); if (!hb_version_string()) return 1; (void)hb_ft_face_create;"),
     "hdf5": (C, ["hdf5.h", "hdf5_hl.h"], "unsigned a, b, c; if (H5get_libversion(&a, &b, &c) < 0) return 1; hsize_t d[1] = {1}; int v = 1; "
              'hid_t f = H5Fcreate("/dev/null/x", H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT); if (f >= 0) H5LTmake_dataset_int(f, "d", 1, d, &v);'),
@@ -173,6 +177,9 @@ FINDS = {
     "google.benchmark": ("benchmark", "benchmark::benchmark", None, "benchmark"),
     "google.mock.main": ("GTest", "GTest::gmock_main", None, "gmock_main"),
     "google.test.main": ("GTest", "GTest::gtest_main", None, "gtest_main"),
+    # Another task of the same install as grpc.cpp.
+    "grpc.c": (None, None, None, ""),
+    "grpc.cpp": ("gRPC", "gRPC::grpc++_reflection gRPC::grpc++", None, "grpc++"),
     "harfbuzz": ("harfbuzz; freetype CONFIG", "harfbuzz::harfbuzz Freetype::Freetype", None, "harfbuzz freetype2"),
     "hdf5": ("hdf5", "hdf5_hl-static hdf5-static", "hdf5_hl-shared hdf5-shared", "hdf5_hl hdf5"),
     "hiredis": ("hiredis", "hiredis::hiredis", None, "hiredis"),
@@ -246,8 +253,10 @@ FINDS = {
     "zstd": ("zstd", "zstd::libzstd", None, "libzstd"),
 }
 
-# Headers that the package's pkg-config file finds under another name.
-_PKG_CONFIG_NAMES = {
+# What a program that finds the package by pkg-config writes otherwise: a header
+# that is found under another name, or a library that has no module.
+_WITH_PKG_CONFIG = {
+    "grpc.cpp": ("grpc::reflection::InitProtoReflectionServerBuilderPlugin(); ", ""),
     "libfastjson": ("libfastjson/json.h", "json.h"),
     "libyajl": ("yajl/yajl_parse.h", "yajl_parse.h"),
 }
@@ -283,7 +292,7 @@ def projects(task, shared):
         static = "" if shared or task in _SHARED_ONLY else ", static: true"
         found = ", ".join(f"dependency('{m}'{static})" for m in modules)
         out["meson"] = {
-            main: program.replace(*_PKG_CONFIG_NAMES.get(task, ("", ""))),
+            main: program.replace(*_WITH_PKG_CONFIG.get(task, ("", ""))),
             "meson.build": f"project('app', '{'c' if lang == 'C' else 'cpp'}', default_options: ['cpp_std=c++20'])\n"
             f"executable('app', '{main}', dependencies: [{found}], install: true)\n",
         }

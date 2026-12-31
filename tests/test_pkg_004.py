@@ -85,7 +85,7 @@ class EveryLibrary(unittest.TestCase):
     def test_every_library_package_has_a_program(self):
         names = {t.name for ts in recipes.packages().values() for t in ts if not t.is_source}
         # Test frameworks have theirs with the framework's main().
-        covered = set(smoke.PROGRAMS) | smoke.WITHOUT_PROGRAM | TOOLS | {"protobuf", "catch2", "google.test"}
+        covered = set(smoke.PROGRAMS) | smoke.WITHOUT_PROGRAM | TOOLS | {"protobuf", "catch2", "google.test", "grpc"}
         self.assertEqual(names, covered)
 
     def test_programs_build_and_run(self):
@@ -137,6 +137,7 @@ _TOOLS = {
     "curl": ("curl", "--version"),
     "flatbuffers": ("flatc", "--version"),
     "gperf": ("gperf", "--version"),
+    "grpc": ("grpc_cpp_plugin", ""),
     "libarchive": ("bsdtar", "--version"),
     "libgpiod": ("gpiodetect", "--version"),
     "lz4": ("lz4", "--version"),
@@ -286,6 +287,57 @@ int main() { std::puts(nlohmann::json::parse("[1]").dump().c_str()); }
             self.build(consumer)
             parser = next(consumer.out("app").rglob("parser.c")).read_text()
             self.assertIn("yyparse", parser)
+
+    def test_a_grpc_service_with_the_packages_code_generators(self):
+        """protoc and the plugin of joltpkgs, whose code the libraries match."""
+        files = {
+            "jolt.build": """\
+task app {
+  pb = use rule.protobuf.cxx {
+    protos          = ["hello.proto"]
+    grpc            = true
+    protoc          = task protobuf
+    grpc_cpp_plugin = task grpc
+  }
+  use rule.cxx.executable { use pb }
+  requires    = [grpc.cpp, protobuf.lib]
+  cxx.sources += ["main.cpp"]
+}
+""",
+            "hello.proto": """\
+syntax = "proto3";
+service Greeter { rpc Greet(Name) returns (Name); }
+message Name { string name = 1; }
+""",
+            "main.cpp": """\
+#include <grpcpp/grpcpp.h>
+#include <cstdio>
+#include "hello.grpc.pb.h"
+struct Service : Greeter::Service {
+  grpc::Status Greet(grpc::ServerContext*, const Name* in, Name* out) override {
+    out->set_name("hello " + in->name());
+    return grpc::Status::OK;
+  }
+};
+int main() {
+  Service service;
+  int port = 0;
+  auto server = grpc::ServerBuilder()
+                    .AddListeningPort("127.0.0.1:0", grpc::InsecureServerCredentials(), &port)
+                    .RegisterService(&service)
+                    .BuildAndStart();
+  if (!server) return 1;
+  auto stub = Greeter::NewStub(grpc::CreateChannel("127.0.0.1:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+  grpc::ClientContext context;
+  Name in, out;
+  in.set_name("jolt");
+  if (!stub->Greet(&context, in, &out).ok()) return 2;
+  std::puts(out.name().c_str());
+  server->Shutdown();
+}
+""",
+        }
+        self.assertEqual(self.output(files), "hello jolt")
 
     def _finds_libffi(self, rule, file, text):
         source = "#include <ffi.h>\nint main(void) { ffi_cif c; return ffi_prep_cif(&c, FFI_DEFAULT_ABI, 0, &ffi_type_void, 0); }\n"

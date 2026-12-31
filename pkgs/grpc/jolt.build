@@ -1,0 +1,80 @@
+task grpc.src {
+  use rule.http.get {
+    url    = "https://github.com/grpc/grpc/archive/refs/tags/v1.86.1.tar.gz"
+    sha256 = "b53ea98ecd8f5faeb0243aa51e9890ebe2e3350c7c1fbb32b5704cea08d95f29"
+    strip  = 1
+  }
+}
+
+# gRPC 1.86.1, a remote procedure call framework, with its protoc plugins.
+# grpc.cpp and grpc.c are its C++ and C libraries. They are static: the build
+# runs protoc, which doesn't find its own libraries when it is shared.
+task grpc {
+  requires = [
+    grpc.src,
+    abseil,
+    c_ares,
+    openssl,
+    protobuf.lib_compiler,
+    re2,
+    virtual.zlib,
+  ]
+
+  # The tag's archive lacks the project's submodules, whose proto files its
+  # CMakeLists.txt copies: the first patch skips those that aren't there, which
+  # only the tests use, and has a file's step read those that it may import. The
+  # second adds the three that the libraries for reflection and channelz are
+  # generated from. The third has it compile with OpenSSL 4.
+  p = use rule.patch {
+    dir     = grpc.src.download.dir
+    patches = ["patches/0001-generate-from-the-files-there-are.patch", "patches/0002-grpc-proto-files.patch", "patches/0003-openssl-4.patch"]
+  }
+
+  r = use rule.cmake {
+    srcdir   = p.dir
+    options  = [
+      "CMAKE_CXX_STANDARD=17",
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib:$ORIGIN/../..",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "gRPC_ABSL_PROVIDER=package",
+      "gRPC_BUILD_TESTS=OFF",
+      "gRPC_CARES_PROVIDER=package",
+      "gRPC_DOWNLOAD_ARCHIVES=OFF",
+      "gRPC_PROTOBUF_PROVIDER=package",
+      "gRPC_RE2_PROVIDER=package",
+      "gRPC_SSL_PROVIDER=package",
+      "gRPC_USE_SYSTEMD=OFF",
+      "gRPC_ZLIB_PROVIDER=package",
+    ]
+    programs = [
+      "grpc_cpp_plugin",
+      "grpc_csharp_plugin",
+      "grpc_node_plugin",
+      "grpc_objective_c_plugin",
+      "grpc_php_plugin",
+      "grpc_python_plugin",
+      "grpc_ruby_plugin",
+    ]
+  }
+}
+
+# The C++ library, grpc++, with those for reflection, channelz, ALTS, error
+# details and authorization policies.
+task grpc.cpp : grpc {
+  cmake.libs = [
+    "grpc++_reflection",
+    "grpcpp_channelz",
+    "grpc++_alts",
+    "grpc++_error_details",
+    "grpc_authorization_provider",
+    "grpc++",
+    "grpc",
+  ] + ["gpr", "address_sorting", "upb_textformat_lib", "upb_json_lib", "upb_reflection_lib", "upb_wire_lib", "upb_message_lib", "utf8_range_lib", "upb_descriptor_lib", "upb_mini_descriptor_lib", "upb_mini_table_lib", "upb_hash_lib", "upb_mem_lib", "upb_base_lib", "upb_lex_lib"]
+}
+
+# The C library, grpc.
+task grpc.c : grpc {
+  cmake.libs = ["grpc"] + ["gpr", "address_sorting", "upb_textformat_lib", "upb_json_lib", "upb_reflection_lib", "upb_wire_lib", "upb_message_lib", "utf8_range_lib", "upb_descriptor_lib", "upb_mini_descriptor_lib", "upb_mini_table_lib", "upb_hash_lib", "upb_mem_lib", "upb_base_lib", "upb_lex_lib"]
+  # It is written in C++.
+  export archive { libs = ["stdc++", "m"] }
+}

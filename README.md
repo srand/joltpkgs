@@ -234,6 +234,7 @@ abseil, blake3, brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
 catch2.main), cjson, cli11, curl, cxxopts, dbus, doctest, double_conversion,
 eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
+grpc (and grpc.cpp, grpc.c),
 hdf5, hiredis, inja, json_c, jsoncpp, libarchive, libevent, libexpat, libjpeg_turbo, libogg,
 libpng, libtiff, libuv, libvorbis, libwebp, libxml2, libxslt, libyajl, lz4,
 magic_enum, mbedtls, ng_log, nghttp2,
@@ -282,6 +283,8 @@ the library of the form, static or shared, that you didn't ask for:
   directories above it. lz4 makes the `lz4cat` and
   `unlz4` links in the install step, not with custom targets. protobuf_c's plugin builds against
   protobuf 34 and later, and generates its `.pb.cc` with a custom command.
+- **grpc** generates code from the three files that its libraries need of its
+  submodules, which its archive doesn't have, and compiles with OpenSSL 4.
 - **libyajl** configures with CMake 4, and installs the static or the shared
   library, not both.
 - **harfbuzz** runs its Python scripts with python3, not `/usr/bin/env`.
@@ -318,6 +321,8 @@ the library of the form, static or shared, that you didn't ask for:
   `BUILD_SHARED_LIBS` says), and is built without systemd, X11 and GLib.
 - **openssl** has only the target `linux-x86_64`, not legacy's parameter
   `target`. It reads the machine's `/etc/ssl`, as legacy's did.
+- **grpc** is static only (see "What Jolt would need"), and `grpc/c++` is
+  `grpc.cpp`, which also has the libraries for reflection and channelz.
 - **ncurses** and **libmodbus** export `include/ncurses` and
   `include/modbus` besides `include/`, and **dbus** `include/dbus-1.0` and
   `lib/dbus-1.0/include`, which legacy left to pkg-config.
@@ -350,7 +355,7 @@ the library of the form, static or shared, that you didn't ask for:
 
 | Packages | Waiting for |
 | --- | --- |
-| grpc, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
+| poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
 | libzmq, cppzmq | libsodium is ported, nothing else known. |
 | libtirpc | Its release tarball has `INSTALL` as a link to `/usr/share/automake-1.18/INSTALL`, which the download rejects, and git.linux-nfs.org refuses snapshot downloads. |
@@ -398,7 +403,7 @@ the library of the form, static or shared, that you didn't ask for:
 - `rule.autotools` passing `-L` for the shared libraries of dependencies, as it
   does for the static ones. Shared libedit doesn't find ncurses without it.
 - An edge that runs a dependency's program seeing the shared libraries that the
-  program needs. protobuf_c can't run a shared protoc without it.
+  program needs. protobuf_c and grpc can't run a shared protoc without it.
 - An edge seeing the script that its command runs, when the edge doesn't list
   it: a post-build step of static oneTBB runs one with `cmake -P`, so that
   onetbb sets `cmake.opaque`.

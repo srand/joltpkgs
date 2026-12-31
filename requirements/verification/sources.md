@@ -65,3 +65,7 @@ Claude Code updated 34 packages after that check, and checked their sources:
   tag's archive.
 - libevent 2.1.13 and libarchive 3.8.12 (2026-12-31): the archives of the tags,
   which are GitHub releases that aren't prereleases.
+- grpc 1.86.1 (2026-12-31): the archive of the tag, which is a GitHub release that
+  isn't a prerelease. The three files of grpc-proto that a patch adds are the
+  same as in the archive of the commit that gRPC's CMakeLists.txt names, whose
+  SHA-256 is the one that it gives.

@@ -1,0 +1,30 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a source tree without the submodules, and a build that sees no undeclared input, need it
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -604,8 +604,15 @@
+   # path. For example, health proto has package name grpc.health.v1, the bash
+   # equivalent would be:
+   #   cp third_party/grpc-proto/grpc/health/v1/health.proto ${_gRPC_PROTO_SRCS_DIR}/grpc/health/v1
++  # The files of submodules that only the tests use aren't there.
++  if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${FILE_LOCATION})
++    return()
++  endif()
+   file(MAKE_DIRECTORY ${_gRPC_PROTO_SRCS_DIR}/${REL_DIR})
+   file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/${FILE_LOCATION} DESTINATION ${_gRPC_PROTO_SRCS_DIR}/${REL_DIR})
++  # The files copied before this one, which it may import.
++  get_property(_gRPC_COPIED_PROTOS GLOBAL PROPERTY gRPC_COPIED_PROTOS)
++  set_property(GLOBAL APPEND PROPERTY gRPC_COPIED_PROTOS ${ABS_FIL})
+ 
+   #if cross-compiling, find host plugin
+   if(CMAKE_CROSSCOMPILING)
+@@ -626,7 +633,7 @@
+          --plugin=protoc-gen-grpc=${_gRPC_CPP_PLUGIN}
+          ${_protobuf_include_path}
+          ${REL_FIL}
+-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${FILE_LOCATION} ${ABS_FIL} ${_gRPC_PROTOBUF_PROTOC} ${_gRPC_CPP_PLUGIN}
++    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${FILE_LOCATION} ${ABS_FIL} ${_gRPC_COPIED_PROTOS} ${_gRPC_PROTOBUF_PROTOC} ${_gRPC_CPP_PLUGIN}
+     WORKING_DIRECTORY ${_gRPC_PROTO_SRCS_DIR}
+     COMMENT "Running gRPC C++ protocol buffer compiler for ${IMPORT_PATH}"
+     VERBATIM)
