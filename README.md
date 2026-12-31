@@ -191,7 +191,7 @@ A workspace that includes this one provides them itself: only the
 - Task names are the legacy names with `-` written as `_` and `/` as `.`:
   `c-ares` is `c_ares`, `google/test` is `google.test`, `virtual/zlib` is
   `virtual.zlib`. A `+` becomes `p`. bzip2, which legacy called `libbzip2`,
-  will be `bzip2`. A package that legacy didn't have has the project's own
+  is `bzip2`. A package that legacy didn't have has the project's own
   name, in lower case.
 - The version is fixed by the download's URL and SHA-256. Legacy Jolt's
   `version` parameter is gone: change both to build another version.
@@ -219,7 +219,7 @@ A workspace that includes this one provides them itself: only the
 
 Built with `rule.cmake`:
 
-abseil, blake3, brotli, c_ares, can_utils, capnproto, catch2 (and
+abseil, blake3, brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
 catch2.main), cjson, cli11, cxxopts, dbus, doctest, double_conversion,
 eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
@@ -260,6 +260,8 @@ the library of the form, static or shared, that you didn't ask for:
   in, not in the absolute path it was configured with.
 - **libpng** makes the unversioned `libpng.a` or `libpng.so` link in the install
   step, not in a post-build step, which writes it outside the edge's outputs.
+- **bzip2** has a plain makefile: the patch adds a `CMakeLists.txt` that builds
+  and installs the same.
 - **lz4** and **protobuf_c** get a top-level `CMakeLists.txt` that builds
   the project in `build/cmake` or `build-cmake`, which reads the
   directories above it. lz4 makes the `lz4cat` and
@@ -286,8 +288,6 @@ the library of the form, static or shared, that you didn't ask for:
 - **hiredis** and **nng** are built without TLS, until openssl is ported
   (nng could use mbedtls, which is).
 - **capnproto** has no `ssl` parameter, until openssl is ported.
-- **pcre2** is built without bzip2 support in pcre2grep, until bzip2 is
-  ported.
 - **blake3** and **capnproto** set `cmake.libs`, and **lz4** also
   `cmake.programs`, which the legacy recipes left to the consumer.
 - **google.benchmark, brotli, glog, gflags, jsoncpp, libxslt, libyajl** set
@@ -323,7 +323,6 @@ the library of the form, static or shared, that you didn't ask for:
 
 | Packages | Waiting for |
 | --- | --- |
-| bzip2 | Its legacy recipe compiles the sources itself; CMake projects (pcre2) would need it installed with a CMake or pkg-config file. |
 | curl, grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | openssl, which has its own build system. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
 | libzmq, cppzmq | libsodium is ported, nothing else known. |
@@ -332,7 +331,7 @@ the library of the form, static or shared, that you didn't ask for:
 | texinfo, help2man | Perl modules in the sandbox; not checked yet. |
 | libusb | libudev_zero (plain make). |
 | icu, libtool, autoconf, automake, make, ... | Not tried yet. |
-| argon2, liburing, libcap, lua, bzip2 | A rule for plain `make` projects (liburing's own configure doesn't take autoconf's arguments). |
+| argon2, liburing, libcap, lua | A rule for plain `make` projects (liburing's own configure doesn't take autoconf's arguments). |
 | rapidyaml, glslang, spirv_tools, spirv_llvm, nanopb, ccache | Sources that need git submodules or downloads at configure time, or a Python environment. |
 | cmake, ninja | Nothing: prebuilt downloads, not ported yet. Both are builtin host programs today. |
 | vulkan_loader, sdl, mstch, llvm, mysql, opencv, qt | Dependencies that aren't ported. |
@@ -361,6 +360,10 @@ the library of the form, static or shared, that you didn't ask for:
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
+- The C toolchain in a rule of a workspace: such a rule gets `${toolchain.perl}`
+  but not the compiler, and `rule.autotools`, which gets the compiler, gives
+  `make` no Perl. OpenSSL needs both: its `Configure` and its makefile run Perl.
+  The compiler would also do for the plain `make` projects.
 - A way for a tool to bring environment variables, for one that finds its
   helper programs or data only through them.
 - `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:

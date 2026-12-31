@@ -1,0 +1,37 @@
+task bzip2.src {
+  use rule.http.get {
+    url    = "https://gitlab.com/bzip2/bzip2/-/archive/bzip2-1.0.8/bzip2-bzip2-1.0.8.tar.gz"
+    sha256 = "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df"
+    strip  = 1
+  }
+}
+
+# bzip2 1.0.8, a compression library, and the bzip2 program.
+task bzip2 {
+  # Build shared libraries.
+  param shared: bool = false
+
+  requires = [bzip2.src]
+
+  # The project has a plain makefile, which Jolt has no rule for: the patch
+  # adds a CMakeLists.txt that builds and installs the same.
+  p = use rule.patch {
+    dir     = bzip2.src.download.dir
+    patches = ["patches/0001-build-with-cmake.patch"]
+  }
+
+  r = use rule.cmake {
+    srcdir   = p.dir
+    shared   = shared
+    options  = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON"]
+    libs     = ["bz2"]
+    programs = ["bzip2", "bunzip2", "bzcat", "bzip2recover"]
+  }
+
+  switch shared {
+    case true {
+      # The programs, used as tools, bring the library that they load.
+      export bin { files += [r.install / "lib"] }
+    }
+  }
+}

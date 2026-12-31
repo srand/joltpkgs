@@ -1,0 +1,42 @@
+Origin: written for joltpkgs
+Upstream: not submitted, the 1.0 series is built with make
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+new file mode 100644
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,34 @@
++# The build of Makefile, and of Makefile-libbz2_so with BUILD_SHARED_LIBS. It
++# installs what make install does, by the same names.
++cmake_minimum_required(VERSION 3.14)
++project(bzip2 VERSION 1.0.8 LANGUAGES C)
++
++add_library(bz2 blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c)
++target_compile_definitions(bz2 PRIVATE _FILE_OFFSET_BITS=64)
++set_target_properties(bz2 PROPERTIES VERSION 1.0.8 SOVERSION 1.0)
++
++add_executable(bzip2 bzip2.c)
++target_compile_definitions(bzip2 PRIVATE _FILE_OFFSET_BITS=64)
++target_link_libraries(bzip2 PRIVATE bz2)
++add_executable(bzip2recover bzip2recover.c)
++target_compile_definitions(bzip2recover PRIVATE _FILE_OFFSET_BITS=64)
++
++install(TARGETS bz2 bzip2 bzip2recover RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
++install(FILES bzlib.h DESTINATION include)
++install(PROGRAMS bzgrep bzmore bzdiff DESTINATION bin)
++install(FILES bzip2.1 bzgrep.1 bzmore.1 bzdiff.1 DESTINATION man/man1)
++
++# Links in place of the copies of bzip2, and relative ones to the scripts.
++foreach(link bunzip2:bzip2 bzcat:bzip2 bzegrep:bzgrep bzfgrep:bzgrep bzless:bzmore bzcmp:bzdiff)
++  string(REPLACE ":" ";" pair ${link})
++  list(GET pair 0 name)
++  list(GET pair 1 program)
++  install(CODE "file(CREATE_LINK \"${program}\" \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin/${name}\" SYMBOLIC)")
++endforeach()
++foreach(page bzegrep:bzgrep bzfgrep:bzgrep bzless:bzmore bzcmp:bzdiff)
++  string(REPLACE ":" ";" pair ${page})
++  list(GET pair 0 name)
++  list(GET pair 1 program)
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${name}.1" ".so man1/${program}.1\n")
++  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${name}.1" DESTINATION man/man1)
++endforeach()

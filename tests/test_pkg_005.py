@@ -15,6 +15,10 @@ LINKS = {
     "libpng": {"lib/libpng.a": "libpng16.a"},
     "libpng:shared=true": {"lib/libpng.so": "libpng16.so"},
     "lz4": {"bin/lz4cat": "lz4", "bin/unlz4": "lz4"},
+    "bzip2": {
+        "bin/bunzip2": "bzip2", "bin/bzcat": "bzip2", "bin/bzcmp": "bzdiff",
+        "bin/bzegrep": "bzgrep", "bin/bzfgrep": "bzgrep", "bin/bzless": "bzmore",
+    },
     "capnproto": {"bin/capnpc": "capnp"},
 }
 

@@ -17,7 +17,7 @@ task pcre2 {
   # Build shared libraries.
   param shared: bool = false
 
-  requires = [pcre2.src, virtual.zlib { shared = shared }]
+  requires = [pcre2.src, bzip2 { shared = shared }, virtual.zlib { shared = shared }]
 
   use rule.cmake {
     srcdir  = pcre2.src.download.dir
@@ -30,7 +30,7 @@ task pcre2 {
       "PCRE2_BUILD_PCRE2_32=ON",
       "PCRE2_BUILD_TESTS=OFF",
       jit ? "PCRE2_SUPPORT_JIT=ON" : "PCRE2_SUPPORT_JIT=OFF",
-      "PCRE2_SUPPORT_LIBBZ2=OFF",
+      "PCRE2_SUPPORT_LIBBZ2=ON",
       "PCRE2_SUPPORT_LIBZ=ON",
     ]
     libs    = ["pcre2-posix", "pcre2-8", "pcre2-16", "pcre2-32"]

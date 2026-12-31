@@ -126,6 +126,7 @@ _PLUGIN_REQUEST = r"\012\007a.proto\172\011\012\007a.proto"
 # task: (a program, arguments that make it exit with 0)
 _TOOLS = {
     "bison": ("bison", "--version"),
+    "bzip2": ("bzip2", "--help"),
     "can_utils": ("candump", None),
     "capnproto": ("capnp", "--version"),
     "flatbuffers": ("flatc", "--version"),

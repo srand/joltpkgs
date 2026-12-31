@@ -13,6 +13,7 @@ PROGRAMS = {
     "blake3": (C, ["blake3.h"], 'blake3_hasher h; blake3_hasher_init(&h); blake3_hasher_update(&h, "a", 1);'),
     "brotli": (C, ["brotli/encode.h", "brotli/decode.h"],
                "if (!BrotliEncoderVersion() || !BrotliDecoderVersion()) return 1;"),
+    "bzip2": (C, ["bzlib.h"], "if (BZ2_bzlibVersion()[0] != '1') return 1;"),
     "c_ares": (C, ["ares.h"], "if (!ares_version(0)) return 1;"),
     "capnproto": (CXX, ["capnp/message.h"], "capnp::MallocMessageBuilder m; m.getRoot<capnp::AnyPointer>(); if (!m.sizeInWords()) return 1;"),
     "catch2.main": (CXX, ["catch2/catch_test_macros.hpp"], None),

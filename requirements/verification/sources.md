@@ -51,3 +51,9 @@ Claude Code updated 33 packages after that check, and checked their sources:
 - libffi: nothing published to check. GitHub's hash of the file is the same.
 - capnproto: nothing published to check. No file of the tarball that the tag's
   archive has too differs from it.
+
+## New packages
+
+- bzip2 1.0.8 (2026-12-31): the archive of the tag, whose commit is the one of
+  the tag at sourceware.org. No file that it and the release tarball both have
+  differs, and the tarball's signature is good, by GNU's keyring.
