@@ -38,9 +38,9 @@ before the package becomes available. This is the check of 2026-12-30, of all
 
 ## Updates of 2026-12-30
 
-Claude Code updated 33 packages after that check, and checked their sources:
+Claude Code updated 34 packages after that check, and checked their sources:
 
-- The 26 that use the tag's archive: every tag is a GitHub release that isn't a
+- The 27 that use the tag's archive: every tag is a GitHub release that isn't a
   draft or prerelease, except for dbus' and libpciaccess', whose projects
   announce their releases elsewhere, and vulkan_headers', which has tags only.
 - libseccomp and pcre2: the signature is good, by the same key as before.

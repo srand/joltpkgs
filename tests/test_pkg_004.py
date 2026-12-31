@@ -1,5 +1,6 @@
 """PKG-004: a package works once a task requires it."""
 
+import re
 import subprocess
 import unittest
 
@@ -72,6 +73,10 @@ def _project(rule, requires):
         f"task app {{\n  use rule.{rule} {{\n    srcdir   = \"project\"\n"
         f'    programs = ["app"]\n  }}\n  requires = [{requires}]\n}}\n'
     )
+
+
+# The version of zlib that its recipe names.
+ZLIB = re.search(r"zlib (\d[\d.]*\d)", recipes.main_task(recipes.packages()["zlib"]).comment)[1]
 
 
 class EveryLibrary(unittest.TestCase):
@@ -193,7 +198,7 @@ class Scenarios(unittest.TestCase):
 int main() { fmt::print("{}\\n", zlibVersion()); }
 """
         printed = self.output({"jolt.build": _program("fmt, virtual.zlib"), "main.cpp": source})
-        self.assertEqual(printed, "1.3.2")
+        self.assertEqual(printed, ZLIB)
 
     def test_PKG_004_S02_libraries_that_need_a_link_order(self):
         self.assertEqual(self.output({"jolt.build": _program("abseil"), "main.cpp": _STRCAT}), "a1")
@@ -205,7 +210,7 @@ int main() { fmt::print("{}\\n", zlibVersion()); }
             "project/CMakeLists.txt": _CMAKE_ZLIB,
             "project/main.c": source,
         }
-        self.assertEqual(self.output_of_project(files), "1.3.2")
+        self.assertEqual(self.output_of_project(files), ZLIB)
 
     def output_of_project(self, files):
         with Consumer(files) as consumer:

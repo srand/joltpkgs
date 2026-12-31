@@ -267,8 +267,6 @@ the library of the form, static or shared, that you didn't ask for:
   directories above it. lz4 makes the `lz4cat` and
   `unlz4` links in the install step, not with custom targets. protobuf_c's plugin builds against
   protobuf 34 and later, and generates its `.pb.cc` with a custom command.
-- **zlib** writes `exec_prefix` in `zlib.pc` relative to `prefix`, so that
-  pkg-config finds its headers where they are.
 - **libyajl** configures with CMake 4, and installs the static or the shared
   library, not both.
 - **harfbuzz** runs its Python scripts with python3, not `/usr/bin/env`.
@@ -370,8 +368,8 @@ the library of the form, static or shared, that you didn't ask for:
   the edge import takes any letters after a `-` for the option's name. The
   `rule.meson` packages with libraries set `meson.opaque = true` until then.
 - Its pkg-config moves a variable that is `prefix` followed by a path, but not
-  one that is `prefix` alone, as `exec_prefix=/install` in zlib's and
-  protobuf's files.
+  one that is `prefix` alone, as `exec_prefix=/install` in protobuf's
+  files.
 - `$ORIGIN` as the search path of shared libraries that `rule.cmake`,
   `rule.meson` and `rule.autotools` install, as `rule.cxx.library` gives its
   own. The packages set `CMAKE_INSTALL_RPATH`.
