@@ -10,7 +10,7 @@ Feature: Using a package
     And its task requires "fmt" and "virtual.zlib" and sets nothing else but its sources
     When the consumer builds the task
     Then the build succeeds
-    And the program prints the zlib version, 1.3.2
+    And the program prints the version of zlib that its recipe names
 
   @PKG-004-S02
   Scenario: Libraries that need a link order
