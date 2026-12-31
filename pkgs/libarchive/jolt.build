@@ -1,0 +1,68 @@
+task libarchive.src {
+  use rule.http.get {
+    url    = "https://github.com/libarchive/libarchive/archive/refs/tags/v3.8.12.tar.gz"
+    sha256 = "3a4944481eaf483ce1773684aadffc6573a4b59943a0db8424cc18271e7b9ef4"
+    strip  = 1
+  }
+}
+
+# libarchive 3.8.12, a library that reads and writes archives (tar, zip, 7-Zip,
+# cpio, ...), and its programs bsdtar, bsdcpio, bsdcat and bsdunzip.
+task libarchive {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [
+    libarchive.src,
+    bzip2 { shared = shared },
+    libexpat { shared = shared },
+    lz4 { shared = shared },
+    openssl { shared = shared },
+    virtual.zlib { shared = shared },
+    xz { shared = shared },
+    zstd { shared = shared },
+  ]
+
+  # libarchive.pc names the libraries that the static library needs, but not
+  # where they are: the patch names their pkg-config modules.
+  p = use rule.patch {
+    dir     = libarchive.src.download.dir
+    patches = ["patches/0001-packages-in-pc-file.patch"]
+  }
+
+  r = use rule.cmake {
+    srcdir   = p.dir
+    shared   = shared
+    options  = [
+      # As tools, the programs have the libraries of other packages two
+      # directories up.
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib:$ORIGIN/../..",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      # libacl would be the machine's.
+      "ENABLE_ACL=OFF",
+      shared ? "ENABLE_CAT_SHARED=ON" : "ENABLE_CAT_SHARED=OFF",
+      shared ? "ENABLE_CPIO_SHARED=ON" : "ENABLE_CPIO_SHARED=OFF",
+      "ENABLE_LIBB2=OFF",
+      # XML is read with Expat.
+      "ENABLE_LIBXML2=OFF",
+      "ENABLE_PCRE2POSIX=OFF",
+      "ENABLE_PCREPOSIX=OFF",
+      shared ? "ENABLE_TAR_SHARED=ON" : "ENABLE_TAR_SHARED=OFF",
+      "ENABLE_TEST=OFF",
+      shared ? "ENABLE_UNZIP_SHARED=ON" : "ENABLE_UNZIP_SHARED=OFF",
+    ]
+    libs     = ["archive"]
+    programs = ["bsdtar", "bsdcpio", "bsdcat", "bsdunzip"]
+  }
+
+  switch shared {
+    case true {
+      # The programs, used as tools, bring the libraries that they load.
+      export bin {
+        files += [r.install / "lib"]
+        files += bzip2.shared.files + libexpat.shared.files + lz4.shared.files
+        files += openssl.shared.files + openssl.shared.runtime
+        files += virtual.zlib.shared.files + xz.shared.files + zstd.shared.files
+      }
+    }
+  }
+}

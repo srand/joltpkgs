@@ -137,6 +137,7 @@ _TOOLS = {
     "curl": ("curl", "--version"),
     "flatbuffers": ("flatc", "--version"),
     "gperf": ("gperf", "--version"),
+    "libarchive": ("bsdtar", "--version"),
     "libgpiod": ("gpiodetect", "--version"),
     "lz4": ("lz4", "--version"),
     "m4": ("m4", "--version"),

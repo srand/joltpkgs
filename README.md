@@ -162,6 +162,9 @@ import ./third_party/joltpkgs/shell.nix
   libtool of Ubuntu. Their archives have no `configure`, so the build runs
   `libtoolize`, and Ubuntu's runs `/bin/sed`, which a job's sandbox doesn't
   have. They build with the libtool of `shell.nix`.
+- Static **libarchive** doesn't link in a CMake project with
+  `find_package(LibArchive)`: CMake's own finder doesn't know the packages that
+  it needs. Use pkg-config.
 - Static **sqlite** doesn't link in a CMake project with
   `find_package(SQLite3)` alone: CMake's own finder doesn't know that it needs
   the maths library. Add `m` to `target_link_libraries`, or use pkg-config.
@@ -231,7 +234,7 @@ abseil, blake3, brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
 catch2.main), cjson, cli11, curl, cxxopts, dbus, doctest, double_conversion,
 eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
-hdf5, hiredis, inja, json_c, jsoncpp, libexpat, libjpeg_turbo, libogg,
+hdf5, hiredis, inja, json_c, jsoncpp, libarchive, libevent, libexpat, libjpeg_turbo, libogg,
 libpng, libtiff, libuv, libvorbis, libwebp, libxml2, libxslt, libyajl, lz4,
 magic_enum, mbedtls, ng_log, nghttp2,
 nlohmann.json, nng, onetbb, openjpeg, patchelf, pcre2, protobuf (and
@@ -289,10 +292,10 @@ the library of the form, static or shared, that you didn't ask for:
   from 64-bit. libyaml uses its tag's archive instead, which has no
   `configure`: `rule.autotools` runs `autoreconf` with the shell's newer
   libtool.
-- **cjson**, **harfbuzz**, **libtiff** and **freetype** have CMake files that
+- **cjson**, **harfbuzz**, **libevent**, **libtiff** and **freetype** have CMake files that
   another project can use: with the paths where the package is, and looking for
   the packages that a static library needs.
-- **libvorbis**, **libyajl**, **mpfr**, **libedit** and **ncurses** have
+- **libarchive**, **libevent**, **libvorbis**, **libyajl**, **mpfr**, **libedit** and **ncurses** have
   pkg-config files that name what their libraries and headers need, and no more.
 
 ### Known differences from the legacy packages
@@ -326,6 +329,9 @@ the library of the form, static or shared, that you didn't ask for:
 - **gmp, mpfr, mpc** are static with position independent code, as legacy
   built them; **libffi, libunwind, libseccomp, libfastjson, readline,
   alsa_lib** are static, where legacy built both kinds.
+- **libarchive** and **libevent** have a static and a shared form; legacy
+  libevent built what its project does by default. libarchive is built without
+  libacl, which legacy took from the machine if it was there.
 - **libedit** and **protobuf_c** are static only (see "What Jolt would need").
 - **readline** requires ncurses, which has the terminal functions it calls.
 - **alsa_lib** and **libuv** define `_DEFAULT_SOURCE` for their consumers: their
@@ -344,7 +350,7 @@ the library of the form, static or shared, that you didn't ask for:
 
 | Packages | Waiting for |
 | --- | --- |
-| grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
+| grpc, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
 | libzmq, cppzmq | libsodium is ported, nothing else known. |
 | libtirpc | Its release tarball has `INSTALL` as a link to `/usr/share/automake-1.18/INSTALL`, which the download rejects, and git.linux-nfs.org refuses snapshot downloads. |

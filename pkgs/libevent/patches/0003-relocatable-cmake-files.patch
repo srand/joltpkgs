@@ -1,0 +1,38 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -955,8 +955,7 @@
+ if (NOT EVENT__DISABLE_OPENSSL)
+     add_event_library(event_openssl
+         INNER_LIBRARIES event_core
+-        OUTER_INCLUDES ${OPENSSL_INCLUDE_DIR}
+-        LIBRARIES ${OPENSSL_LIBRARIES}
++        LIBRARIES OpenSSL::SSL OpenSSL::Crypto
+         SOURCES ${SRC_OPENSSL})
+ endif()
+ 
+@@ -1453,7 +1452,7 @@
+ #
+ 
+ set(EVENT_INSTALL_CMAKE_DIR
+-    "${CMAKE_INSTALL_PREFIX}/lib/cmake/libevent")
++    "lib/cmake/libevent")
+ 
+ export(PACKAGE libevent)
+ 
+--- a/cmake/LibeventConfig.cmake.in
++++ b/cmake/LibeventConfig.cmake.in
+@@ -164,6 +164,11 @@
+ 
+     # Avoid including targets more than one times
+     if(NOT TARGET event_core_${_LIB_TYPE})
++        # The targets of OpenSSL, which event_openssl's names.
++        if(NOT "@EVENT__DISABLE_OPENSSL@")
++            include(CMakeFindDependencyMacro)
++            find_dependency(OpenSSL)
++        endif()
+         # Include the project Targets file, this contains definitions for IMPORTED targets.
+         include(${LIBEVENT_CMAKE_DIR}/LibeventTargets-${_LIB_TYPE}.cmake)
+     endif()

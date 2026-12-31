@@ -1,0 +1,16 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/libevent_openssl.pc.in
++++ b/libevent_openssl.pc.in
+@@ -9,8 +9,9 @@
+ Description: libevent_openssl adds openssl-based TLS support to libevent
+ Version: @VERSION@
+ Requires: libevent
++Requires.private: openssl
+ Conflicts:
+ Libs: -L${libdir} -levent_openssl
+-Libs.private: @LIBS@ @OPENSSL_LIBS@
++Libs.private: @LIBS@
+ Cflags: -I${includedir} @OPENSSL_INCS@
+ 

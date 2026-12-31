@@ -1,0 +1,28 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/build/cmake/CreatePkgConfigFile.cmake
++++ b/build/cmake/CreatePkgConfigFile.cmake
+@@ -16,6 +16,22 @@
+ 	# Append it to our LIBS string
+ 	SET(LIBS "${LIBS} -l${mylib_name}")
+ ENDFOREACH()
++# The libraries that have a pkg-config module, by its name, which says where
++# they are.
++SET(LIBSREQUIRED "")
++FOREACH(mylib "ZLIB:zlib:z" "BZIP2:bzip2:bz2" "LIBLZMA:liblzma:lzma" "LZ4:liblz4:lz4"
++              "ZSTD:libzstd:zstd" "OPENSSL:libcrypto:crypto" "EXPAT:expat:expat")
++	STRING(REPLACE ":" ";" mylib "${mylib}")
++	LIST(GET mylib 0 mylib_found)
++	LIST(GET mylib 1 mylib_module)
++	LIST(GET mylib 2 mylib_name)
++	IF(${mylib_found}_FOUND AND "${LIBS} " MATCHES " -l${mylib_name} ")
++		SET(LIBSREQUIRED "${LIBSREQUIRED} ${mylib_module}")
++		STRING(REPLACE " -l${mylib_name} " " " LIBS "${LIBS} ")
++	ENDIF()
++ENDFOREACH()
++STRING(REPLACE " -lssl " " " LIBS "${LIBS} ")
++STRING(STRIP "${LIBS}" LIBS)
+ # libxml2 is easier, since it's already using pkg-config
+ FOREACH(mylib ${PC_LIBXML_STATIC_LDFLAGS})
+ 	SET(LIBS "${LIBS} ${mylib}")

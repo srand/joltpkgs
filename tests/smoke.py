@@ -51,7 +51,14 @@ PROGRAMS = {
     "lcms2": (C, ["lcms2.h"], "cmsHPROFILE p = cmsCreate_sRGBProfile(); if (!p) return 1; cmsCloseProfile(p);"),
     "libdrm": (C, ["xf86drm.h"], "if (drmAvailable() > 1) return 1;"),
     "libedit": (C, ["stdio.h", "histedit.h", "editline/readline.h"], 'History* h = history_init(); if (!h) return 1; history_end(h); (void)readline;'),
+    "libarchive": (C, ["archive.h"],
+                   "struct archive* a = archive_read_new(); if (archive_read_support_filter_all(a) != ARCHIVE_OK) return 1; "
+                   "if (archive_read_support_format_all(a) != ARCHIVE_OK || !archive_bzlib_version() || !archive_libzstd_version()) return 1; "
+                   "archive_read_free(a);"),
     "libexpat": (C, ["expat.h"], "XML_Parser p = XML_ParserCreate(0); if (!p) return 1; XML_ParserFree(p);"),
+    "libevent": (C, ["event2/event.h", "event2/thread.h", "event2/bufferevent_ssl.h"],
+                 "if (evthread_use_pthreads()) return 1; struct event_base* b = event_base_new(); if (!b) return 1; "
+                 "event_base_free(b); (void)bufferevent_openssl_socket_new;"),
     "libfastjson": (C, ["libfastjson/json.h"], 'struct fjson_object* o = fjson_tokener_parse("[1.5]"); if (!o) return 1; fjson_object_put(o);'),
     "libffi": (C, ["ffi.h"], "ffi_cif c; if (ffi_prep_cif(&c, FFI_DEFAULT_ABI, 0, &ffi_type_void, 0)) return 1;"),
     "libgpiod": (C, ["gpiod.h"], "if (!gpiod_api_version()) return 1;"),
@@ -144,7 +151,7 @@ FINDS = {
     "alsa_lib": ("ALSA", "ALSA::ALSA", None, "alsa"),
     "blake3": ("BLAKE3", "BLAKE3::blake3", None, "libblake3"),
     "brotli": (None, None, None, "libbrotlienc libbrotlidec"),
-    "bzip2": ("BZip2", "BZip2::BZip2", None, ""),
+    "bzip2": ("BZip2", "BZip2::BZip2", None, "bzip2"),
     "c_ares": ("c-ares", "c-ares::cares", None, "libcares"),
     "capnproto": ("CapnProto", "CapnProto::capnp", None, "capnp"),
     "catch2.main": ("Catch2", "Catch2::Catch2WithMain", None, "catch2-with-main"),
@@ -175,7 +182,9 @@ FINDS = {
     "lcms2": (None, None, None, "lcms2"),
     "libdrm": (None, None, None, "libdrm"),
     "libedit": (None, None, None, "libedit"),
+    "libarchive": ("LibArchive", "LibArchive::LibArchive", None, "libarchive"),
     "libexpat": ("EXPAT", "EXPAT::EXPAT", None, "expat"),
+    "libevent": ("Libevent", "libevent::openssl libevent::pthreads libevent::core", None, "libevent_openssl libevent_pthreads libevent"),
     "libfastjson": (None, None, None, "libfastjson"),
     "libffi": (None, None, None, "libffi"),
     "libgpiod": (None, None, None, "libgpiod libgpiodcxx"),
@@ -248,7 +257,7 @@ _SHARED_ONLY = {"dbus", "libva"}
 
 # Found by CMake's own finder, which doesn't know what a static library needs,
 # with no CMake files of the package's: static, a project has to add -lm.
-_FINDER_WITHOUT_STATIC = {"sqlite"}
+_FINDER_WITHOUT_STATIC = {"libarchive", "sqlite"}
 
 # Installs nothing that a project of another build system looks for.
 FOUND_BY_NOTHING = {"cista"}

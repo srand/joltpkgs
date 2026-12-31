@@ -5,7 +5,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 new file mode 100644
 --- /dev/null
 +++ b/CMakeLists.txt
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,48 @@
 +# The build of Makefile, and of Makefile-libbz2_so with BUILD_SHARED_LIBS. It
 +# installs what make install does, by the same names.
 +cmake_minimum_required(VERSION 3.14)
@@ -25,6 +25,20 @@ new file mode 100644
 +install(FILES bzlib.h DESTINATION include)
 +install(PROGRAMS bzgrep bzmore bzdiff DESTINATION bin)
 +install(FILES bzip2.1 bzgrep.1 bzmore.1 bzdiff.1 DESTINATION man/man1)
++
++# The pkg-config file that Linux distributions install, for projects that look
++# for one.
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/bzip2.pc" "prefix=${CMAKE_INSTALL_PREFIX}
++libdir=\${prefix}/lib
++includedir=\${prefix}/include
++
++Name: bzip2
++Description: A file compression library
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lbz2
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/bzip2.pc" DESTINATION lib/pkgconfig)
 +
 +# Links in place of the copies of bzip2, and relative ones to the scripts.
 +foreach(link bunzip2:bzip2 bzcat:bzip2 bzegrep:bzgrep bzfgrep:bzgrep bzless:bzmore bzcmp:bzdiff)

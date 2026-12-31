@@ -1,0 +1,43 @@
+task libevent.src {
+  use rule.http.get {
+    url    = "https://github.com/libevent/libevent/archive/refs/tags/release-2.1.13-stable.tar.gz"
+    sha256 = "1a0885e17dc78afbaeddf13cf849f9238bbc24acdc178464a0d1934d7c5ffbd5"
+    strip  = 1
+  }
+}
+
+# libevent 2.1.13, an event notification library, with its libraries for
+# OpenSSL and for threads.
+task libevent {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libevent.src, openssl { shared = shared }]
+
+  # Its shared libraries' links are made by a command after the link, whose files
+  # no edge has as an output, so that the install step fails: the first patch makes
+  # them there, and drops a search path in a directory that only the build has.
+  # libevent_openssl.pc doesn't name the libraries of OpenSSL: the second does.
+  # Its CMake files name directories of the build: the third has them relative,
+  # and the targets of OpenSSL.
+  p = use rule.patch {
+    dir     = libevent.src.download.dir
+    patches = ["patches/0001-make-links-at-install.patch", "patches/0002-openssl-in-pc-file.patch", "patches/0003-relocatable-cmake-files.patch"]
+  }
+
+  use rule.cmake {
+    srcdir  = p.dir
+    shared  = shared
+    options = [
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POLICY_VERSION_MINIMUM=3.5",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "EVENT__DISABLE_BENCHMARK=ON",
+      "EVENT__DISABLE_REGRESS=ON",
+      "EVENT__DISABLE_SAMPLES=ON",
+      "EVENT__DISABLE_TESTS=ON",
+      shared ? "EVENT__LIBRARY_TYPE=SHARED" : "EVENT__LIBRARY_TYPE=STATIC",
+    ]
+    # The shared libraries have the version in their names.
+    libs = [for l in ["event_openssl", "event_pthreads", "event_extra", "event_core", "event"]: shared ? "${l}-2.1" : l]
+  }
+}

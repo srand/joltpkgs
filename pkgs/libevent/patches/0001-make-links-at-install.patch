@@ -1,0 +1,39 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a build that keeps no undeclared output needs it
+
+--- a/cmake/AddEventLibrary.cmake
++++ b/cmake/AddEventLibrary.cmake
+@@ -158,20 +158,12 @@
+                 "${LIB_NAME}_shared" PROPERTIES
+                 OUTPUT_NAME "${LIB_NAME}-${EVENT_PACKAGE_RELEASE}"
+                 VERSION "${CURRENT_MINUS_AGE}.${EVENT_ABI_LIBVERSION_AGE}.${EVENT_ABI_LIBVERSION_REVISION}"
+-                SOVERSION "${CURRENT_MINUS_AGE}"
+-                INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
++                SOVERSION "${CURRENT_MINUS_AGE}")
+         endif()
+ 
+         if (NOT WIN32)
+             set(LIB_LINK_NAME
+                 "${CMAKE_SHARED_LIBRARY_PREFIX}${LIB_NAME}${CMAKE_SHARED_LIBRARY_SUFFIX}")
+-
+-            add_custom_command(TARGET ${LIB_NAME}_shared
+-                POST_BUILD
+-                COMMAND ${CMAKE_COMMAND} -E create_symlink
+-                    "$<TARGET_FILE_NAME:${LIB_NAME}_shared>"
+-                    "${LIB_LINK_NAME}"
+-                WORKING_DIRECTORY "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+         endif()
+ 
+         export_install_target(shared "${LIB_NAME}" "${LIB_OUTER_INCLUDES}")
+@@ -179,9 +171,8 @@
+         set(ADD_EVENT_LIBRARY_INTERFACE "${LIB_NAME}_shared")
+ 
+         if (NOT WIN32)
+-            install(FILES
+-                "$<TARGET_FILE_DIR:${LIB_NAME}_shared>/${LIB_LINK_NAME}"
+-                DESTINATION "lib"
++            # The install step makes the link: no edge has it as an output.
++            install(CODE "file(CREATE_LINK \"${CMAKE_SHARED_LIBRARY_PREFIX}${LIB_NAME}-${EVENT_PACKAGE_RELEASE}${CMAKE_SHARED_LIBRARY_SUFFIX}\" \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/lib/${LIB_LINK_NAME}\" SYMBOLIC)"
+                 COMPONENT lib)
+         endif()
+     endif()

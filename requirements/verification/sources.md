@@ -63,3 +63,5 @@ Claude Code updated 34 packages after that check, and checked their sources:
   key on the maintainer's site, and curl.se has the same file. Only
   `curlver.h` and `tool_version.h`, which hold the version, differ from the
   tag's archive.
+- libevent 2.1.13 and libarchive 3.8.12 (2026-12-31): the archives of the tags,
+  which are GitHub releases that aren't prereleases.
