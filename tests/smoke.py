@@ -20,6 +20,9 @@ PROGRAMS = {
     "cjson": (C, ["cjson/cJSON.h"], 'cJSON* j = cJSON_Parse("[1]"); if (!j) return 1; cJSON_Delete(j);'),
     "cista": (CXX, ["cista/serialization.h"], ""),
     "cli11": (CXX, ["CLI/CLI.hpp"], 'CLI::App a{"x"};'),
+    "curl": (C, ["curl/curl.h"],
+             "curl_version_info_data* v = curl_version_info(CURLVERSION_NOW); "
+             "if (!(v->features & CURL_VERSION_SSL) || !(v->features & CURL_VERSION_HTTP2)) return 1;"),
     "cxxopts": (CXX, ["cxxopts.hpp"], 'cxxopts::Options o("a");'),
     "dbus": (C, ["dbus/dbus.h"], "int a, b, c; dbus_get_version(&a, &b, &c); if (a != 1) return 1;"),
     "doctest": (CXX, [], None),

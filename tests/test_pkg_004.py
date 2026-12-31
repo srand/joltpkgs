@@ -134,6 +134,7 @@ _TOOLS = {
     "bzip2": ("bzip2", "--help"),
     "can_utils": ("candump", None),
     "capnproto": ("capnp", "--version"),
+    "curl": ("curl", "--version"),
     "flatbuffers": ("flatc", "--version"),
     "gperf": ("gperf", "--version"),
     "libgpiod": ("gpiodetect", "--version"),

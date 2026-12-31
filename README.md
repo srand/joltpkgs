@@ -221,7 +221,7 @@ A workspace that includes this one provides them itself: only the
 Built with `rule.cmake`:
 
 abseil, blake3, brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
-catch2.main), cjson, cli11, cxxopts, dbus, doctest, double_conversion,
+catch2.main), cjson, cli11, curl, cxxopts, dbus, doctest, double_conversion,
 eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
 hdf5, hiredis, inja, json_c, jsoncpp, libexpat, libjpeg_turbo, libogg,
@@ -295,6 +295,10 @@ the library of the form, static or shared, that you didn't ask for:
   `cmake.programs`, which the legacy recipes left to the consumer.
 - **google.benchmark, brotli, glog, gflags, jsoncpp, libxslt, libyajl** set
   `cmake.libs`, which the legacy recipes left to the consumer.
+- **curl** has HTTP/2, with nghttp2, which legacy didn't ask for. It is built
+  without its man pages and `curl --manual`, which need Perl, and without SSH,
+  LDAP, international domain names and the public suffix list. It trusts the
+  certificates that OpenSSL finds in `/etc/ssl`, wherever it was built.
 - **dbus** is always shared (the project builds libdbus shared whatever
   `BUILD_SHARED_LIBS` says), and is built without systemd, X11 and GLib.
 - **openssl** has only the target `linux-x86_64`, not legacy's parameter
@@ -328,7 +332,7 @@ the library of the form, static or shared, that you didn't ask for:
 
 | Packages | Waiting for |
 | --- | --- |
-| curl, grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
+| grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
 | libzmq, cppzmq | libsodium is ported, nothing else known. |
 | libtirpc | Its release tarball has `INSTALL` as a link to `/usr/share/automake-1.18/INSTALL`, which the download rejects, and git.linux-nfs.org refuses snapshot downloads. |
@@ -362,6 +366,14 @@ the library of the form, static or shared, that you didn't ask for:
   (capnproto's GitHub archive) fails.
 - `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
   `libtoolize`.
+- `-rpath-link` for the shared libraries of dependencies in `rule.cmake` and
+  `rule.meson`, as `rule.cxx.executable` passes it. Without it a CMake or Meson
+  project doesn't link a shared library that needs another package's, such as
+  curl's or libtiff's: the linker doesn't find the second one.
+- The C library's `libm` and `libdl` by their paths in the Nix store in
+  `rule.meson`'s edges. Meson names them so for the `-lm` or `-ldl` of a
+  pkg-config file, so that a Meson project doesn't build with static curl or
+  libxml2 in a Nix shell.
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.

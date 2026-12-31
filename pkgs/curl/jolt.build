@@ -1,0 +1,64 @@
+# The release tarball: a tag's archive calls itself a development version,
+# 8.24.0-DEV. The project signs it.
+task curl.src {
+  use rule.http.get {
+    url    = "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.xz"
+    sha256 = "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174"
+    strip  = 1
+  }
+}
+
+# curl 8.24.0, the library libcurl for transfers with URLs, and the curl
+# program: HTTP/1 and HTTP/2, TLS with OpenSSL, and gzip, Brotli and Zstandard.
+# They trust the certificates that OpenSSL finds in /etc/ssl.
+task curl {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [
+    curl.src,
+    brotli { shared = shared },
+    nghttp2 { shared = shared },
+    openssl { shared = shared },
+    virtual.zlib { shared = shared },
+    zstd { shared = shared },
+  ]
+  r = use rule.cmake {
+    srcdir   = curl.src.download.dir
+    shared   = shared
+    options  = [
+      shared ? "BUILD_STATIC_LIBS=OFF" : "BUILD_STATIC_LIBS=ON",
+      # The documentation is made with Perl, which the jobs don't have.
+      "BUILD_LIBCURL_DOCS=OFF",
+      "BUILD_MISC_DOCS=OFF",
+      "ENABLE_CURL_MANUAL=OFF",
+      # As a tool, curl has the libraries of other packages two directories up.
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib:$ORIGIN/../..",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "CURL_BROTLI=ON",
+      "CURL_ZSTD=ON",
+      # Not the certificates of the machine that builds it.
+      "CURL_CA_BUNDLE=none",
+      "CURL_CA_PATH=none",
+      "CURL_CA_FALLBACK=ON",
+      # These would need packages that joltpkgs doesn't have.
+      "CURL_DISABLE_LDAP=ON",
+      "CURL_USE_LIBPSL=OFF",
+      "CURL_USE_LIBSSH2=OFF",
+      "USE_LIBIDN2=OFF",
+      "USE_NGHTTP2=ON",
+    ]
+    libs     = ["curl"]
+    programs = ["curl"]
+  }
+
+  switch shared {
+    case true {
+      # The program, used as a tool, brings the libraries that it loads.
+      export bin {
+        files += [r.install / "lib"]
+        files += brotli.shared.files + nghttp2.shared.files + openssl.shared.files + openssl.shared.runtime
+        files += virtual.zlib.shared.files + zstd.shared.files
+      }
+    }
+  }
+}

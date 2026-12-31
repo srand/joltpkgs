@@ -59,3 +59,7 @@ Claude Code updated 34 packages after that check, and checked their sources:
   differs, and the tarball's signature is good, by GNU's keyring.
 - openssl 4.1.1 (2026-12-31): the archive of the tag, which is a GitHub release
   that isn't a prerelease.
+- curl 8.24.0 (2026-12-31): the release tarball. Its signature is good, by the
+  key on the maintainer's site, and curl.se has the same file. Only
+  `curlver.h` and `tool_version.h`, which hold the version, differ from the
+  tag's archive.
