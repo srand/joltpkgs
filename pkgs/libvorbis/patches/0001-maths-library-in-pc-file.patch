@@ -1,0 +1,14 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -66,6 +66,8 @@
+ 
+ add_subdirectory(lib)
+ 
++# As configure sets it: the static library needs the maths library.
++set(VORBIS_LIBS "-lm")
+ configure_pkg_config_file(vorbis.pc.in)
+ configure_pkg_config_file(vorbisenc.pc.in)
+ configure_pkg_config_file(vorbisfile.pc.in)

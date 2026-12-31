@@ -1,0 +1,12 @@
+Origin: written for joltpkgs
+Upstream: not submitted, the project is no longer maintained
+
+--- a/src/yajl.pc.cmake
++++ b/src/yajl.pc.cmake
+@@ -5,5 +5,5 @@
+ Name: Yet Another JSON Library
+ Description: A Portable JSON parsing and serialization library in ANSI C
+ Version: ${YAJL_MAJOR}.${YAJL_MINOR}.${YAJL_MICRO}
+-Cflags: -I${dollar}{includedir}
++Cflags: -I${dollar}{includedir} -I${dollar}{prefix}/include
+ Libs: -L${dollar}{libdir} -l${pcLib}

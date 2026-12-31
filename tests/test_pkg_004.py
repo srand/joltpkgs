@@ -151,6 +151,38 @@ _TOOLS = {
 }
 
 
+
+class EveryProject(unittest.TestCase):
+    """Rule 3: a CMake and a Meson project find and link each package."""
+
+    def test_every_library_package_says_how_it_is_found(self):
+        self.assertEqual(set(smoke.PROGRAMS), set(smoke.FINDS) | smoke.FOUND_BY_NOTHING)
+
+    def test_cmake_and_meson_projects_build(self):
+        tasks = {t.name: t for ts in recipes.packages().values() for t in ts}
+        files, apps, build = {}, [], []
+        for name in smoke.FINDS:
+            task = tasks[name]
+            both = "param shared" in (tasks[task.base] if task.base else task).body
+            for shared in (False, True) if both else (None,):
+                for rule, project in smoke.projects(name, shared).items():
+                    app = "_".join([name.replace(".", "_"), rule] + (["shared"] if shared else []))
+                    apps.append(app)
+                    files.update({f"{app}/{file}": text for file, text in project.items()})
+                    form = "" if shared is None else f" {{ shared = {str(shared).lower()} }}"
+                    build.append(
+                        f'task {app} {{\n  use rule.{rule} {{\n    srcdir   = "{app}"\n    programs = ["app"]\n  }}\n'
+                        f"  requires = [{name}{form}]\n}}\n"
+                    )
+        files["jolt.build"] = "\n".join(build)
+        with Consumer(files) as consumer:
+            run = consumer.build(*apps)
+            for app in apps:
+                with self.subTest(app=app):
+                    self.assertTrue(list(consumer.out(app).rglob("bin/app")), f"{app} wasn't built")
+            self.assertEqual(run.returncode, 0, errors(run))
+
+
 class EveryTool(unittest.TestCase):
     """Rule 4: a package's program runs as a tool, in each form."""
 

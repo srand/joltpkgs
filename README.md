@@ -26,7 +26,7 @@ config linux-amd64-gcc {
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
 line. (The repository isn't published yet, so this address doesn't work today.
-Jolt has to be built from commit 9e537f22 or later: earlier ones don't know the
+Jolt has to be built from commit a51ba5cf or later: earlier ones don't know the
 `path` of a host program, and some refuse the archives that GitHub makes.)
 
 ```jolt
@@ -134,6 +134,7 @@ the list is what the recipes grant.
 | re2c | `python3` |
 | simdjson | `uname` |
 | wolfssl | `uname` |
+| xerces_c | `ln` |
 | xorg.xorgproto | `python3` |
 | xz | `uname` |
 
@@ -161,6 +162,12 @@ import ./third_party/joltpkgs/shell.nix
   libtool of Ubuntu. Their archives have no `configure`, so the build runs
   `libtoolize`, and Ubuntu's runs `/bin/sed`, which a job's sandbox doesn't
   have. They build with the libtool of `shell.nix`.
+- Static **sqlite** doesn't link in a CMake project with
+  `find_package(SQLite3)` alone: CMake's own finder doesn't know that it needs
+  the maths library. Add `m` to `target_link_libraries`, or use pkg-config.
+- `find_package` with the names **Freetype**, **LibXml2** and **LibXslt** may use
+  CMake's own finders, which don't know what the static libraries need. Ask for
+  the packages' files: `find_package(freetype CONFIG)`, `libxml2`, `libxslt`.
 
 ## Building the packages on their own
 
@@ -282,6 +289,11 @@ the library of the form, static or shared, that you didn't ask for:
   from 64-bit. libyaml uses its tag's archive instead, which has no
   `configure`: `rule.autotools` runs `autoreconf` with the shell's newer
   libtool.
+- **cjson**, **harfbuzz**, **libtiff** and **freetype** have CMake files that
+  another project can use: with the paths where the package is, and looking for
+  the packages that a static library needs.
+- **libvorbis**, **libyajl**, **mpfr**, **libedit** and **ncurses** have
+  pkg-config files that name what their libraries and headers need, and no more.
 
 ### Known differences from the legacy packages
 
@@ -366,14 +378,6 @@ the library of the form, static or shared, that you didn't ask for:
   (capnproto's GitHub archive) fails.
 - `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
   `libtoolize`.
-- `-rpath-link` for the shared libraries of dependencies in `rule.cmake` and
-  `rule.meson`, as `rule.cxx.executable` passes it. Without it a CMake or Meson
-  project doesn't link a shared library that needs another package's, such as
-  curl's or libtiff's: the linker doesn't find the second one.
-- The C library's `libm` and `libdl` by their paths in the Nix store in
-  `rule.meson`'s edges. Meson names them so for the `-lm` or `-ldl` of a
-  pkg-config file, so that a Meson project doesn't build with static curl or
-  libxml2 in a Nix shell.
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
@@ -382,9 +386,6 @@ the library of the form, static or shared, that you didn't ask for:
 - `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:
   the edge import takes any letters after a `-` for the option's name. The
   `rule.meson` packages with libraries set `meson.opaque = true` until then.
-- Its pkg-config moves a variable that is `prefix` followed by a path, but not
-  one that is `prefix` alone, as `exec_prefix=/install` in protobuf's
-  files.
 - `$ORIGIN` as the search path of shared libraries that `rule.cmake`,
   `rule.meson` and `rule.autotools` install, as `rule.cxx.library` gives its
   own. The packages set `CMAKE_INSTALL_RPATH`.

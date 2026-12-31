@@ -9,7 +9,10 @@ task xerces_c.src {
 task xerces_c {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
+  use rule.cmake {
+    # The install step makes the link libxerces-c.so with it.
+    use host.ln
+  }
   requires     = [xerces_c.src]
   cmake.srcdir = xerces_c.src.download.dir
   cmake.shared = shared

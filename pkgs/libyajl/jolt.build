@@ -13,9 +13,11 @@ task libyajl {
   # CMake 4 removed the LOCATION property that the project reads. The project
   # also installs both libraries, with a yajl.pc for the shared one: the patch
   # installs the one that is asked for (PKG-003), and names it there.
+  # yajl.pc doesn't have the directory that its headers include each other from:
+  # the second patch adds it.
   p = use rule.patch {
     dir     = libyajl.src.download.dir
-    patches = ["patches/0001-cmake-4-and-one-library.patch"]
+    patches = ["patches/0001-cmake-4-and-one-library.patch", "patches/0002-include-directory-in-pc-file.patch"]
   }
   use rule.cmake {
     # An edge that archives the library also copies the headers, unnamed.

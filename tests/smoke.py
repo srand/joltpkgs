@@ -135,3 +135,147 @@ def source(task):
     if statement is None:
         return language, text + _TESTS[task] + "\n"
     return language, text + "int main(void) {\n  " + statement + "\n  return 0;\n}\n"
+
+# How a project finds each package: the names for find_package and the targets
+# that it links, static and shared, as the package's or CMake's documentation
+# gives them, or None; and its pkg-config modules, which Meson looks for.
+FINDS = {
+    "abseil": ("absl", "absl::strings absl::flat_hash_map", None, "absl_strings absl_flat_hash_map"),
+    "alsa_lib": ("ALSA", "ALSA::ALSA", None, "alsa"),
+    "blake3": ("BLAKE3", "BLAKE3::blake3", None, "libblake3"),
+    "brotli": (None, None, None, "libbrotlienc libbrotlidec"),
+    "bzip2": ("BZip2", "BZip2::BZip2", None, ""),
+    "c_ares": ("c-ares", "c-ares::cares", None, "libcares"),
+    "capnproto": ("CapnProto", "CapnProto::capnp", None, "capnp"),
+    "catch2.main": ("Catch2", "Catch2::Catch2WithMain", None, "catch2-with-main"),
+    "cjson": ("cJSON", "cjson", None, "libcjson"),
+    "cli11": ("CLI11", "CLI11::CLI11", None, "CLI11"),
+    "curl": ("CURL", "CURL::libcurl", None, "libcurl"),
+    "cxxopts": ("cxxopts", "cxxopts::cxxopts", None, "cxxopts"),
+    "dbus": ("DBus1", "dbus-1", None, "dbus-1"),
+    "doctest": ("doctest", "doctest::doctest", None, "doctest"),
+    "double_conversion": ("double-conversion", "double-conversion::double-conversion", None, "double-conversion"),
+    "eigen": ("Eigen3", "Eigen3::Eigen", None, "eigen3"),
+    "fastfloat": ("FastFloat", "FastFloat::fast_float", None, ""),
+    "flatbuffers": ("flatbuffers", "flatbuffers::flatbuffers", "flatbuffers::flatbuffers_shared", "flatbuffers"),
+    "fmt": ("fmt", "fmt::fmt", None, "fmt"),
+    "freetype": ("freetype CONFIG", "Freetype::Freetype", None, "freetype2"),
+    "gflags": ("gflags", "gflags", None, "gflags"),
+    "glog": ("glog", "glog::glog", None, ""),
+    "gmp": (None, None, None, "gmp"),
+    "google.benchmark": ("benchmark", "benchmark::benchmark", None, "benchmark"),
+    "google.mock.main": ("GTest", "GTest::gmock_main", None, "gmock_main"),
+    "google.test.main": ("GTest", "GTest::gtest_main", None, "gtest_main"),
+    "harfbuzz": ("harfbuzz; freetype CONFIG", "harfbuzz::harfbuzz Freetype::Freetype", None, "harfbuzz freetype2"),
+    "hdf5": ("hdf5", "hdf5_hl-static hdf5-static", "hdf5_hl-shared hdf5-shared", "hdf5_hl hdf5"),
+    "hiredis": ("hiredis", "hiredis::hiredis", None, "hiredis"),
+    "inja": ("inja", "pantor::inja", None, ""),
+    "json_c": ("json-c", "json-c::json-c", None, "json-c"),
+    "jsoncpp": ("jsoncpp", "JsonCpp::JsonCpp", None, "jsoncpp"),
+    "lcms2": (None, None, None, "lcms2"),
+    "libdrm": (None, None, None, "libdrm"),
+    "libedit": (None, None, None, "libedit"),
+    "libexpat": ("EXPAT", "EXPAT::EXPAT", None, "expat"),
+    "libfastjson": (None, None, None, "libfastjson"),
+    "libffi": (None, None, None, "libffi"),
+    "libgpiod": (None, None, None, "libgpiod libgpiodcxx"),
+    "libjpeg_turbo": ("libjpeg-turbo", "libjpeg-turbo::jpeg-static libjpeg-turbo::turbojpeg-static",
+                      "libjpeg-turbo::jpeg libjpeg-turbo::turbojpeg", "libjpeg libturbojpeg"),
+    "libmodbus": (None, None, None, "libmodbus"),
+    "libogg": ("Ogg", "Ogg::ogg", None, "ogg"),
+    "libpciaccess": (None, None, None, "pciaccess"),
+    "libpng": ("PNG", "PNG::PNG", None, "libpng"),
+    "libseccomp": (None, None, None, "libseccomp"),
+    "libsocketcan": (None, None, None, "libsocketcan"),
+    "libsodium": (None, None, None, "libsodium"),
+    "libtiff": ("tiff CONFIG", "TIFF::tiff", None, "libtiff-4"),
+    "libunwind": (None, None, None, "libunwind-generic"),
+    "libuv": ("libuv", "libuv::uv_a", "libuv::uv", "libuv-static|libuv"),
+    "libva": (None, None, None, "libva libva-drm"),
+    "libvorbis": ("Vorbis", "Vorbis::vorbis Vorbis::vorbisenc Vorbis::vorbisfile", None, "vorbis vorbisenc vorbisfile"),
+    "libwebp": ("WebP", "WebP::webp WebP::libwebpmux WebP::webpdemux", None, "libwebp libwebpmux libwebpdemux"),
+    "libxml2": ("libxml2 CONFIG", "LibXml2::LibXml2", None, "libxml-2.0"),
+    "libxslt": ("libxslt CONFIG", "LibXslt::LibExslt LibXslt::LibXslt", None, "libexslt libxslt"),
+    "libyajl": (None, None, None, "yajl"),
+    "libyaml": (None, None, None, "yaml-0.1"),
+    "lz4": ("lz4", "lz4::lz4", None, "liblz4"),
+    "magic_enum": ("magic_enum", "magic_enum::magic_enum", None, "magic_enum"),
+    "mbedtls": ("MbedTLS", "MbedTLS::mbedtls MbedTLS::tfpsacrypto", None, "mbedtls mbedcrypto"),
+    "mpc": (None, None, None, "mpc"),
+    "mpfr": (None, None, None, "mpfr"),
+    "ncurses": (None, None, None, "panel form menu ncurses"),
+    "ng_log": ("ng-log", "ng-log::ng-log", None, ""),
+    "nghttp2": ("nghttp2", "nghttp2::nghttp2_static", "nghttp2::nghttp2", "libnghttp2"),
+    "nlohmann.json": ("nlohmann_json", "nlohmann_json::nlohmann_json", None, "nlohmann_json"),
+    "nng": ("nng", "nng::nng", None, ""),
+    "numactl": (None, None, None, "numa"),
+    "onetbb": ("TBB", "TBB::tbb", None, "tbb"),
+    "openjpeg": ("OpenJPEG", "openjp2", None, "libopenjp2"),
+    "openssl": ("OpenSSL", "OpenSSL::SSL OpenSSL::Crypto", None, "openssl"),
+    "pcre2": ("pcre2", "pcre2::pcre2-posix-static", "pcre2::pcre2-posix-shared", "libpcre2-posix"),
+    "protobuf.lib": ("protobuf", "protobuf::libprotobuf", None, "protobuf"),
+    "protobuf.lib_compiler": ("protobuf", "protobuf::libprotoc protobuf::libprotobuf", None, ""),
+    "protobuf.lib_lite": ("protobuf", "protobuf::libprotobuf-lite", None, "protobuf-lite"),
+    "protobuf_c": ("protobuf-c", "protobuf-c::protobuf-c", None, "libprotobuf-c"),
+    "pugixml": ("pugixml", "pugixml::pugixml", None, "pugixml"),
+    "rapidjson": ("RapidJSON", "RapidJSON", None, "RapidJSON"),
+    "re2": ("re2", "re2::re2", None, "re2"),
+    "readline": (None, None, None, "readline"),
+    "simdjson": ("simdjson", "simdjson::simdjson", None, "simdjson"),
+    "spdlog": ("spdlog", "spdlog::spdlog", None, "spdlog"),
+    "sqlite": ("SQLite3", "SQLite::SQLite3", None, "sqlite3"),
+    "tomlplusplus": ("tomlplusplus", "tomlplusplus::tomlplusplus", None, "tomlplusplus"),
+    "virtual.zlib": ("ZLIB", "ZLIB::ZLIB", None, "zlib"),
+    "vulkan_headers": ("VulkanHeaders", "Vulkan::Headers", None, ""),
+    "wolfssl": ("wolfssl", "wolfssl::wolfssl", None, "wolfssl"),
+    "xerces_c": ("XercesC", "XercesC::XercesC", None, "xerces-c"),
+    "xorg.xorgproto": (None, None, None, "xproto"),
+    "xz": ("LibLZMA", "LibLZMA::LibLZMA", None, "liblzma"),
+    "yaml_cpp": ("yaml-cpp", "yaml-cpp::yaml-cpp", None, "yaml-cpp"),
+    "zlib": ("ZLIB", "ZLIB::ZLIB", None, "zlib"),
+    "zlib_ng": ("zlib-ng", "zlib-ng::zlib", None, "zlib-ng"),
+    "zstd": ("zstd", "zstd::libzstd", None, "libzstd"),
+}
+
+# Headers that the package's pkg-config file finds under another name.
+_PKG_CONFIG_NAMES = {
+    "libfastjson": ("libfastjson/json.h", "json.h"),
+    "libyajl": ("yajl/yajl_parse.h", "yajl_parse.h"),
+}
+
+# Packages in one form, the shared one.
+_SHARED_ONLY = {"dbus", "libva"}
+
+# Found by CMake's own finder, which doesn't know what a static library needs,
+# with no CMake files of the package's: static, a project has to add -lm.
+_FINDER_WITHOUT_STATIC = {"sqlite"}
+
+# Installs nothing that a project of another build system looks for.
+FOUND_BY_NOTHING = {"cista"}
+
+
+def projects(task, shared):
+    """The projects that find and link a package: {rule: {file: text}}."""
+    language, program = source(task)
+    lang, main = ("C", "main.c") if language == "c" else ("CXX", "main.cpp")
+    package, static_targets, shared_targets, modules = FINDS[task]
+    out = {}
+    if package and (shared or task not in _FINDER_WITHOUT_STATIC):
+        targets = shared_targets if shared and shared_targets else static_targets
+        find = "".join(f"find_package({p.strip()} REQUIRED)\n" for p in package.split(";"))
+        out["cmake"] = {
+            main: program,
+            "CMakeLists.txt": f"cmake_minimum_required(VERSION 3.20)\nproject(app {lang})\nset(CMAKE_CXX_STANDARD 20)\n"
+            f"{find}add_executable(app {main})\ntarget_link_libraries(app {targets})\ninstall(TARGETS app)\n",
+        }
+    if modules:
+        modules = modules.split("|")[-1 if shared else 0].split()
+        # A static library's own dependencies are only asked for with static.
+        static = "" if shared or task in _SHARED_ONLY else ", static: true"
+        found = ", ".join(f"dependency('{m}'{static})" for m in modules)
+        out["meson"] = {
+            main: program.replace(*_PKG_CONFIG_NAMES.get(task, ("", ""))),
+            "meson.build": f"project('app', '{'c' if lang == 'C' else 'cpp'}', default_options: ['cpp_std=c++20'])\n"
+            f"executable('app', '{main}', dependencies: [{found}], install: true)\n",
+        }
+    return out

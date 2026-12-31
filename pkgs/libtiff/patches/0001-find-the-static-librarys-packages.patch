@@ -1,0 +1,23 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/cmake/tiff-config.cmake.in
++++ b/cmake/tiff-config.cmake.in
+@@ -1,5 +1,16 @@
+ if(NOT "@BUILD_SHARED_LIBS@")
+-    # TODO: import dependencies
++    # The packages that the static library is linked with, by the targets that
++    # tiff-targets.cmake names.
++    include(CMakeFindDependencyMacro)
++    foreach(_tiff_link IN ITEMS "ZLIB@ZIP_SUPPORT@" "JPEG@JPEG_SUPPORT@" "liblzma@LZMA_SUPPORT@" "zstd@ZSTD_SUPPORT@" "WebP@WEBP_SUPPORT@")
++        if(_tiff_link MATCHES "^(.*[a-zA-Z])(1|ON|TRUE)$")
++            find_dependency(${CMAKE_MATCH_1})
++        endif()
++    endforeach()
++    if(TARGET zstd::libzstd AND NOT TARGET ZSTD::ZSTD)
++        add_library(ZSTD::ZSTD INTERFACE IMPORTED)
++        set_target_properties(ZSTD::ZSTD PROPERTIES INTERFACE_LINK_LIBRARIES zstd::libzstd)
++    endif()
+ endif()
+ 
+ function(set_variable_from_rel_or_absolute_path var root rel_or_abs_path)

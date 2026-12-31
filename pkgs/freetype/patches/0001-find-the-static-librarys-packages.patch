@@ -1,0 +1,31 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -752,10 +752,23 @@
+   install(
+     EXPORT freetype-targets
+       DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/freetype
+-      FILE freetype-config.cmake
++      FILE freetype-targets.cmake
+       COMPONENT headers)
++  # The packages that a static library is linked with, whose targets
++  # freetype-targets.cmake names.
++  set(FREETYPE_CONFIG "include(CMakeFindDependencyMacro)\n")
++  if (NOT BUILD_SHARED_LIBS)
++    foreach (package ZLIB BZip2 PNG)
++      string(TOUPPER ${package} name)
++      if (${name}_FOUND)
++        string(APPEND FREETYPE_CONFIG "find_dependency(${package})\n")
++      endif ()
++    endforeach ()
++  endif ()
++  file(WRITE ${PROJECT_BINARY_DIR}/freetype-config.cmake
++    "${FREETYPE_CONFIG}include(\"\${CMAKE_CURRENT_LIST_DIR}/freetype-targets.cmake\")\n")
+   install(
+-    FILES ${PROJECT_BINARY_DIR}/freetype-config-version.cmake
++    FILES ${PROJECT_BINARY_DIR}/freetype-config.cmake ${PROJECT_BINARY_DIR}/freetype-config-version.cmake
+     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/freetype
+     COMPONENT headers)
+ endif ()

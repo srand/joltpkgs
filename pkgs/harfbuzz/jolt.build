@@ -12,9 +12,11 @@ task harfbuzz {
   param shared: bool = false
   # Meson runs the project's Python scripts as programs, which start
   # /usr/bin/env: the sandbox has none.
+  # Its CMake file finds the headers by a path with .. in it, through a directory
+  # that a job that compiles doesn't have: the second patch resolves the path.
   p = use rule.patch {
     dir     = harfbuzz.src.download.dir
-    patches = ["patches/0001-run-scripts-with-python3.patch"]
+    patches = ["patches/0001-run-scripts-with-python3.patch", "patches/0002-absolute-prefix-in-cmake-file.patch"]
   }
   r = use rule.meson {
     srcdir = p.dir
@@ -43,6 +45,8 @@ task harfbuzz {
   ]
   meson.libs    = ["harfbuzz"]
 
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
   export headers { incpaths = [r.install / "include/harfbuzz"] }
 
   switch shared {

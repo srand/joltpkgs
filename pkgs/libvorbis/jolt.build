@@ -9,9 +9,16 @@ task libvorbis.src {
 task libvorbis {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [libvorbis.src, libogg { shared = shared }]
-  cmake.srcdir  = libvorbis.src.download.dir
+  requires = [libvorbis.src, libogg { shared = shared }]
+
+  # With CMake, vorbis.pc doesn't name the maths library, which the static
+  # library needs: the patch adds it.
+  p = use rule.patch {
+    dir     = libvorbis.src.download.dir
+    patches = ["patches/0001-maths-library-in-pc-file.patch"]
+  }
+
+  use rule.cmake { srcdir = p.dir }
   cmake.shared  = shared
   cmake.options = ["CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "CMAKE_POLICY_VERSION_MINIMUM=3.5"]
   cmake.libs    = ["vorbisfile", "vorbisenc", "vorbis"]

@@ -9,9 +9,16 @@ task cjson.src {
 task cjson {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [cjson.src]
-  cmake.srcdir  = cjson.src.download.dir
+  requires = [cjson.src]
+
+  # Its CMake files name the directory that it was installed to, which a
+  # project that uses it doesn't have: the patch has them relative.
+  p = use rule.patch {
+    dir     = cjson.src.download.dir
+    patches = ["patches/0001-relocatable-cmake-files.patch"]
+  }
+
+  use rule.cmake { srcdir = p.dir }
   cmake.shared  = shared
   cmake.options = [
     "CMAKE_POLICY_VERSION_MINIMUM=3.5",

@@ -12,9 +12,17 @@ task freetype {
   # Build shared libraries.
   param shared: bool = false
 
-  r = use rule.cmake
-  requires      = [freetype.src, libpng { shared = shared }, virtual.zlib { shared = shared }]
-  cmake.srcdir  = freetype.src.download.dir
+  requires = [freetype.src, libpng { shared = shared }, virtual.zlib { shared = shared }]
+
+  # Its CMake files name the libraries that the static library needs, but don't
+  # look for them: the patch adds that.
+  p = use rule.patch {
+    dir     = freetype.src.download.dir
+    patches = ["patches/0001-find-the-static-librarys-packages.patch"]
+  }
+
+  r = use rule.cmake { srcdir = p.dir }
+
   cmake.shared  = shared
   cmake.options = [
     "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",

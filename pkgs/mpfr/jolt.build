@@ -15,9 +15,11 @@ task mpfr {
 
   # libmpfr.la names libgmp.la below its own prefix, where it isn't when
   # another task links (mpc): the patch names the library instead.
+  # mpfr.pc doesn't say that it needs gmp, whose header mpfr.h includes: the
+  # second patch adds it.
   p = use rule.patch {
     dir     = mpfr.src.download.dir
-    patches = ["patches/0001-name-libraries-in-libtool-archive.patch"]
+    patches = ["patches/0001-name-libraries-in-libtool-archive.patch", "patches/0002-gmp-in-pc-file.patch"]
   }
 
   r = use rule.autotools {

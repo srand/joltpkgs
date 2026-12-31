@@ -19,8 +19,16 @@ task libtiff {
     xz { shared = shared },
     zstd { shared = shared },
   ]
+
+  # Its CMake files name the libraries that the static library needs, but don't
+  # look for them: the patch adds that.
+  p = use rule.patch {
+    dir     = libtiff.src.download.dir
+    patches = ["patches/0001-find-the-static-librarys-packages.patch"]
+  }
+
   use rule.cmake {
-    srcdir  = libtiff.src.download.dir
+    srcdir  = p.dir
     shared  = shared
     options = [
       # Link -lm, not the path find_library finds in the C library.

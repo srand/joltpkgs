@@ -14,8 +14,16 @@ task libedit.src {
 # ones are, so that it doesn't find a shared ncurses.
 task libedit {
   requires = [libedit.src, ncurses]
+
+  # libedit.pc names ncurses without saying where it is: the patch names its
+  # pkg-config module.
+  p = use rule.patch {
+    dir     = libedit.src.download.dir
+    patches = ["patches/0001-ncurses-in-pc-file.patch"]
+  }
+
   r = use rule.autotools {
-    srcdir = libedit.src.download.dir
+    srcdir = p.dir
     # libtool checks the longest command line by running env until it fails;
     # the shell then tries /bin/env, which the sandbox forbids.
     # configure runs /bin/false in place of a missing nroff; false is on PATH.

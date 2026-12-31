@@ -1,0 +1,13 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/libedit.pc.in
++++ b/libedit.pc.in
+@@ -7,6 +7,7 @@
+ Description: command line editor library provides generic line editing, history, and tokenization functions.
+ Version: @VERSION@
+ Requires:
++Requires.private: ncurses
+ Libs: -L${libdir} -ledit
+ Libs.private: @LIBS@
+ Cflags: -I${includedir} -I${includedir}/editline

@@ -16,10 +16,18 @@ task ncurses {
   # Build with wide character support: the libraries are ncursesw, formw...
   param widechar: bool = false
   requires = [ncurses.src]
+
+  # Its .pc files repeat the search path of its own programs, which has no
+  # meaning for others: the patch leaves it out.
+  p = use rule.patch {
+    dir     = ncurses.src.download.dir
+    patches = ["patches/0001-no-search-path-in-pc-files.patch"]
+  }
+
   r = use rule.autotools {
     # make install strips the programs.
     use host.strip
-    srcdir = ncurses.src.download.dir
+    srcdir = p.dir
     shared = shared
     args   = [
       widechar ? "--enable-widec" : "--disable-widec",

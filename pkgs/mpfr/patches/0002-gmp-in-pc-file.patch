@@ -1,0 +1,12 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/mpfr.pc.in
++++ b/mpfr.pc.in
+@@ -7,5 +7,6 @@
+ URL: https://www.mpfr.org/
+ Description: C library for multiple-precision floating-point computations
+ Version: @PACKAGE_VERSION@
++Requires.private: gmp
+ Libs: -L${libdir} -lmpfr -lgmp
+ Cflags: -I${includedir}

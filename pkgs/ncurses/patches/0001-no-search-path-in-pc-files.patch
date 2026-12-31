@@ -1,0 +1,15 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a search path in LDFLAGS shows it
+
+--- a/misc/gen-pkgconfig.in
++++ b/misc/gen-pkgconfig.in
+@@ -98,6 +98,9 @@
+ 	-Wl,--dynamic-linker*) # ignore ELF interpreter
+ 		continue
+ 		;;
++	-Wl,-rpath*) # ignore the search path of the programs built here
++		continue
++		;;
+ 	-Wl,--as-needed|-Wl,--build-id=*|-Wl,-dT,*|-Wl,-T,*)
+ 		continue
+ 		;;

@@ -12,5 +12,10 @@ task rapidjson {
   use rule.cmake
   requires      = [rapidjson.src]
   cmake.srcdir  = rapidjson.src.download.dir
-  cmake.options = ["RAPIDJSON_BUILD_EXAMPLES=OFF", "RAPIDJSON_BUILD_TESTS=OFF"]
+  cmake.options = [
+    # Relative, so that the CMake files find the headers where they are.
+    "CMAKE_INSTALL_DIR:STRING=lib/cmake/RapidJSON",
+    "RAPIDJSON_BUILD_EXAMPLES=OFF",
+    "RAPIDJSON_BUILD_TESTS=OFF",
+  ]
 }
