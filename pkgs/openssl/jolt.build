@@ -1,0 +1,34 @@
+task openssl.src {
+  use rule.http.get {
+    url    = "https://github.com/openssl/openssl/archive/refs/tags/openssl-4.1.1.tar.gz"
+    sha256 = "70c2ff20924032ca78f1fb312dcc80f85e7c20c9c8f034a1b1be1a0fa65fb723"
+    strip  = 1
+  }
+}
+
+# OpenSSL 4.1.1, the TLS and cryptography libraries, and the openssl program.
+# They read the machine's certificates and openssl.cnf in /etc/ssl.
+task openssl {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [openssl.src]
+  r = use rule.openssl {
+    srcdir   = openssl.src.download.dir
+    shared   = shared
+    options  = ["enable-pic", "no-tests"]
+    programs = ["openssl"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+
+  switch shared {
+    case true {
+      # The program, used as a tool, brings the libraries that it loads.
+      export bin { files += [r.install / "lib"] }
+      # Programs load the libraries by their versioned names.
+      use rule.soname { libs = [r.install / "lib/libssl.so.4", r.install / "lib/libcrypto.so.4"] }
+    }
+  }
+}

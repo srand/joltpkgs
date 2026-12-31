@@ -141,6 +141,7 @@ _TOOLS = {
     "m4": ("m4", "--version"),
     "ncurses": ("tic", "-V"),
     "numactl": ("numactl", "--version"),
+    "openssl": ("openssl", "version"),
     "patchelf": ("patchelf", "--version"),
     "protobuf": ("protoc", "--version"),
     "protobuf_c": ("protoc-gen-c", ""),

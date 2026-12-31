@@ -1,0 +1,47 @@
+# OpenSSL's own build system: Configure, a Perl script, writes a makefile that
+# runs Perl for the generated sources. rule.autotools has Perl for autoreconf
+# only, so that this rule runs both. A job has the configuration's compiler on
+# its PATH, but not always ar.
+rule openssl {
+  param srcdir: path
+  param shared: bool = false
+  # Arguments of Configure, such as no-tests.
+  param options: list<string> = []
+  param programs: list<string> = []
+  param script: path = "openssl.sh"
+  use host.sh
+  use host.make
+  use host.ar
+  use host.rm
+  use host.cp
+  use host.ln
+  use host.mkdir
+  use host.chmod
+  use host.mv
+  use host.cat
+  use host.sed
+  use host.touch
+  use host.basename
+  use host.dirname
+  use host.cut
+
+  job {
+    resources { cpus = 4 }
+    inputs  = [script, srcdir]
+    outputs = ["install/", "install/lib/libssl.${shared ? "so" : "a"}", "install/lib/libcrypto.${shared ? "so" : "a"}"] + [for p in programs: "install/bin/${p}"]
+    run     = ["${host.sh}", script, srcdir, "${toolchain.perl}", "${host.make}", "${out}", "${cpus}", shared ? "shared" : "no-shared"] + options
+  }
+
+  provide install = outputs("install/")[0]
+
+  export headers { incpaths = [outputs("install/")[0] / "include"] }
+  export bin {
+    program  = outputs("install/bin/${programs[0]}")
+    programs = {for p in programs: p = outputs("install/bin/${p}")}
+    files    = [for o in outputs("") if o.dir.name == "bin": o]
+  }
+  switch shared {
+    case false { export archive { files = outputs("libssl.a") + outputs("libcrypto.a") } }
+    case true { export shared { files = outputs("libssl.so") + outputs("libcrypto.so") } }
+  }
+}

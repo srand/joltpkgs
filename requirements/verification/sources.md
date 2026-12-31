@@ -57,3 +57,5 @@ Claude Code updated 34 packages after that check, and checked their sources:
 - bzip2 1.0.8 (2026-12-31): the archive of the tag, whose commit is the one of
   the tag at sourceware.org. No file that it and the release tarball both have
   differs, and the tarball's signature is good, by GNU's keyring.
+- openssl 4.1.1 (2026-12-31): the archive of the tag, which is a GitHub release
+  that isn't a prerelease.

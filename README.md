@@ -26,8 +26,8 @@ config linux-amd64-gcc {
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
 line. (The repository isn't published yet, so this address doesn't work today.
-It takes a Jolt built from commit 75eebbee or later: earlier ones refuse the
-archives that GitHub makes.)
+Jolt has to be built from commit 9e537f22 or later: earlier ones don't know the
+`path` of a host program, and some refuse the archives that GitHub makes.)
 
 ```jolt
 workspace {
@@ -101,6 +101,7 @@ uses which):
 | CMake | `cmake`, `ninja` |
 | Meson | `meson`, with the Python it runs on, and `ninja`. For the shared libraries also `sh` and `cp`. |
 | Autotools | `make`, `perl`, `m4`; autoconf (`autoreconf`, `autoconf`, `autoheader`, `autom4te`), automake (`automake`, `aclocal`) and libtool (`libtoolize`); `sh`, `sed`, `grep`, `awk`, coreutils, findutils (`find`, `xargs`) and diffutils (`cmp`, `diff`) |
+| OpenSSL's own | `make`, `perl`, `/bin/sh`, `sed` and coreutils |
 
 Jolt asks for all of the Autotools programs, also for a package that has its
 `configure` already.
@@ -242,6 +243,10 @@ alsa_lib, bison, gmp, gperf, libedit, libfastjson, libffi, libmodbus,
 libseccomp, libsocketcan, libsodium, libunwind, libyaml, m4, mpc, mpfr,
 ncurses, numactl, readline and sqlite.
 
+Built with `rule.openssl` (`rules/openssl.rules`):
+
+openssl.
+
 Header-only, without a build: cista.
 
 Each library package has a small program in `tests/smoke.py`, which
@@ -283,15 +288,17 @@ the library of the form, static or shared, that you didn't ask for:
 - **hdf5** is static, where legacy built it shared.
 - **libxml2** exports `include/libxml2` as well, which legacy left to the
   consumer.
-- **hiredis** and **nng** are built without TLS, until openssl is ported
-  (nng could use mbedtls, which is).
-- **capnproto** has no `ssl` parameter, until openssl is ported.
+- **hiredis** and **nng** are built without TLS: they don't use openssl yet
+  (nng could also use mbedtls).
+- **capnproto** has no `ssl` parameter: it doesn't use openssl yet.
 - **blake3** and **capnproto** set `cmake.libs`, and **lz4** also
   `cmake.programs`, which the legacy recipes left to the consumer.
 - **google.benchmark, brotli, glog, gflags, jsoncpp, libxslt, libyajl** set
   `cmake.libs`, which the legacy recipes left to the consumer.
 - **dbus** is always shared (the project builds libdbus shared whatever
   `BUILD_SHARED_LIBS` says), and is built without systemd, X11 and GLib.
+- **openssl** has only the target `linux-x86_64`, not legacy's parameter
+  `target`. It reads the machine's `/etc/ssl`, as legacy's did.
 - **ncurses** and **libmodbus** export `include/ncurses` and
   `include/modbus` besides `include/`, and **dbus** `include/dbus-1.0` and
   `lib/dbus-1.0/include`, which legacy left to pkg-config.
@@ -321,7 +328,7 @@ the library of the form, static or shared, that you didn't ask for:
 
 | Packages | Waiting for |
 | --- | --- |
-| curl, grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | openssl, which has its own build system. |
+| curl, grpc, libarchive, libevent, poco, mosquitto, paho, open62541, soci, virtual.ssl | Not tried yet: openssl is ported. |
 | boringssl | Its build may need Go or Perl in the sandbox; not checked yet. |
 | libzmq, cppzmq | libsodium is ported, nothing else known. |
 | libtirpc | Its release tarball has `INSTALL` as a link to `/usr/share/automake-1.18/INSTALL`, which the download rejects, and git.linux-nfs.org refuses snapshot downloads. |
@@ -358,11 +365,6 @@ the library of the form, static or shared, that you didn't ask for:
 - A way to edit installed files, which several legacy recipes do
   (mosquitto, open62541, libzmq).
 - A rule for plain `make` projects.
-- `/bin/sh` in the jobs of a workspace's own rule. Such a rule has the compiler
-  on its jobs' `PATH` and Perl as `${toolchain.perl}`, but Perl and `make` start
-  the shell as `/bin/sh`, which only the builtin rules give their jobs. OpenSSL
-  waits for it: with `/bin/sh`, a rule of our own builds it. Plain `make`
-  projects could be built in the same way.
 - A way for a tool to bring environment variables, for one that finds its
   helper programs or data only through them.
 - `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:

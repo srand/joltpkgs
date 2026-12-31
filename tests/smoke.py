@@ -85,6 +85,9 @@ PROGRAMS = {
     "numactl": (C, ["numa.h"], "if (numa_available() > 0) return 1;"),
     "onetbb": (CXX, ["oneapi/tbb.h"], "std::atomic<int> n{0}; oneapi::tbb::parallel_for(0, 9, [&](int) { ++n; }); if (n != 9) return 1;"),
     "openjpeg": (C, ["openjpeg.h"], "if (!opj_version()) return 1; opj_cparameters_t p; opj_set_default_encoder_parameters(&p);"),
+    "openssl": (C, ["openssl/ssl.h", "openssl/evp.h"],
+                "SSL_CTX* c = SSL_CTX_new(TLS_client_method()); if (!c) return 1; SSL_CTX_free(c); "
+                'if (!EVP_Q_digest(NULL, "SHA256", NULL, "a", 1, (unsigned char[32]){0}, NULL)) return 1;'),
     "pcre2": (C, ["pcre2posix.h"], 'regex_t r; if (pcre2_regcomp(&r, "a+", 0)) return 1; pcre2_regfree(&r);'),
     "protobuf.lib": (CXX, ["google/protobuf/struct.pb.h"], 'google::protobuf::Struct s; (*s.mutable_fields())["a"].set_number_value(1); if (s.SerializeAsString().empty()) return 1;'),
     "protobuf.lib_compiler": (CXX, ["google/protobuf/compiler/command_line_interface.h"], "google::protobuf::compiler::CommandLineInterface c;"),

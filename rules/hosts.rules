@@ -7,10 +7,33 @@ host rm
 
 host sed
 
-# The shell and cp, with which rule.soname copies a library.
-host sh
+# The shell, by the path that make and Perl start it by, and cp: rule.soname
+# copies a library with them.
+host sh { path = "/bin/sh" }
 
 host cp
+
+# The utilities that OpenSSL's makefile runs.
+host ln
+
+host mkdir
+
+host chmod
+
+host mv
+
+host cat
+
+host touch
+
+host basename
+
+host dirname
+
+host cut
+
+# ar of the machine's binutils, for OpenSSL's makefile.
+host ar
 
 # nm of the machine's binutils, for symbol checks.
 host nm
