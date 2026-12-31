@@ -68,7 +68,8 @@ class Rules(unittest.TestCase):
 
     def test_rule_5_no_form_without_a_library(self):
         def check(main):
-            if not has_library(main) and main.name != "protobuf":
+            # The libraries of these are in other tasks of the package.
+            if not has_library(main) and main.name not in ("boost", "protobuf"):
                 self.assertNotIn("param shared", main.body)
 
         self.each(check)

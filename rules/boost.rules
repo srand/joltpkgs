@@ -1,0 +1,32 @@
+# One of the libraries that the package boost installs, as the artifact of a task
+# that requires boost. Its headers get the macro that says how it is linked,
+# BOOST_<macro>_STATIC_LINK or BOOST_<macro>_DYN_LINK, as from Boost's CMake files.
+#
+# A shared library is copied to the top of an artifact, from where Jolt places it
+# beside the programs that link it. They link the libraries that it needs too,
+# which its headers may call.
+rule boost.library {
+  param lib: string
+  param macro: string
+  param install: path
+  param shared: bool = false
+  use host.sh
+  use host.cp
+
+  export headers { defines = [shared ? "BOOST_${macro}_DYN_LINK" : "BOOST_${macro}_STATIC_LINK"] }
+
+  switch shared {
+    case false { export archive { files = [install / "lib/libboost_${lib}.a"] } }
+    case true {
+      job {
+        inputs  = [install / "lib/libboost_${lib}.so"]
+        outputs = ["libboost_${lib}.so"]
+        run     = ["${host.sh}", "-c", "\"$1\" \"$2\" \"$3/\"", "sh", "${host.cp}", install / "lib/libboost_${lib}.so", "${out}"]
+      }
+      export shared {
+        files   = outputs(".so") + deps.shared.files
+        runtime = deps.shared.runtime
+      }
+    }
+  }
+}

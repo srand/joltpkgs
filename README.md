@@ -156,6 +156,33 @@ workspace {
 import ./third_party/joltpkgs/shell.nix
 ```
 
+### Boost
+
+`boost` has the headers of every Boost library, which is all that most of them
+need, such as Asio, Beast and Spirit. Each library that is compiled is a task of
+its own, named after it, which brings the ones that it needs:
+
+```jolt
+task app {
+  use rule.cxx.executable
+  requires    = [boost.filesystem, boost.json]
+  cxx.sources = ["main.cpp"]
+}
+```
+
+- A header that uses a compiled library needs its task as well: coroutines in
+  Asio need `boost.context`.
+- A CMake project requires the same tasks, or `boost` alone if the libraries it
+  names need no other package, and calls
+  `find_package(Boost COMPONENTS filesystem json)`.
+  `wserialization` has to be named together with `serialization`.
+- Stack traces have five libraries, of which a program uses one, beside
+  `boost.stacktrace_dump`, which comes with them. `boost.stacktrace_from_exception`
+  replaces a function of the C++ library.
+- Boost.Python and Boost.MPI, the support for ICU in Boost.Locale, and
+  Boost.Cobalt's library for I/O aren't there. Legacy's parameter `libraries` has
+  no counterpart.
+
 ### Known to fail
 
 - **libfastjson**, **libsocketcan** and **libyaml** don't build with the
@@ -230,7 +257,8 @@ A workspace that includes this one provides them itself: only the
 
 Built with `rule.cmake`:
 
-abseil, blake3, brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
+abseil, blake3, boost (and boost.filesystem and the others, see
+[Boost](#boost)), brotli, bzip2, c_ares, can_utils, capnproto, catch2 (and
 catch2.main), cjson, cli11, curl, cxxopts, dbus, doctest, double_conversion,
 eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
@@ -371,7 +399,7 @@ the library of the form, static or shared, that you didn't ask for:
 | glib, wayland, wayland_protocols | Not tried yet: libffi is ported. |
 | libglvnd, mesa, the other xorg packages | The X11 libraries (autotools). |
 | pkgconf | Jobs already get Jolt's own pkg-config. |
-| gcc, clang, golang, rust, cpython, nodejs, openjdk, zig, boost, ... | Their own build systems or prebuilt downloads. |
+| gcc, clang, golang, rust, cpython, nodejs, openjdk, zig, ... | Their own build systems or prebuilt downloads. |
 
 ### What Jolt would need
 

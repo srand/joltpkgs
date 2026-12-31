@@ -69,3 +69,5 @@ Claude Code updated 34 packages after that check, and checked their sources:
   isn't a prerelease. The three files of grpc-proto that a patch adds are the
   same as in the archive of the commit that gRPC's CMakeLists.txt names, whose
   SHA-256 is the one that it gives.
+- boost 1.93.0 (2026-12-31): the project's release archive for CMake, whose
+  SHA-256 is the one that the project publishes beside it.

@@ -1,0 +1,490 @@
+# The release archive: a tag's archive lacks the libraries, which are submodules.
+# The project publishes the SHA-256 of it.
+task boost.src {
+  use rule.http.get {
+    url    = "https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-cmake.tar.xz"
+    sha256 = "86e28244650fe9204838a7e74fd08e3a31ba4913cafe9cd9e4da30fa192646e5"
+    strip  = 1
+  }
+}
+
+# Boost 1.93.0, a collection of C++ libraries: the headers of all of them, which
+# is all that most need, and the files with which CMake projects find them.
+# Each library that is compiled is a task of its own, such as boost.filesystem.
+task boost {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [
+    boost.src,
+    private bzip2 { shared = shared },
+    private openssl { shared = shared },
+    private virtual.zlib { shared = shared },
+    private xz { shared = shared },
+    private zstd { shared = shared },
+  ]
+  use rule.cmake {
+    srcdir  = boost.src.download.dir
+    shared  = shared
+    options = [
+      shared ? "BOOST_IOSTREAMS_ZSTD_TARGET=zstd::libzstd_shared" : "BOOST_IOSTREAMS_ZSTD_TARGET=zstd::libzstd_static",
+      # ICU would be the machine's.
+      "BOOST_LOCALE_ENABLE_ICU=OFF",
+      "CMAKE_DISABLE_FIND_PACKAGE_ICU=ON",
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+    ]
+  }
+  switch shared {
+    case true {
+      # Only boost.iostreams needs the libraries that this is built with.
+      export shared { runtime = [] }
+    }
+  }
+}
+
+# boost_atomic: atomic operations and waiting on them.
+task boost.atomic {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "atomic"
+    macro   = "ATOMIC"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_charconv: conversions between numbers and text.
+task boost.charconv {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "charconv"
+    macro   = "CHARCONV"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+
+  switch shared {
+    case false { export archive { libs = ["quadmath"] } }
+  }
+}
+
+# boost_chrono: clocks and durations.
+task boost.chrono {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "chrono"
+    macro   = "CHRONO"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_cobalt: coroutines for asynchronous programs, in C++20.
+task boost.cobalt {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.context { shared = shared }, boost.date_time { shared = shared }]
+  use rule.boost.library {
+    lib     = "cobalt"
+    macro   = "COBALT"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_context: switching between execution contexts.
+task boost.context {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "context"
+    macro   = "CONTEXT"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_contract: contract programming.
+task boost.contract {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.thread { shared = shared }]
+  use rule.boost.library {
+    lib     = "contract"
+    macro   = "CONTRACT"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_coroutine: coroutines, superseded by Boost.Coroutine2.
+task boost.coroutine {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.context { shared = shared }]
+  use rule.boost.library {
+    lib     = "coroutine"
+    macro   = "COROUTINES"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_date_time: dates and times.
+task boost.date_time {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "date_time"
+    macro   = "DATE_TIME"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_fiber: user-land threads.
+task boost.fiber {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.context { shared = shared }]
+  use rule.boost.library {
+    lib     = "fiber"
+    macro   = "FIBERS"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_fiber_numa: scheduling fibers by NUMA node.
+task boost.fiber_numa {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.filesystem { shared = shared }, boost.fiber { shared = shared }]
+  use rule.boost.library {
+    lib     = "fiber_numa"
+    macro   = "FIBERS"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_filesystem: paths, files and directories.
+task boost.filesystem {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "filesystem"
+    macro   = "FILESYSTEM"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_graph: reading and writing graphs as GraphML and Graphviz.
+task boost.graph {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.random { shared = shared }]
+  use rule.boost.library {
+    lib     = "graph"
+    macro   = "GRAPH"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_iostreams: streams and filters, with zlib, bzip2, xz and Zstandard.
+task boost.iostreams {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.random { shared = shared }, bzip2 { shared = shared }, virtual.zlib { shared = shared }, xz { shared = shared }, zstd { shared = shared }]
+  use rule.boost.library {
+    lib     = "iostreams"
+    macro   = "IOSTREAMS"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_json: JSON.
+task boost.json {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.charconv { shared = shared }]
+  use rule.boost.library {
+    lib     = "json"
+    macro   = "JSON"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_locale: localization, without ICU.
+task boost.locale {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.thread { shared = shared }, boost.charconv { shared = shared }]
+  use rule.boost.library {
+    lib     = "locale"
+    macro   = "LOCALE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_log: logging.
+task boost.log {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.thread { shared = shared }, boost.filesystem { shared = shared }]
+  use rule.boost.library {
+    lib     = "log"
+    macro   = "LOG"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_log_setup: setting up Boost.Log from a file.
+task boost.log_setup {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.serialization { shared = shared }, boost.log { shared = shared }]
+  use rule.boost.library {
+    lib     = "log_setup"
+    macro   = "LOG"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_nowide: UTF-8 on Windows, as elsewhere.
+task boost.nowide {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "nowide"
+    macro   = "NOWIDE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_process: running programs.
+task boost.process {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.filesystem { shared = shared }]
+  use rule.boost.library {
+    lib     = "process"
+    macro   = "PROCESS"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_program_options: options of the command line and configuration files.
+task boost.program_options {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "program_options"
+    macro   = "PROGRAM_OPTIONS"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_random: random numbers from the system.
+task boost.random {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "random"
+    macro   = "RANDOM"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_serialization: saving and loading objects.
+task boost.serialization {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.thread { shared = shared }]
+  use rule.boost.library {
+    lib     = "serialization"
+    macro   = "SERIALIZATION"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_stacktrace_addr2line: stack traces with the addr2line of the machine.
+task boost.stacktrace_addr2line {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.stacktrace_dump { shared = shared }]
+  use rule.boost.library {
+    lib     = "stacktrace_addr2line"
+    macro   = "STACKTRACE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_stacktrace_basic: stack traces with function names.
+task boost.stacktrace_basic {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.stacktrace_dump { shared = shared }]
+  use rule.boost.library {
+    lib     = "stacktrace_basic"
+    macro   = "STACKTRACE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_stacktrace_dump: writing stack traces to memory and files.
+task boost.stacktrace_dump {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "stacktrace_dump"
+    macro   = "STACKTRACE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_stacktrace_from_exception: the stack trace of an exception: it replaces a function of the C++
+# library that throws.
+task boost.stacktrace_from_exception {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.stacktrace_dump { shared = shared }]
+  use rule.boost.library {
+    lib     = "stacktrace_from_exception"
+    macro   = "STACKTRACE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_stacktrace_noop: stack traces that are empty.
+task boost.stacktrace_noop {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "stacktrace_noop"
+    macro   = "STACKTRACE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_thread: threads.
+task boost.thread {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.date_time { shared = shared }, boost.chrono { shared = shared }, boost.atomic { shared = shared }]
+  use rule.boost.library {
+    lib     = "thread"
+    macro   = "THREAD"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_timer: measuring time.
+task boost.timer {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "timer"
+    macro   = "TIMER"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_type_erasure: polymorphism at run time with concepts.
+task boost.type_erasure {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.thread { shared = shared }]
+  use rule.boost.library {
+    lib     = "type_erasure"
+    macro   = "TYPE_ERASURE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_unit_test_framework: Boost.Test, the test framework.
+task boost.unit_test_framework {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "unit_test_framework"
+    macro   = "TEST"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_url: URLs.
+task boost.url {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }]
+  use rule.boost.library {
+    lib     = "url"
+    macro   = "URL"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_wave: a preprocessor for C++.
+task boost.wave {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.serialization { shared = shared }, boost.filesystem { shared = shared }]
+  use rule.boost.library {
+    lib     = "wave"
+    macro   = "WAVE"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
+
+# boost_wserialization: Boost.Serialization with wide characters.
+task boost.wserialization {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [boost { shared = shared }, boost.serialization { shared = shared }]
+  use rule.boost.library {
+    lib     = "wserialization"
+    macro   = "SERIALIZATION"
+    install = boost.cmake.prefix[0]
+    shared  = shared
+  }
+}
