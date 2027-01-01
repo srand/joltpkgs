@@ -16,4 +16,15 @@ walk-through with Claude Code, which wrote or chose them and summarized each:
   changes the code of protoc-gen-c. That its output is the same for every kind
   of field isn't tested.
 
+He accepted the 19 patches of Qt and the libraries it needs the same way, on
+2027-01-01:
+
+- xorg.libsm, xorg.libx11, xorg.libxcb, xorg.libxext, xorg.libxfixes, xorg.libxi,
+  xorg.libxrandr, xorg.libxrender and the six xcb-util packages 0001: the same line
+  of ltmain.sh in each, so that a .la file names the libraries it needs as -l<name>.
+- fontconfig and wayland 0001: scripts run with python3. That the files they generate
+  are the same as without the patch wasn't checked.
+- wayland 0002, qt 0001: libraries that have directories of their own.
+- xorg.xcb_util_image 0002: xcb-aux in its pkg-config file, which could go upstream.
+
 A patch that is added or changed after that needs the check again.

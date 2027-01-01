@@ -96,6 +96,28 @@ file that both archives have differs. The tarball lacks .gitignore and
 examples/rlwrap-0.30.tar.gz. Robert Andersson approved the change on that
 evidence the same day.
 
+## Qt and the libraries it needs
+
+Checked on 2027-01-01 by Claude Code:
+
+- The 19 release tarballs of X.Org (libICE, libSM, libX11, libXau, libxcb, libXdmcp,
+  libXext, libXfixes, libXi, libXrandr, libXrender, xcb-proto, xtrans and the six
+  of xcb-util): every signature is good. 17 are by Alan Coopersmith, and libxcb's
+  and xcb-proto's by Matt Turner, whose keys their accounts on
+  gitlab.freedesktop.org list too. The tarballs weren't compared with the tags, nor
+  the generated configure scripts read.
+- qtbase 6.12.1: the tag's archive has the same files as Qt's release file, whose
+  SHA-256 is the one that Qt publishes, except for .release-timestamp.
+- wayland 1.26.0, wayland-protocols 1.50 and fontconfig 2.19.0: the archives of tags
+  that are releases on gitlab.freedesktop.org. The tags are signed; the signatures
+  weren't checked.
+- libglvnd 1.7.1 and libxkbcommon 1.13.3: the archives of tags that are releases, on
+  gitlab.freedesktop.org and GitHub. libxkbcommon's tag isn't signed, and no
+  signature was seen on libglvnd's.
+
+Robert Andersson accepted these 25 sources on 2027-01-01, on that evidence, in a
+walk-through with Claude Code.
+
 ## The maintainer's check
 
 Robert Andersson accepted all 102 sources on 2027-01-01, on the evidence above,
