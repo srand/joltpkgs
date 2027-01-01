@@ -46,6 +46,10 @@ First release:
    curl, grpc, libarchive and libevent wait for it. A package that needs a change in Jolt it
    can't get in time moves to a later release rather than hold up the first.
 
+Added after the first release:
+
+- Qt, and the X11, Wayland, OpenGL and font libraries that it needs.
+
 ## Out of scope
 
 <!-- Say explicitly what this project will not do. Agents use this to avoid
@@ -70,8 +74,7 @@ it is built; don't build them on speculation.
 
 - **Other configurations.** clang on Linux amd64, then macOS, Windows and
   arm64. Packages may happen to build there, but nothing is promised.
-- **The rest of legacy Jolt's packages.** For example Qt, LLVM, OpenCV, ffmpeg
-  and the X11 libraries.
+- **The rest of legacy Jolt's packages.** For example OpenCV and ffmpeg.
 - **Prebuilt binaries.** The first release is recipes only: a consumer builds a
   package once, and gets it from their own local or shared cache after that. A
   public cache of prebuilt packages first needs a toolchain of joltpkgs' own,
