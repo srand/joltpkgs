@@ -39,10 +39,7 @@ task libdrm {
     use host.nm
     use host.python3
   }
-  requires = [libdrm.src]
-  # Meson names python3 by the path that its link leads to, which Jolt doesn't
-  # take for the host program in an edge.
-  meson.opaque  = true
+  requires      = [libdrm.src]
   meson.srcdir  = libdrm.src.download.dir
   meson.shared  = shared
   meson.options = [

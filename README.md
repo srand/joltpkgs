@@ -25,8 +25,8 @@ config linux-amd64-gcc {
 
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
-line. Jolt has to be built from commit c0002d91 or later: earlier ones don't know
-the `path` of a host program, and some refuse the archives that GitHub makes.
+line. You need Jolt 2027.1.1 or later: 2027.1.0 refuses some steps of libdrm, libva
+and re2c.
 
 ```jolt
 workspace {
@@ -408,9 +408,6 @@ the library of the form, static or shared, that you didn't ask for:
   which is never written, and drops files a post-build step writes beside a
   target (`cmake -E create_symlink`). lz4 and libpng make those files in the
   install step instead, and protobuf_c has a custom command.
-- The edge import rejects an absolute path in a command even when it's only
-  a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`. libva
-  sets `meson.opaque = true` for it.
 - A download whose archive has a symbolic link to a file it doesn't hold
   (capnproto's GitHub archive) fails.
 - `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
@@ -420,9 +417,6 @@ the library of the form, static or shared, that you didn't ask for:
 - A rule for plain `make` projects.
 - A way for a tool to bring environment variables, for one that finds its
   helper programs or data only through them.
-- A host program by the path that its link leads to, as Meson names `python3`:
-  the edge import knows only the path on `PATH`. libdrm sets
-  `meson.opaque = true` until then.
 - `$ORIGIN` as the search path of shared libraries that `rule.cmake`,
   `rule.meson` and `rule.autotools` install, as `rule.cxx.library` gives its
   own. The packages set `CMAKE_INSTALL_RPATH`.

@@ -26,8 +26,8 @@ defaults:
 env:
   # The Jolt that the packages are tested with. Change both together: the hash
   # is the release's, from its SHA256SUMS.
-  JOLT_VERSION: 2027.1.0
-  JOLT_SHA256: 761e398ca21f77b099b09fa6e858348b7d6badbdd8e99dd14a971c5dbaaceada
+  JOLT_VERSION: 2027.1.1
+  JOLT_SHA256: f800ddc0fa2a623970449e094fd179149ef81a42371b4baf0055c6ea2cb1ce88
   AINT_VERSION: v0.1.1
   AINT_SHA256: 73cf05895ce5fcbd01b886c5807ae3af19d21ba97151bd30326f626c1ec25450
   NIX_VERSION: 2.33.0

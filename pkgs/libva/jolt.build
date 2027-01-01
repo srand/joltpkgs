@@ -12,10 +12,7 @@ task libva {
   r = use rule.meson {
     use host.rm
   }
-  requires = [libva.src, libdrm { shared = true }]
-  # Compile commands name the directory for its configuration, which Jolt
-  # refuses in an edge.
-  meson.opaque  = true
+  requires      = [libva.src, libdrm { shared = true }]
   meson.srcdir  = libva.src.download.dir
   meson.shared  = true
   meson.options = [
