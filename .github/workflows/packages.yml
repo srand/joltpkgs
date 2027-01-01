@@ -1,0 +1,116 @@
+# Checks the recipes, and builds and tests the packages, on every push and pull
+# request, with a released Jolt and the tools of shell.nix.
+#
+# The tests build every package, static and shared, which takes hours on a
+# runner. Jolt's cache is kept between runs, so that a later run builds what
+# changed.
+name: Packages
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The Jolt that the packages are tested with. Change both together: the hash
+  # is the release's, from its SHA256SUMS.
+  JOLT_VERSION: 2027.1.0
+  JOLT_SHA256: 761e398ca21f77b099b09fa6e858348b7d6badbdd8e99dd14a971c5dbaaceada
+  AINT_VERSION: v0.1.1
+  AINT_SHA256: 73cf05895ce5fcbd01b886c5807ae3af19d21ba97151bd30326f626c1ec25450
+  NIX_VERSION: 2.33.0
+  # nix-shell takes its own bash from a channel, which a runner doesn't have.
+  NIX_BUILD_SHELL: /bin/bash
+
+jobs:
+  test:
+    name: Check, build and test
+    # A push to a branch of this repository has run for its pull request too.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # Jolt runs each job in a sandbox, for which Ubuntu 24.04 restricts the
+      # user namespaces.
+      - name: Allow user namespaces
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          command -v newuidmap > /dev/null || { sudo apt-get update -q && sudo apt-get install -q -y uidmap; }
+
+      - name: Install Jolt and aint
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          archive=jolt-$JOLT_VERSION-linux-amd64.tar.gz
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/srand/jolt-v2/releases/download/v$JOLT_VERSION/$archive"
+          echo "$JOLT_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          find "$RUNNER_TEMP" -name jolt -type f -exec mv {} "$RUNNER_TEMP/bin/jolt" \;
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/aint" \
+            "https://github.com/srand/aint/releases/download/$AINT_VERSION/aint-linux-amd64"
+          echo "$AINT_SHA256  $RUNNER_TEMP/bin/aint" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bin/aint" "$RUNNER_TEMP/bin/jolt"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Check the requirements
+        run: aint check
+
+      - name: Install Nix
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL --retry 3 "https://releases.nixos.org/nix/nix-$NIX_VERSION/install" \
+            | sh -s -- --daemon --yes --no-channel-add
+          echo /nix/var/nix/profiles/default/bin >> "$GITHUB_PATH"
+
+      # Most of it comes from cache.nixos.org.
+      - name: Prepare the tools of shell.nix
+        run: nix-shell --run 'gcc --version | head -1'
+
+      - name: Restore Jolt's cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/jolt
+          key: jolt-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: jolt-
+
+      - name: Check the recipes
+        run: |
+          jolt fmt --check
+          scripts/check_recipes.sh
+          scripts/check_programs.py
+
+      # Stopped in time to save the cache, which the next run goes on from.
+      - name: Build and test the packages
+        id: tests
+        timeout-minutes: 300
+        env:
+          JOLT_JOBS: 4
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Save Jolt's cache
+        if: always() && steps.tests.outcome != 'skipped'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/jolt
+          key: jolt-${{ github.run_id }}-${{ github.run_attempt }}
