@@ -31,8 +31,10 @@ env:
   AINT_VERSION: v0.1.1
   AINT_SHA256: 73cf05895ce5fcbd01b886c5807ae3af19d21ba97151bd30326f626c1ec25450
   NIX_VERSION: 2.33.0
-  # nix-shell takes its own bash from a channel, which a runner doesn't have.
-  NIX_BUILD_SHELL: /bin/bash
+  # nix-shell takes its own bash from nixpkgs, which a runner has no channel of:
+  # this is the one that shell.nix pins. (Not NIX_BUILD_SHELL=/bin/bash, which puts
+  # /bin, and so Ubuntu's tools, before those of shell.nix.)
+  NIX_PATH: nixpkgs=https://github.com/NixOS/nixpkgs/archive/2786a2a72088ecf32aea5b3ec52099e6a7cff78f.tar.gz
 
 jobs:
   test:
@@ -85,7 +87,11 @@ jobs:
 
       # Most of it comes from cache.nixos.org.
       - name: Prepare the tools of shell.nix
-        run: nix-shell --run 'gcc --version | head -1'
+        run: |
+          nix-shell --pure --run 'type -p gcc m4 meson; gcc --version | head -1' | tee "$RUNNER_TEMP/tools"
+          # The packages are tested with these, not with Ubuntu's.
+          if grep '^/' "$RUNNER_TEMP/tools" | grep -v '^/nix/store/'; then exit 1; fi
+          grep -q '16\.2\.0' "$RUNNER_TEMP/tools"
 
       - name: Restore Jolt's cache
         uses: actions/cache/restore@v6
