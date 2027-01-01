@@ -24,3 +24,29 @@ rule qt.library {
     runtime = deps.shared.runtime
   }
 }
+
+# The libraries that only Qt's plugins need, which a program loads with them and
+# doesn't link.
+rule qt.plugin_libraries {
+  param install: path
+  use host.sh
+  use host.cp
+
+  job {
+    inputs  = [
+      install / "lib/libQt6EglFSDeviceIntegration.so",
+      install / "lib/libQt6WaylandClient.so",
+      install / "lib/libQt6WlShellIntegration.so",
+      install / "lib/libQt6XcbQpa.so",
+    ]
+    outputs = [
+      "libQt6EglFSDeviceIntegration.so",
+      "libQt6WaylandClient.so",
+      "libQt6WlShellIntegration.so",
+      "libQt6XcbQpa.so",
+    ]
+    run     = ["${host.sh}", "-c", "cp=$1 out=$2; shift 2; \"$cp\" \"$@\" \"$out/\"", "sh", "${host.cp}", "${out}", install / "lib/libQt6EglFSDeviceIntegration.so", install / "lib/libQt6WaylandClient.so", install / "lib/libQt6WlShellIntegration.so", install / "lib/libQt6XcbQpa.so"]
+  }
+  # With the Qt libraries that they need, which the program may not link.
+  export shared { runtime = outputs(".so") + deps.shared.files + deps.shared.runtime }
+}

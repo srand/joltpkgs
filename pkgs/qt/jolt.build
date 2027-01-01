@@ -215,3 +215,19 @@ task qt.xml {
     install = qt.cmake.prefix[0]
   }
 }
+
+# Qt's plugins, which its libraries load when a program runs: those for the
+# display, without which no window opens, and for images, databases and TLS. A job
+# that requires this finds them. An application is installed with the directory
+# plugins beside the directory lib that holds its libraries, in which the
+# libraries that only the plugins need are when its task requires this.
+task qt.plugins {
+  requires = [qt, qt.opengl]
+  use rule.tree {
+    files = { "plugins" = qt.cmake.prefix[0] / "plugins" }
+  }
+  use rule.qt.plugin_libraries { install = qt.cmake.prefix[0] }
+  export env {
+    QT_PLUGIN_PATH = "${root}/tree/plugins"
+  }
+}
