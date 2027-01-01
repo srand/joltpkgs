@@ -97,8 +97,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/jolt
-          key: jolt-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: jolt-
+          key: jolt-nix-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: jolt-nix-
 
       - name: Check the recipes
         run: |
@@ -119,4 +119,4 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/jolt
-          key: jolt-${{ github.run_id }}-${{ github.run_attempt }}
+          key: jolt-nix-${{ github.run_id }}-${{ github.run_attempt }}
