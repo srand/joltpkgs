@@ -49,6 +49,7 @@ First release:
 Added after the first release:
 
 - Qt, and the X11, Wayland, OpenGL and font libraries that it needs.
+- LLVM's libraries and tools, without clang and lld.
 
 ## Out of scope
 

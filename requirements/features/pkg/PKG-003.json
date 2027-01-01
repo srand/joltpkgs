@@ -7,7 +7,7 @@
   "intent": "A consumer gets a library in the form their program needs, with the same parameter on every package, and can link any static one into a shared library too.",
   "preconditions": [],
   "rules": [
-    "A package whose library can be built both ways has the parameter shared: bool. shared = false builds static libraries only, and shared = true shared libraries only.",
+    "A package whose library can be built both ways has the parameter shared: bool. shared = false builds static libraries only, and shared = true shared libraries only. llvm is the one exception: with shared = true it also installs its static component libraries, which LLVM's own CMake files name, and README.md says which to link.",
     "shared is false by default, unless upstream advises against linking the library statically, which the recipe then says in a comment. Today that is onetbb alone, whose scheduler must be in a program only once.",
     "Every static library is built with position independent code, so that it links into programs and shared libraries alike, whatever the consumer's compiler does by default. There is no parameter for it.",
     "A package passes its own form on to each package it requires that has the parameter shared, so that one choice holds for the whole chain. A package that is always shared requires the shared form of them, and one that is always static the static form.",
