@@ -1,0 +1,22 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.xcb_proto.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz"
+    sha256 = "2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c"
+    strip  = 1
+  }
+}
+
+# xcb-proto 1.17.0, the X protocol descriptions that libxcb is generated from.
+task xorg.xcb_proto {
+  requires = [xorg.xcb_proto.src]
+  r = use rule.autotools {
+    use host.python3
+    srcdir = xorg.xcb_proto.src.download.dir
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

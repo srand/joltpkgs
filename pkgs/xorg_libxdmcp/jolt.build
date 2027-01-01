@@ -1,0 +1,29 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libxdmcp.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libXdmcp-1.1.5.tar.xz"
+    sha256 = "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c"
+    strip  = 1
+  }
+}
+
+# libXdmcp 1.1.5, the X Display Manager Control Protocol library.
+task xorg.libxdmcp {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libxdmcp.src, xorg.xorgproto]
+  r = use rule.autotools {
+    srcdir = xorg.libxdmcp.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864", "--without-xmlto", "--without-fop"]
+    cflags = ["-O2"]
+    shared = shared
+    libs   = ["Xdmcp"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

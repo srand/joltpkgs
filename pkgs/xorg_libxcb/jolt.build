@@ -1,0 +1,39 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libxcb.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz"
+    sha256 = "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55"
+    strip  = 1
+  }
+}
+
+# libxcb 1.17.0, the X protocol C-language Binding, a client library for X11.
+task xorg.libxcb {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libxcb.src, xorg.libxau { shared = shared }, xorg.libxdmcp { shared = shared }, private xorg.xcb_proto]
+  # The .la files name the libraries that these depend on by their paths below
+  # the prefix, where a package that links them doesn't have them: the patch
+  # writes -l<name> in place of each path.
+  p = use rule.patch {
+    dir     = xorg.libxcb.src.download.dir
+    patches = ["patches/0001-names-in-la-files.patch"]
+  }
+  r = use rule.autotools {
+    use host.python3
+    srcdir = p.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864", "--disable-devel-docs", "--without-doxygen"]
+    cflags = ["-O2"]
+    # A shared library finds those it needs beside it.
+    ldflags = shared ? ["-Wl,-rpath,\\$$ORIGIN/../lib:\\$$ORIGIN"] : []
+    shared  = shared
+    libs    = ["xcb-composite", "xcb-damage", "xcb-dbe", "xcb-dpms", "xcb-dri2", "xcb-dri3", "xcb-glx", "xcb-present", "xcb-randr", "xcb-record", "xcb-render", "xcb-res", "xcb-screensaver", "xcb-shape", "xcb-shm", "xcb-sync", "xcb-xf86dri", "xcb-xfixes", "xcb-xinerama", "xcb-xinput", "xcb-xkb", "xcb-xtest", "xcb-xv", "xcb-xvmc", "xcb"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

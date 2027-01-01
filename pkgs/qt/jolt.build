@@ -1,0 +1,217 @@
+task qt.src {
+  use rule.http.get {
+    url    = "https://github.com/qt/qtbase/archive/refs/tags/v6.12.1.tar.gz"
+    sha256 = "70407e008298e9c5f2be993bc380ee7753774ed206aab31cf727d0e3c6dbe380"
+    strip  = 1
+  }
+}
+
+# Qt 6.12.1, a framework for applications with graphical interfaces: the module
+# qtbase, for X11 and Wayland, with OpenGL. Each library is a task of its own,
+# such as qt.widgets.
+# It is always shared: programs load the plugins for the display, for images and
+# for databases when they run.
+task qt {
+  requires = [
+    qt.src,
+    private brotli { shared = true },
+    private dbus,
+    private double_conversion { shared = true },
+    private fontconfig { shared = true },
+    private freetype { shared = true },
+    private harfbuzz { shared = true },
+    private libjpeg_turbo { shared = true },
+    private libpng { shared = true },
+    private libxkbcommon { shared = true },
+    libglvnd,
+    private openssl { shared = true },
+    private pcre2 { shared = true },
+    private sqlite { shared = true },
+    private virtual.zlib { shared = true },
+    private vulkan_headers,
+    private wayland { shared = true },
+    private xorg.libice { shared = true },
+    private xorg.libsm { shared = true },
+    private xorg.libx11 { shared = true },
+    private xorg.libxcb { shared = true },
+    private xorg.libxrender { shared = true },
+    private xorg.xcb_keysyms { shared = true },
+    private xorg.xcb_util { shared = true },
+    private xorg.xcb_util_cursor { shared = true },
+    private xorg.xcb_util_image { shared = true },
+    private xorg.xcb_util_renderutil { shared = true },
+    private xorg.xcb_util_wm { shared = true },
+    private zstd { shared = true },
+  ]
+  # Some of its parts include headers of X11 libraries that they don't link, and
+  # don't find them when each library has a directory of its own: the patch adds
+  # the directories.
+  p = use rule.patch {
+    dir     = qt.src.download.dir
+    patches = ["patches/0001-x11-header-directories.patch"]
+  }
+  resources cmake { cpus = 8 }
+  r = use rule.cmake {
+    # The build makes headers that its edges don't declare, with syncqt.
+    opaque  = true
+    srcdir  = p.dir
+    shared  = true
+    options = [
+      "CMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+      "QT_BUILD_EXAMPLES=OFF",
+      "QT_BUILD_TESTS=OFF",
+      "FEATURE_dbus_linked=ON",
+      "FEATURE_egl=ON",
+      "FEATURE_fontconfig=ON",
+      "FEATURE_opengl_desktop=ON",
+      "FEATURE_openssl_linked=ON",
+      "FEATURE_sql_sqlite=ON",
+      "FEATURE_system_doubleconversion=ON",
+      "FEATURE_system_freetype=ON",
+      "FEATURE_system_harfbuzz=ON",
+      "FEATURE_system_jpeg=ON",
+      "FEATURE_system_pcre2=ON",
+      "FEATURE_system_png=ON",
+      "FEATURE_system_sqlite=ON",
+      "FEATURE_system_zlib=ON",
+      "FEATURE_wayland=ON",
+      "FEATURE_xcb=ON",
+      "FEATURE_xkbcommon_x11=ON",
+      # These would be the machine's.
+      "FEATURE_glib=OFF",
+      "FEATURE_gssapi=OFF",
+      "FEATURE_icu=OFF",
+      "FEATURE_libudev=OFF",
+    ]
+  }
+}
+
+# Qt Core: strings, files, threads, events and the object model.
+task qt.core {
+  requires = [qt]
+  use rule.qt.library {
+    lib     = "Core"
+    macro   = "CORE"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Concurrent: running functions in threads, and waiting for their results.
+task qt.concurrent {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "Concurrent"
+    macro   = "CONCURRENT"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt DBus: calling and offering services on D-Bus.
+task qt.dbus {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "DBus"
+    macro   = "DBUS"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Gui: windows, input, painting, fonts and images.
+task qt.gui {
+  requires = [qt, qt.core, qt.dbus]
+  use rule.qt.library {
+    lib     = "Gui"
+    macro   = "GUI"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Network: TCP, UDP, HTTP and TLS.
+task qt.network {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "Network"
+    macro   = "NETWORK"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt OpenGL: OpenGL from C++.
+task qt.opengl {
+  requires = [qt, qt.gui]
+  use rule.qt.library {
+    lib     = "OpenGL"
+    macro   = "OPENGL"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Widgets: buttons, lists, menus and the other parts of a desktop application.
+task qt.widgets {
+  requires = [qt, qt.gui]
+  use rule.qt.library {
+    lib     = "Widgets"
+    macro   = "WIDGETS"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt OpenGLWidgets: a widget that is drawn with OpenGL.
+task qt.opengl_widgets {
+  requires = [qt, qt.opengl, qt.widgets]
+  use rule.qt.library {
+    lib     = "OpenGLWidgets"
+    macro   = "OPENGLWIDGETS"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt PrintSupport: printing.
+task qt.print_support {
+  requires = [qt, qt.widgets]
+  use rule.qt.library {
+    lib     = "PrintSupport"
+    macro   = "PRINTSUPPORT"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Sql: databases: SQLite's driver is included.
+task qt.sql {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "Sql"
+    macro   = "SQL"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Test: unit tests.
+task qt.test {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "Test"
+    macro   = "TEST"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt WaylandClient: what Wayland applications need beyond qt.gui.
+task qt.wayland_client {
+  requires = [qt, qt.gui]
+  use rule.qt.library {
+    lib     = "WaylandClient"
+    macro   = "WAYLANDCLIENT"
+    install = qt.cmake.prefix[0]
+  }
+}
+
+# Qt Xml: XML documents as trees.
+task qt.xml {
+  requires = [qt, qt.core]
+  use rule.qt.library {
+    lib     = "Xml"
+    macro   = "XML"
+    install = qt.cmake.prefix[0]
+  }
+}

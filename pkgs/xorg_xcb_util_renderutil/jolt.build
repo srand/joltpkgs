@@ -1,0 +1,38 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.xcb_util_renderutil.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-renderutil-0.3.10.tar.xz"
+    sha256 = "3e15d4f0e22d8ddbfbb9f5d77db43eacd7a304029bf25a6166cc63caa96d04ba"
+    strip  = 1
+  }
+}
+
+# xcb-util-renderutil 0.3.10, the XCB library for the Render extension.
+task xorg.xcb_util_renderutil {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.xcb_util_renderutil.src, xorg.libxcb { shared = shared }]
+  # The .la files name the libraries that these depend on by their paths below
+  # the prefix, where a package that links them doesn't have them: the patch
+  # writes -l<name> in place of each path.
+  p = use rule.patch {
+    dir     = xorg.xcb_util_renderutil.src.download.dir
+    patches = ["patches/0001-names-in-la-files.patch"]
+  }
+  r = use rule.autotools {
+    srcdir = p.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    # A shared library finds those it needs beside it.
+    ldflags = shared ? ["-Wl,-rpath,\\$$ORIGIN/../lib:\\$$ORIGIN"] : []
+    shared  = shared
+    libs    = ["xcb-render-util"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

@@ -1,0 +1,13 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only libraries in directories of their own need it
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -56,6 +56,7 @@
+ 		c_args: scanner_args,
+ 		include_directories: wayland_scanner_includes,
+ 		dependencies: [ scanner_deps, wayland_util_dep, ],
++		install_rpath: get_option('default_library') == 'shared' ? dependency('expat').get_variable(pkgconfig: 'libdir') : '',
+ 		install: true
+ 	)
+ 

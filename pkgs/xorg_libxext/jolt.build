@@ -1,0 +1,38 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libxext.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libXext-1.3.7.tar.xz"
+    sha256 = "6c643c7035cdacf67afd68f25d01b90ef889d546c9fcd7c0adf7c2cf91e3a32d"
+    strip  = 1
+  }
+}
+
+# libXext 1.3.7, the library for common X11 extensions.
+task xorg.libxext {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libxext.src, xorg.libx11 { shared = shared }, xorg.xorgproto]
+  # The .la files name the libraries that these depend on by their paths below
+  # the prefix, where a package that links them doesn't have them: the patch
+  # writes -l<name> in place of each path.
+  p = use rule.patch {
+    dir     = xorg.libxext.src.download.dir
+    patches = ["patches/0001-names-in-la-files.patch"]
+  }
+  r = use rule.autotools {
+    srcdir = p.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864", "--disable-specs"]
+    cflags = ["-O2"]
+    # A shared library finds those it needs beside it.
+    ldflags = shared ? ["-Wl,-rpath,\\$$ORIGIN/../lib:\\$$ORIGIN"] : []
+    shared  = shared
+    libs    = ["Xext"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

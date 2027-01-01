@@ -57,7 +57,7 @@ let
     mkdir -p $out/bin
     for p in ${pkgs.cmake} ${pkgs.ninja} ${pkgs.gnumake} ${meson} \
       ${pkgs.perl} ${pkgs.autoconf} ${automake} ${pkgs.libtool} ${pkgs.gnum4} ${pkgs.gperf} \
-      ${pkgs.nasm}; do
+      ${pkgs.nasm} ${pkgs.bison}; do
       ln -s $p/bin/* $out/bin/
     done
     ln -s ${python}/bin/python3 $out/bin/

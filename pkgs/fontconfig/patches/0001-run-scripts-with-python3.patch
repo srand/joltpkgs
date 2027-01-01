@@ -1,0 +1,71 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a sandbox without /usr/bin/env needs it
+
+--- a/conf.d/meson.build
++++ b/conf.d/meson.build
+@@ -116,7 +116,7 @@
+ 
+ custom_target('35-lang-normalize.conf',
+   output: '35-lang-normalize.conf',
+-  command: [find_program('write-35-lang-normalize-conf.py'), ','.join(orths), '@OUTPUT@'],
++  command: [python3, files('write-35-lang-normalize-conf.py'), ','.join(orths), '@OUTPUT@'],
+   install_dir: fc_templatedir,
+   install: true,
+   install_tag: 'runtime')
+--- a/fc-case/meson.build
++++ b/fc-case/meson.build
+@@ -3,7 +3,7 @@
+   output: 'fccase.h',
+   input: ['CaseFolding.txt', 'fccase.tmpl.h'],
+   command: [
+-    find_program('fc-case.py'),
++    python3, files('fc-case.py'),
+     '@INPUT0@',
+     '--template',
+     '@INPUT1@',
+--- a/fc-const/meson.build
++++ b/fc-const/meson.build
+@@ -1,8 +1,8 @@
+ fcconst_h = custom_target('fcconst.h',
+   output: 'fcconst.h',
+   input: ['fcconst.list', fcobjs_h],
+-  command: [find_program('fc-const.py'), '@INPUT0@', '@INPUT1@', '--output', '@OUTPUT@'])
++  command: [python3, files('fc-const.py'), '@INPUT0@', '@INPUT1@', '--output', '@OUTPUT@'])
+ test_const_name_c = custom_target('test_const_name.c',
+   output: 'test_const_name.c',
+   input: ['fcconst.list', fcobjs_h],
+-  command: [find_program('fc-const.py'), '-t', '@INPUT0@', '@INPUT1@', '--output', '@OUTPUT@'])
++  command: [python3, files('fc-const.py'), '-t', '@INPUT0@', '@INPUT1@', '--output', '@OUTPUT@'])
+--- a/fc-genericfamily/meson.build
++++ b/fc-genericfamily/meson.build
+@@ -17,7 +17,7 @@
+     'fangsong.txt',
+   ],
+   command: [
+-    find_program('fc-genericfamily.py'),
++    python3, files('fc-genericfamily.py'),
+     '-d',
+     '@0@'.format(meson.current_source_dir()),
+     '-o',
+--- a/fc-lang/meson.build
++++ b/fc-lang/meson.build
+@@ -346,7 +346,7 @@
+   output: ['fclang.h'],
+   input: orth_files,
+   command: [
+-    find_program('fc-lang.py'),
++    python3, files('fc-lang.py'),
+     orth_files,
+     '--template',
+     files('fclang.tmpl.h')[0],
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -69,7 +69,7 @@
+ fcobjshash_gperf = custom_target(
+   input: fcobjshash_gperf_i,
+   output: 'fcobjshash.gperf',
+-  command: ['cutout.py', '@INPUT@', '@OUTPUT@'],
++  command: [python3, files('cutout.py'), '@INPUT@', '@OUTPUT@'],
+   build_by_default: true,
+ )
+ 

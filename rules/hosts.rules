@@ -56,3 +56,9 @@ host nasm
 
 # uname, from which CMake takes the processor (CMAKE_SYSTEM_PROCESSOR).
 host uname
+
+# GNU Bison, for projects whose configure looks for it on PATH (libxkbcommon). It
+# runs m4, and reads its skeletons.
+host bison {
+  dirs = ["../share/bison"]
+}

@@ -1,0 +1,26 @@
+# One of the libraries that the package qt installs, as the artifact of a task
+# that requires qt, and the tasks of the Qt libraries it needs.
+rule qt.library {
+  param lib: string
+  param macro: string
+  param install: path
+
+  use host.sh
+  use host.cp
+
+  export headers {
+    incpaths = [install / "include", install / "include/Qt${lib}"]
+    defines  = ["QT_${macro}_LIB"]
+  }
+
+  job {
+    inputs  = [install / "lib/libQt6${lib}.so"]
+    outputs = ["libQt6${lib}.so"]
+    run     = ["${host.sh}", "-c", "\"$1\" \"$2\" \"$3/\"", "sh", "${host.cp}", install / "lib/libQt6${lib}.so", "${out}"]
+  }
+  # Programs link the Qt libraries that it needs too, which its headers call.
+  export shared {
+    files   = outputs(".so") + deps.shared.files
+    runtime = deps.shared.runtime
+  }
+}

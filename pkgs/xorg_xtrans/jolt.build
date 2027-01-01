@@ -1,0 +1,21 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.xtrans.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.6.0.tar.xz"
+    sha256 = "faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92"
+    strip  = 1
+  }
+}
+
+# xtrans 1.6.0, the X transport code, source files that X libraries include.
+task xorg.xtrans {
+  requires = [xorg.xtrans.src]
+  r = use rule.autotools {
+    srcdir = xorg.xtrans.src.download.dir
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

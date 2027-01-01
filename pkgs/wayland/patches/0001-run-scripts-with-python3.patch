@@ -1,0 +1,14 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a sandbox without /usr/bin/env needs it
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -37,7 +37,7 @@
+ 		scanner_args += '-DHAVE_LIBXML=1'
+ 	endif
+ 
+-	prog_embed = find_program('embed.py', native: true)
++	prog_embed = [find_program('python3', native: true), files('embed.py')]
+ 
+ 	embed_dtd = custom_target(
+ 		'wayland.dtd.h',

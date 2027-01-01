@@ -1,0 +1,56 @@
+task fontconfig.src {
+  use rule.http.get {
+    url    = "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.19.0/fontconfig-2.19.0.tar.gz"
+    sha256 = "fd1e8b508eaeb855c3aff1091b12b54fad1e3ef90da74144ac23b8d4c1888fda"
+    strip  = 1
+  }
+}
+
+# Fontconfig 2.19.0, a library that finds and configures fonts. It reads the
+# machine's configuration in /etc/fonts.
+task fontconfig {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [fontconfig.src, freetype { shared = shared }, libexpat { shared = shared }]
+  # Meson runs the project's Python scripts as programs, which start
+  # /usr/bin/env: the sandbox has none.
+  p = use rule.patch {
+    dir     = fontconfig.src.download.dir
+    patches = ["patches/0001-run-scripts-with-python3.patch"]
+  }
+  r = use rule.meson {
+    use host.gperf
+    use host.python3
+    use host.rm
+    # A script reads the sources, which its edge doesn't declare.
+    opaque  = true
+    srcdir  = p.dir
+    shared  = shared
+    options = [
+      # A shared library or program finds the libraries beside it.
+      shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args=",
+      "cache-build=disabled",
+      "cache-dir=/var/cache/fontconfig",
+      "default-fonts-dirs=/usr/share/fonts,/usr/local/share/fonts",
+      "doc=disabled",
+      "nls=disabled",
+      "sysconfdir=/etc",
+      "tests=disabled",
+      "tools=disabled",
+      "xml-backend=expat",
+    ]
+    libs    = ["fontconfig"]
+  }
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
+  switch shared {
+    case true {
+      # A program loads the library by its versioned name.
+      use rule.soname { libs = [r.install / "lib/libfontconfig.so.1"] }
+    }
+    case false {
+      export archive { libs = ["m"] }
+    }
+  }
+}

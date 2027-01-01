@@ -1,0 +1,29 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libxau.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libXau-1.0.12.tar.xz"
+    sha256 = "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb"
+    strip  = 1
+  }
+}
+
+# libXau 1.0.12, the X11 authorization file library.
+task xorg.libxau {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libxau.src, xorg.xorgproto]
+  r = use rule.autotools {
+    srcdir = xorg.libxau.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864"]
+    cflags = ["-O2"]
+    shared = shared
+    libs   = ["Xau"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

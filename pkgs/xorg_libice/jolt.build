@@ -1,0 +1,29 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libice.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libICE-1.1.2.tar.xz"
+    sha256 = "974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625"
+    strip  = 1
+  }
+}
+
+# libICE 1.1.2, the Inter-Client Exchange library.
+task xorg.libice {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libice.src, xorg.xorgproto, xorg.xtrans]
+  r = use rule.autotools {
+    srcdir = xorg.libice.src.download.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864", "--disable-specs", "--disable-docs"]
+    cflags = ["-O2"]
+    shared = shared
+    libs   = ["ICE"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

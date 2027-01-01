@@ -1,0 +1,38 @@
+task libglvnd.src {
+  use rule.http.get {
+    url    = "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.1/libglvnd-v1.7.1.tar.gz"
+    sha256 = "a27f22dadacc3ad8a87f28e2a2ab227d8888aa07c46d5b4477504f3bfcc03702"
+    strip  = 1
+  }
+}
+
+# libglvnd 1.7.1, the vendor-neutral OpenGL libraries, which load the machine's
+# driver: libEGL, libGL, libGLX, libOpenGL and the OpenGL ES ones.
+# They are always shared: every library of a program has to use the same
+# dispatch table, and the project builds them so whatever Meson's
+# default_library says.
+task libglvnd {
+  requires = [libglvnd.src, xorg.libx11 { shared = true }, xorg.libxext { shared = true }, xorg.xorgproto]
+  r = use rule.meson {
+    use host.nm
+    use host.python3
+    use host.rm
+    # Compile commands name the directories of the machine's drivers, which Jolt
+    # refuses in an edge.
+    opaque  = true
+    srcdir  = libglvnd.src.download.dir
+    shared  = true
+    options = [
+      "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib",
+      # Where the machine's drivers say that they are.
+      "datadir=/usr/share",
+      "sysconfdir=/etc",
+    ]
+    libs    = ["EGL", "GL", "GLX", "OpenGL", "GLESv2", "GLESv1_CM", "GLdispatch"]
+  }
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
+  # A program loads the libraries by their versioned names.
+  use rule.soname { libs = [for l in ["EGL.so.1", "GL.so.1", "GLX.so.0", "OpenGL.so.0", "GLESv2.so.2", "GLESv1_CM.so.1", "GLdispatch.so.0"]: r.install / "lib/lib${l}"] }
+}

@@ -1,0 +1,23 @@
+task wayland_protocols.src {
+  use rule.http.get {
+    url    = "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/1.50/wayland-protocols-1.50.tar.gz"
+    sha256 = "6f618077d14f6cd13be53133bc0cfb50107cfff2b98b25c06510300ce3a410da"
+    strip  = 1
+  }
+}
+
+# wayland-protocols 1.50, the descriptions of Wayland's extension protocols, and
+# headers generated from them.
+task wayland_protocols {
+  requires = [wayland_protocols.src, wayland]
+  r = use rule.meson {
+    # Its edges name their files through a directory that they don't have, as
+    # include/wayland-protocols/../../stable.
+    opaque  = true
+    srcdir  = wayland_protocols.src.download.dir
+    options = ["tests=false"]
+  }
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
+}

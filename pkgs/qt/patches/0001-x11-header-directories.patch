@@ -1,0 +1,24 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only libraries in directories of their own need it
+
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -13,6 +13,18 @@
+     qt_feature_evaluate_features("${CMAKE_CURRENT_SOURCE_DIR}/gui/configure.cmake")
+ endif()
+ 
++# Xlib's, libSM's and XCB's headers, which files include whose targets don't link
++# the libraries: each may be in a directory of its own.
++if(QT_FEATURE_xcb)
++    foreach(header X11/Xlib.h X11/SM/SMlib.h X11/ICE/ICElib.h xcb/xcb.h)
++        string(MAKE_C_IDENTIFIER "QT_${header}_INCLUDE_DIR" dir)
++        find_path(${dir} ${header})
++        if(${dir})
++            include_directories(SYSTEM "${${dir}}")
++        endif()
++    endforeach()
++endif()
++
+ add_subdirectory(tools/syncqt)
+ 
+ function(find_or_build_bootstrap_names)

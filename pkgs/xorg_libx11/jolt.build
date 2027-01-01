@@ -1,0 +1,38 @@
+# The release tarball, which has the configure script that a tag's archive
+# lacks. X.Org signs it.
+task xorg.libx11.src {
+  use rule.http.get {
+    url    = "https://xorg.freedesktop.org/archive/individual/lib/libX11-1.8.14.tar.xz"
+    sha256 = "bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950"
+    strip  = 1
+  }
+}
+
+# libX11 1.8.14, the X11 client library, Xlib, with libX11-xcb.
+task xorg.libx11 {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [xorg.libx11.src, xorg.libxcb { shared = shared }, xorg.xorgproto, xorg.xtrans]
+  # The .la files name the libraries that these depend on by their paths below
+  # the prefix, where a package that links them doesn't have them: the patch
+  # writes -l<name> in place of each path.
+  p = use rule.patch {
+    dir     = xorg.libx11.src.download.dir
+    patches = ["patches/0001-names-in-la-files.patch"]
+  }
+  r = use rule.autotools {
+    srcdir = p.dir
+    # libtool checks the longest command line by running env until it fails;
+    # the shell then tries /bin/env, which the sandbox forbids.
+    args   = ["--with-pic", "lt_cv_sys_max_cmd_len=1572864", "--datadir=/usr/share", "--disable-specs"]
+    cflags = ["-O2"]
+    # A shared library finds those it needs beside it.
+    ldflags = shared ? ["-Wl,-rpath,\\$$ORIGIN/../lib:\\$$ORIGIN"] : []
+    shared  = shared
+    libs    = ["X11-xcb", "X11"]
+  }
+
+  # rule.cmake and rule.meson look for packages in these artifacts only.
+  export cmake { prefix = [r.install] }
+  export meson { prefix = [r.install] }
+}

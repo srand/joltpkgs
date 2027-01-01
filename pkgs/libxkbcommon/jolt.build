@@ -1,0 +1,46 @@
+task libxkbcommon.src {
+  use rule.http.get {
+    url    = "https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.3.tar.gz"
+    sha256 = "b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2"
+    strip  = 1
+  }
+}
+
+# libxkbcommon 1.13.3, a library that handles keyboard descriptions, with
+# libxkbcommon-x11. It reads the machine's keyboard data in /usr/share.
+task libxkbcommon {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [libxkbcommon.src, xorg.libxcb { shared = shared }]
+  r = use rule.meson {
+    use host.bison
+    use host.m4
+    use host.rm
+    srcdir  = libxkbcommon.src.download.dir
+    shared  = shared
+    options = [
+      # A shared library or program finds the libraries beside it.
+      shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args=",
+      "enable-bash-completion=false",
+      "enable-tools=false",
+      "enable-wayland=false",
+      # It needs libxml2, and only programs for settings use it.
+      "enable-xkbregistry=false",
+      # The static libraries need those that libxcb needs.
+      shared ? "prefer_static=false" : "prefer_static=true",
+      "x-locale-root=/usr/share/X11/locale",
+      "xkb-config-extra-path=/etc/xkb",
+      "xkb-config-root=/usr/share/X11/xkb",
+    ]
+    libs    = ["xkbcommon-x11", "xkbcommon"]
+  }
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
+  switch shared {
+    case true {
+      # A program loads the libraries by their versioned names.
+      use rule.soname { libs = [r.install / "lib/libxkbcommon-x11.so.0", r.install / "lib/libxkbcommon.so.0"] }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+task wayland.src {
+  use rule.http.get {
+    url    = "https://gitlab.freedesktop.org/wayland/wayland/-/archive/1.26.0/wayland-1.26.0.tar.gz"
+    sha256 = "56b3a985cbfe17a926e3bcf037e4d374f44eaa33f3a4b364549dddf0d324cebc"
+    strip  = 1
+  }
+}
+
+# Wayland 1.26.0, a display server protocol: the client, server, cursor and egl
+# libraries, and the wayland-scanner program.
+task wayland {
+  # Build shared libraries.
+  param shared: bool = false
+  requires = [wayland.src, libexpat { shared = shared }, libffi { shared = shared }]
+  # Meson runs the project's Python script as a program, which starts
+  # /usr/bin/env: the sandbox has none. In the build of another project, the
+  # scanner has to find a shared libexpat where this build did: the second patch
+  # says so in the program.
+  p = use rule.patch {
+    dir     = wayland.src.download.dir
+    patches = ["patches/0001-run-scripts-with-python3.patch", "patches/0002-scanner-finds-libexpat.patch"]
+  }
+  r = use rule.meson {
+    use host.nm
+    use host.python3
+    use host.rm
+    srcdir   = p.dir
+    shared   = shared
+    options  = [
+      # A shared library or program finds the libraries beside it.
+      shared ? "c_link_args=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib" : "c_link_args=",
+      "documentation=false",
+      "dtd_validation=false",
+      "tests=false",
+    ]
+    libs     = ["wayland-cursor", "wayland-egl", "wayland-client", "wayland-server"]
+    programs = ["wayland-scanner"]
+  }
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
+  switch shared {
+    case true {
+      # A program loads the libraries by their versioned names.
+      use rule.soname { libs = [r.install / "lib/libwayland-cursor.so.0", r.install / "lib/libwayland-egl.so.1", r.install / "lib/libwayland-client.so.0", r.install / "lib/libwayland-server.so.0"] }
+      # The scanner, used as a tool, brings the library that it loads.
+      export bin { files += libexpat.shared.files }
+    }
+    case false {
+      export archive { libs = ["m"] }
+    }
+  }
+}
