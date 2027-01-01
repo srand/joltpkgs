@@ -1,0 +1,9 @@
+Origin: written for joltpkgs
+Upstream: not submitted, the project configures the directory llvm, which needs those beside it
+
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,3 @@
++cmake_minimum_required(VERSION 3.20.0)
++project(llvm-project LANGUAGES C CXX ASM)
++add_subdirectory(llvm)

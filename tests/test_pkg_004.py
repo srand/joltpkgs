@@ -140,6 +140,7 @@ _TOOLS = {
     "grpc": ("grpc_cpp_plugin", ""),
     "libarchive": ("bsdtar", "--version"),
     "libgpiod": ("gpiodetect", "--version"),
+    "llvm": ("llc", "--version"),
     "lz4": ("lz4", "--version"),
     "m4": ("m4", "--version"),
     "ncurses": ("tic", "-V"),

@@ -156,6 +156,13 @@ PROGRAMS = {
     "libxslt": (C, ["libxslt/xslt.h", "libexslt/exslt.h"], "xsltInit(); exsltRegisterAll(); xsltCleanupGlobals();"),
     "libyajl": (C, ["yajl/yajl_parse.h"], "yajl_callbacks c = {0}; yajl_handle h = yajl_alloc(&c, 0, 0); if (!h) return 1; yajl_free(h);"),
     "libyaml": (C, ["yaml.h"], "yaml_parser_t p; if (!yaml_parser_initialize(&p)) return 1; yaml_parser_delete(&p);"),
+    "llvm": (CXX, ["llvm/IR/IRBuilder.h", "llvm/IR/LLVMContext.h", "llvm/IR/Module.h", "llvm/IR/Verifier.h", "llvm/MC/TargetRegistry.h",
+                   "llvm/Support/TargetSelect.h", "llvm/TargetParser/Triple.h"],
+             'llvm::InitializeAllTargetInfos(); llvm::InitializeAllTargets(); llvm::InitializeAllTargetMCs(); std::string e; '
+             'if (!llvm::TargetRegistry::lookupTarget(llvm::Triple("aarch64-linux-gnu"), e)) return 1; '
+             'llvm::LLVMContext c; llvm::Module m("a", c); llvm::IRBuilder<> b(c); '
+             'auto* f = llvm::Function::Create(llvm::FunctionType::get(b.getInt32Ty(), false), llvm::Function::ExternalLinkage, "f", m); '
+             'b.SetInsertPoint(llvm::BasicBlock::Create(c, "", f)); b.CreateRet(b.getInt32(1)); if (llvm::verifyModule(m)) return 1;'),
     "lz4": (C, ["lz4.h", "lz4frame.h"], "if (LZ4_versionNumber() < 1 || !LZ4F_getVersion()) return 1;"),
     "magic_enum": (CXX, ["magic_enum/magic_enum.hpp"], "enum class E { a }; if (magic_enum::enum_name(E::a) != \"a\") return 1;"),
     "mbedtls": (C, ["mbedtls/ssl.h", "psa/crypto.h"], "mbedtls_ssl_context s; mbedtls_ssl_init(&s); mbedtls_ssl_free(&s); if (psa_crypto_init()) return 1;"),
@@ -374,6 +381,7 @@ FINDS = {
     "libxslt": ("libxslt CONFIG", "LibXslt::LibExslt LibXslt::LibXslt", None, "libexslt libxslt"),
     "libyajl": (None, None, None, "yajl"),
     "libyaml": (None, None, None, "yaml-0.1"),
+    "llvm": ("LLVM CONFIG", "${LLVM_AVAILABLE_LIBS}", "LLVM", ""),
     "lz4": ("lz4", "lz4::lz4", None, "liblz4"),
     "magic_enum": ("magic_enum", "magic_enum::magic_enum", None, "magic_enum"),
     "mbedtls": ("MbedTLS", "MbedTLS::mbedtls MbedTLS::tfpsacrypto", None, "mbedtls mbedcrypto"),
@@ -459,6 +467,9 @@ _SHARED_ONLY = {"dbus", "libglvnd", "libva"}
 # with no CMake files of the package's: static, a project has to add -lm.
 _FINDER_WITHOUT_STATIC = {"fontconfig", "libarchive", "sqlite", "xorg.libx11"}
 
+# What a CMake project needs beside a package's targets.
+_CMAKE_LINES = {"llvm": "include_directories(${LLVM_INCLUDE_DIRS})\n"}
+
 # Installs nothing that a project of another build system looks for.
 FOUND_BY_NOTHING = {"cista"}
 
@@ -490,7 +501,7 @@ def projects(task, shared, tls=False):
         out["cmake"] = {
             main: program,
             "CMakeLists.txt": f"cmake_minimum_required(VERSION 3.20)\nproject(app {lang})\nset(CMAKE_CXX_STANDARD 20)\n"
-            f"{find}add_executable(app {main})\ntarget_link_libraries(app {targets})\ninstall(TARGETS app)\n",
+            f"{find}{_CMAKE_LINES.get(task, '')}add_executable(app {main})\ntarget_link_libraries(app {targets})\ninstall(TARGETS app)\n",
         }
     if modules:
         modules = modules.split("|")[-1 if shared else 0].split()

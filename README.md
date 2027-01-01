@@ -130,6 +130,7 @@ the list is what the recipes grant.
 | libseccomp | `gperf` |
 | libva | `rm` |
 | libxkbcommon | `bison`, `m4`, `rm` |
+| llvm | `cat`, `mkdir`, `python3`, `rm`, `sed`, `uname` |
 | lz4 | `uname` |
 | ncurses | `strip` |
 | onetbb | `uname` |
@@ -229,6 +230,17 @@ doesn't say which they are.
 
 A Meson project that uses `Qt6OpenGL` or `Qt6OpenGLWidgets` also needs
 `dependency('gl')`, whose headers they include.
+### LLVM
+
+`llvm` has LLVM's libraries and tools, without clang and lld, for the targets X86,
+ARM, AArch64, RISC-V and AMDGPU. It needs a Jolt newer than 2027.1.1.
+
+- It is large: the first build compiles about 3,000 files for each form, and the
+  static form takes 2.7 GB of the cache, mostly programs.
+- `llvm { shared = true }` has one library, `libLLVM.so`. A CMake project links the
+  target `LLVM` then, not the targets of the single libraries, such as
+  `LLVMSupport`: those are static, and a program that links both has two copies of
+  LLVM.
 
 ### Known to fail
 
@@ -317,7 +329,7 @@ eigen, fastfloat, flatbuffers, fmt, freetype, gflags, glog,
 google.benchmark, google.test (and google.test.main, google.mock.main),
 grpc (and grpc.cpp, grpc.c),
 hdf5, hiredis, inja, json_c, jsoncpp, libarchive, libevent, libexpat, libjpeg_turbo, libogg,
-libpng, libtiff, libuv, libvorbis, libwebp, libxml2, libxslt, libyajl, lz4,
+libpng, libtiff, libuv, libvorbis, libwebp, libxml2, libxslt, libyajl, llvm, lz4,
 magic_enum, mbedtls, ng_log, nghttp2,
 nlohmann.json, nng, onetbb, openjpeg, patchelf, pcre2, protobuf (and
 protobuf.lib, protobuf.lib_lite, protobuf.lib_compiler), protobuf_c,
@@ -450,7 +462,7 @@ the library of the form, static or shared, that you didn't ask for:
 | argon2, liburing, libcap, lua | A rule for plain `make` projects (liburing's own configure doesn't take autoconf's arguments). |
 | rapidyaml, glslang, spirv_tools, spirv_llvm, nanopb, ccache | Sources that need git submodules or downloads at configure time, or a Python environment. |
 | cmake, ninja | Nothing: prebuilt downloads, not ported yet. Both are builtin host programs today. |
-| vulkan_loader, sdl, mstch, llvm, mysql, opencv | Dependencies that aren't ported. |
+| vulkan_loader, sdl, mstch, mysql, opencv | Dependencies that aren't ported. |
 | glib | Not tried yet: libffi is ported. |
 | mesa, the other xorg packages | Not tried yet: the X11 libraries that Qt needs are ported. |
 | pkgconf | Jobs already get Jolt's own pkg-config. |

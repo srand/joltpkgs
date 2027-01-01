@@ -1,0 +1,14 @@
+Origin: written for joltpkgs
+Upstream: not submitted, only a build whose steps see nothing but their declared files needs it
+
+--- a/llvm/cmake/modules/GenerateVersionFromVCS.cmake
++++ b/llvm/cmake/modules/GenerateVersionFromVCS.cmake
+@@ -13,7 +13,7 @@
+ 
+ list(APPEND CMAKE_MODULE_PATH "${LLVM_CMAKE_DIR}")
+ 
+-include(VersionFromVCS)
++include(VersionFromVCS OPTIONAL)
+ 
+ # Handle strange terminals
+ set(ENV{TERM} "dumb")
