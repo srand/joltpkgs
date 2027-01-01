@@ -12,6 +12,16 @@ task qt.src {
 # It is always shared: programs load the plugins for the display, for images and
 # for databases when they run.
 task qt {
+  # Projects that use Qt need the headers of libglvnd and wayland.
+  requires = [private qt.build, libglvnd, wayland { shared = true }]
+  # A project that is built with CMake or Meson links Qt's libraries and runs its
+  # programs, such as moc: these find the libraries of other packages beside
+  # Qt's.
+  use rule.qt.install { install = qt.build.cmake.prefix[0] }
+}
+
+# Qt's build, which qt completes.
+task qt.build {
   requires = [
     qt.src,
     private brotli { shared = true },
@@ -29,7 +39,7 @@ task qt {
     private sqlite { shared = true },
     private virtual.zlib { shared = true },
     private vulkan_headers,
-    private wayland { shared = true },
+    wayland { shared = true },
     private xorg.libice { shared = true },
     private xorg.libsm { shared = true },
     private xorg.libx11 { shared = true },
@@ -223,10 +233,15 @@ task qt.xml {
 # libraries that only the plugins need are when its task requires this.
 task qt.plugins {
   requires = [qt, qt.opengl]
-  use rule.tree {
-    files = { "plugins" = qt.cmake.prefix[0] / "plugins" }
+  use rule.qt.plugins {
+    install = qt.cmake.prefix[0]
+    libs    = [
+      qt.cmake.prefix[0] / "lib/libQt6EglFSDeviceIntegration.so",
+      qt.cmake.prefix[0] / "lib/libQt6WaylandClient.so",
+      qt.cmake.prefix[0] / "lib/libQt6WlShellIntegration.so",
+      qt.cmake.prefix[0] / "lib/libQt6XcbQpa.so",
+    ]
   }
-  use rule.qt.plugin_libraries { install = qt.cmake.prefix[0] }
   export env {
     QT_PLUGIN_PATH = "${root}/tree/plugins"
   }

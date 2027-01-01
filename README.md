@@ -117,23 +117,30 @@ the list is what the recipes grant.
 | --- | --- |
 | blake3 | `uname` |
 | c_ares | `uname` |
+| fontconfig | `gperf`, `python3`, `rm` |
 | gmp | `m4`, `nm` |
 | harfbuzz | `python3`, `rm` |
 | lcms2 | `rm` |
 | libdrm | `nm`, `python3`, `rm` |
+| libglvnd | `nm`, `python3`, `rm` |
 | libgpiod | `python3`, `rm` |
 | libjpeg_turbo | `nasm`, `uname` |
 | libpciaccess | `rm`, `sed` |
 | libpng | `uname` |
 | libseccomp | `gperf` |
 | libva | `rm` |
+| libxkbcommon | `bison`, `m4`, `rm` |
 | lz4 | `uname` |
 | ncurses | `strip` |
 | onetbb | `uname` |
 | re2c | `python3` |
 | simdjson | `uname` |
+| wayland | `nm`, `python3`, `rm` |
 | wolfssl | `uname` |
 | xerces_c | `ln` |
+| xorg.libxcb | `python3` |
+| xorg.xcb_proto | `python3` |
+| xorg.xcb_util_wm | `m4` |
 | xorg.xorgproto | `python3` |
 | xz | `uname` |
 
@@ -182,6 +189,47 @@ task app {
   Boost.Cobalt's library for I/O aren't there. Legacy's parameter `libraries` has
   no counterpart.
 
+### Qt
+
+`qt` is Qt's module qtbase, for X11 and Wayland. Each library is a task of its
+own: require those that your code includes, and `qt.plugins`:
+
+```
+task app {
+  requires    = [qt.widgets, qt.plugins]
+  use rule.cxx.executable
+  cxx.sources = ["main.cpp"]
+}
+```
+
+The libraries are `qt.concurrent`, `qt.core`, `qt.dbus`, `qt.gui`, `qt.network`,
+`qt.opengl`, `qt.opengl_widgets`, `qt.print_support`, `qt.sql`, `qt.test`,
+`qt.wayland_client`, `qt.widgets` and `qt.xml`. They are always shared.
+
+Qt opens windows, reads JPEG files and uses databases and TLS with plugins,
+which it loads when the program runs. No window opens without them. A program
+that a Jolt job runs finds them when its task, or the job's, requires
+`qt.plugins`. When you install an application, place three directories beside
+each other:
+
+| Directory | What it holds |
+| --- | --- |
+| `bin` | your program |
+| `lib` | the libraries that Jolt placed in `lib` beside the program |
+| `plugins` | the directory `tree/plugins` of `qt.plugins` |
+
+A program that isn't installed that way finds the plugins through the
+environment variable `QT_PLUGIN_PATH`.
+
+Jolt has no rule that runs Qt's code generators `moc`, `uic` and `rcc` yet, so a
+class with `Q_OBJECT` needs a CMake project that sets `CMAKE_AUTOMOC`, built with
+`rule.cmake` and `opaque = true`. Without `opaque`, each step of the build is a job
+of its own, and the files that `moc` writes don't reach the compiles, because CMake
+doesn't say which they are.
+
+A Meson project that uses `Qt6OpenGL` or `Qt6OpenGLWidgets` also needs
+`dependency('gl')`, whose headers they include.
+
 ### Known to fail
 
 - **libfastjson**, **libsocketcan** and **libyaml** don't build with the
@@ -197,6 +245,12 @@ task app {
 - `find_package` with the names **Freetype**, **LibXml2** and **LibXslt** may use
   CMake's own finders, which don't know what the static libraries need. Ask for
   the packages' files: `find_package(freetype CONFIG)`, `libxml2`, `libxslt`.
+- Static **fontconfig** and **xorg.libx11** don't link in a CMake project with
+  `find_package(Fontconfig)` and `find_package(X11)`, for the same reason. Use
+  pkg-config.
+- `X11::X11` of `find_package(X11)` doesn't bring Xlib's headers, which CMake's
+  finder expects in the same directory as those of the X11 protocol. Link
+  `X11::X11_xcb` too, or use pkg-config.
 
 ## Building the packages on their own
 
@@ -267,19 +321,24 @@ libpng, libtiff, libuv, libvorbis, libwebp, libxml2, libxslt, libyajl, lz4,
 magic_enum, mbedtls, ng_log, nghttp2,
 nlohmann.json, nng, onetbb, openjpeg, patchelf, pcre2, protobuf (and
 protobuf.lib, protobuf.lib_lite, protobuf.lib_compiler), protobuf_c,
-pugixml, pybind11, rapidjson, re2, re2c, simdjson, spdlog, tomlplusplus,
+pugixml, pybind11, qt (and qt.core and the others, see [Qt](#qt)), rapidjson, re2, re2c, simdjson, spdlog, tomlplusplus,
 vulkan_headers, wolfssl, xerces_c, xz, yaml_cpp, zlib, zlib_ng, zstd and
 virtual.zlib.
 
 Built with `rule.meson`:
 
-harfbuzz, lcms2, libdrm, libgpiod, libpciaccess, libva and xorg.xorgproto.
+fontconfig, harfbuzz, lcms2, libdrm, libglvnd, libgpiod, libpciaccess, libva,
+libxkbcommon, wayland, wayland_protocols and xorg.xorgproto.
 
 Built with `rule.autotools`:
 
 alsa_lib, bison, gmp, gperf, libedit, libfastjson, libffi, libmodbus,
 libseccomp, libsocketcan, libsodium, libunwind, libyaml, m4, mpc, mpfr,
-ncurses, numactl, readline and sqlite.
+ncurses, numactl, readline, sqlite, and of the X11 packages xorg.libice,
+xorg.libsm, xorg.libx11, xorg.libxau, xorg.libxcb, xorg.libxdmcp, xorg.libxext,
+xorg.libxfixes, xorg.libxi, xorg.libxrandr, xorg.libxrender, xorg.xcb_keysyms,
+xorg.xcb_proto, xorg.xcb_util, xorg.xcb_util_cursor, xorg.xcb_util_image,
+xorg.xcb_util_renderutil, xorg.xcb_util_wm and xorg.xtrans.
 
 Built with `rule.openssl` (`rules/openssl.rules`):
 
@@ -369,7 +428,7 @@ the library of the form, static or shared, that you didn't ask for:
 - **sqlite** is built from the amalgamation tarball, and only on POSIX
   (legacy's `sqlite/win32` isn't ported).
 - **libva** is always shared, as its project builds it, and has its DRM
-  backend only, until the X11 and Wayland packages are ported.
+  backend only.
 - **libdrm** and **libpciaccess** have a `shared` parameter, `false` by
   default: the legacy recipes always built them shared.
 - **libdrm** sets `meson.libs` to `drm` only, not the drivers' libraries.
@@ -391,10 +450,9 @@ the library of the form, static or shared, that you didn't ask for:
 | argon2, liburing, libcap, lua | A rule for plain `make` projects (liburing's own configure doesn't take autoconf's arguments). |
 | rapidyaml, glslang, spirv_tools, spirv_llvm, nanopb, ccache | Sources that need git submodules or downloads at configure time, or a Python environment. |
 | cmake, ninja | Nothing: prebuilt downloads, not ported yet. Both are builtin host programs today. |
-| vulkan_loader, sdl, mstch, llvm, mysql, opencv, qt | Dependencies that aren't ported. |
-| fontconfig, libxkbcommon | Not tried yet: they need bison and gperf on `PATH` (as host programs, see below). |
-| glib, wayland, wayland_protocols | Not tried yet: libffi is ported. |
-| libglvnd, mesa, the other xorg packages | The X11 libraries (autotools). |
+| vulkan_loader, sdl, mstch, llvm, mysql, opencv | Dependencies that aren't ported. |
+| glib | Not tried yet: libffi is ported. |
+| mesa, the other xorg packages | Not tried yet: the X11 libraries that Qt needs are ported. |
 | pkgconf | Jobs already get Jolt's own pkg-config. |
 | gcc, clang, golang, rust, cpython, nodejs, openjdk, zig, ... | Their own build systems or prebuilt downloads. |
 
@@ -432,6 +490,13 @@ the library of the form, static or shared, that you didn't ask for:
   abseil's.
 - `rule.cmake` and `rule.meson` looking in the artifacts of `rule.autotools`
   too: the packages export those as `cmake` and `meson`.
+- The edge import passing on files that an edge writes without declaring them, as
+  CMake's `AUTOMOC` writes `main.moc`. Qt projects set `cmake.opaque` until then.
+- A rule that runs Qt's `moc`, `uic` and `rcc`.
+- A way for a library to place files that a program loads, such as Qt's plugins,
+  beside the program.
+- Compile commands that name a directory of the machine as text, as libglvnd's
+  name `/etc/glvnd`. It sets `meson.opaque = true`.
 - A warning when a link gets both the static and the shared form of a task's
   library: the program ends up with two copies of it. Only Jolt sees the whole
   link.

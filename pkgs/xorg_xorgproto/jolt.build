@@ -7,9 +7,12 @@ task xorg.xorgproto.src {
 
 # xorgproto 2026.1, the combined X.Org X11 protocol headers.
 task xorg.xorgproto {
-  use rule.meson {
+  requires = [xorg.xorgproto.src]
+  r = use rule.meson {
     use host.python3
+    srcdir = xorg.xorgproto.src.download.dir
   }
-  requires     = [xorg.xorgproto.src]
-  meson.srcdir = xorg.xorgproto.src.download.dir
+
+  # rule.cmake looks for packages in this artifact only.
+  export cmake { prefix = [r.install] }
 }

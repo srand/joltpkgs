@@ -16,9 +16,10 @@ task xorg.xcb_util_image {
   # The .la files name the libraries that these depend on by their paths below
   # the prefix, where a package that links them doesn't have them: the patch
   # writes -l<name> in place of each path.
+  # Its pkg-config file doesn't name xcb-aux, which a static program links too.
   p = use rule.patch {
     dir     = xorg.xcb_util_image.src.download.dir
-    patches = ["patches/0001-names-in-la-files.patch"]
+    patches = ["patches/0001-names-in-la-files.patch", "patches/0002-xcb-aux-in-pc-file.patch"]
   }
   r = use rule.autotools {
     srcdir = p.dir

@@ -1,3 +1,21 @@
+# What Qt installs, with the shared libraries of the packages that it requires in
+# its directory lib, where Qt's libraries and programs look for them.
+rule qt.install {
+  param install: path
+  use host.sh
+  use host.cp
+
+  job {
+    inputs  = [install] + deps.shared.files + deps.shared.runtime
+    outputs = ["install/"]
+    run     = ["${host.sh}", "-c", "set -e; cp=$1 from=$2 to=$3; shift 3; \"$cp\" -R \"$from/.\" \"$to/\"; \"$cp\" \"$@\" \"$to/lib/\"", "sh", "${host.cp}", install, "${out}/install"] + deps.shared.files + deps.shared.runtime
+  }
+  export cmake { prefix = outputs("install/") }
+  export meson { prefix = outputs("install/") }
+  # What programs that link the libraries need beside them.
+  export shared { runtime = deps.shared.files + deps.shared.runtime }
+}
+
 # One of the libraries that the package qt installs, as the artifact of a task
 # that requires qt, and the tasks of the Qt libraries it needs.
 rule qt.library {
@@ -25,28 +43,28 @@ rule qt.library {
   }
 }
 
-# The libraries that only Qt's plugins need, which a program loads with them and
-# doesn't link.
-rule qt.plugin_libraries {
+# Qt's plugins, and the libraries that only they need, which a program loads with
+# them and doesn't link. Plugins look for libraries in the directory lib beside
+# the directory plugins: in an application's, and for jobs in tree/lib.
+rule qt.plugins {
   param install: path
+  param libs: list<path>
   use host.sh
   use host.cp
+  use host.mkdir
 
   job {
-    inputs  = [
-      install / "lib/libQt6EglFSDeviceIntegration.so",
-      install / "lib/libQt6WaylandClient.so",
-      install / "lib/libQt6WlShellIntegration.so",
-      install / "lib/libQt6XcbQpa.so",
-    ]
-    outputs = [
-      "libQt6EglFSDeviceIntegration.so",
-      "libQt6WaylandClient.so",
-      "libQt6WlShellIntegration.so",
-      "libQt6XcbQpa.so",
-    ]
-    run     = ["${host.sh}", "-c", "cp=$1 out=$2; shift 2; \"$cp\" \"$@\" \"$out/\"", "sh", "${host.cp}", "${out}", install / "lib/libQt6EglFSDeviceIntegration.so", install / "lib/libQt6WaylandClient.so", install / "lib/libQt6WlShellIntegration.so", install / "lib/libQt6XcbQpa.so"]
+    inputs  = libs
+    outputs = [for l in libs: l.name]
+    run     = ["${host.sh}", "-c", "cp=$1 out=$2; shift 2; \"$cp\" \"$@\" \"$out/\"", "sh", "${host.cp}", "${out}"] + libs
   }
   # With the Qt libraries that they need, which the program may not link.
   export shared { runtime = outputs(".so") + deps.shared.files + deps.shared.runtime }
+
+  job {
+    inputs  = [install / "plugins"] + libs + deps.shared.files + deps.shared.runtime
+    outputs = ["tree/"]
+    run     = ["${host.sh}", "-c", "set -e; cp=$1 mkdir=$2 out=$3/tree plugins=$4; shift 4; \"$mkdir\" -p \"$out/lib\"; \"$cp\" -R \"$plugins\" \"$out/plugins\"; \"$cp\" \"$@\" \"$out/lib/\"", "sh", "${host.cp}", "${host.mkdir}", "${out}", install / "plugins"] + libs + deps.shared.files + deps.shared.runtime
+  }
+  export tree { dir: path = "." / outputs("tree/", strip = 1)[0] }
 }

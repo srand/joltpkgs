@@ -224,6 +224,89 @@ class WithTls(unittest.TestCase):
             self.assertEqual(run.returncode, 0, errors(run))
 
 
+_QT_MAIN = """\
+#include <QApplication>
+#include <QImageReader>
+#include <QSqlDatabase>
+#include <QSslSocket>
+#include <QWidget>
+#include <cstdio>
+int main(int argc, char** argv) {
+  QApplication app(argc, argv);
+  QWidget window;
+  window.show();
+  std::FILE* out = std::fopen(argv[argc - 1], "w");
+  std::fprintf(out, "%s jpeg %d sqlite %d tls %d\\n", qPrintable(QGuiApplication::platformName()),
+              int(QImageReader::supportedImageFormats().contains("jpeg")),
+              int(QSqlDatabase::isDriverAvailable("QSQLITE")), int(QSslSocket::supportsSsl()));
+}
+"""
+
+_QT_RULE = """\
+rule show {
+  tool app = task app
+  job {
+    outputs = ["shown.txt"]
+    run     = ["${app}", "-platform", "offscreen", "${out}/shown.txt"]
+  }
+  export shown { files = outputs("") }
+}
+"""
+
+# A class with signals, for which CMake runs moc.
+_QT_MOC = """\
+#include <QCoreApplication>
+#include <QObject>
+class Counter : public QObject {
+  Q_OBJECT
+public:
+  int n = 0;
+signals:
+  void counted();
+};
+int main(int argc, char** argv) {
+  QCoreApplication app(argc, argv);
+  Counter c;
+  QObject::connect(&c, &Counter::counted, [&] { ++c.n; });
+  emit c.counted();
+  return c.n == 1 ? 0 : 1;
+}
+#include "main.moc"
+"""
+
+_QT_CMAKE = """\
+cmake_minimum_required(VERSION 3.20)
+project(moc CXX)
+find_package(Qt6 COMPONENTS Core REQUIRED)
+set(CMAKE_AUTOMOC ON)
+add_executable(moc main.cpp)
+target_link_libraries(moc Qt6::Core)
+install(TARGETS moc)
+"""
+
+
+class Qt(unittest.TestCase):
+    """Rules 1, 3 and 4 for Qt, whose plugins are loaded when a program runs."""
+
+    def test_a_program_finds_the_plugins_in_a_job(self):
+        build = (
+            "task app {\n  requires = [qt.widgets, qt.network, qt.sql, qt.plugins]\n  use rule.cxx.executable\n"
+            '  cxx.sources = ["main.cpp"]\n}\ntask shown {\n  requires = [qt.plugins]\n  use rule.show\n}\n'
+        )
+        with Consumer({"jolt.build": build, "main.cpp": _QT_MAIN, "rules/show.rules": _QT_RULE}) as consumer:
+            run = consumer.build("shown")
+            self.assertEqual(run.returncode, 0, errors(run))
+            shown = next(consumer.out("shown").rglob("shown.txt"))
+            self.assertEqual(shown.read_text(), "offscreen jpeg 1 sqlite 1 tls 1\n")
+
+    def test_a_cmake_project_runs_moc(self):
+        build = 'task app {\n  requires = [qt.core]\n  use rule.cmake {\n    opaque   = true\n    srcdir   = "project"\n    programs = ["moc"]\n  }\n}\n'
+        with Consumer({"jolt.build": build, "project/main.cpp": _QT_MOC, "project/CMakeLists.txt": _QT_CMAKE}) as consumer:
+            run = consumer.build("app")
+            self.assertEqual(run.returncode, 0, errors(run))
+            self.assertTrue(list(consumer.out("app").rglob("bin/moc")))
+
+
 class EveryTool(unittest.TestCase):
     """Rule 4: a package's program runs as a tool, in each form."""
 

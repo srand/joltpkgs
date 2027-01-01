@@ -101,6 +101,7 @@ PROGRAMS = {
     "flatbuffers": (CXX, ["flatbuffers/flatbuffers.h", "flatbuffers/idl.h"],
                     'flatbuffers::Parser p; if (!p.Parse("table A { x:int; }")) return 1;'),
     "fmt": (CXX, ["fmt/core.h"], 'fmt::print("{}\\n", 42);'),
+    "fontconfig": (C, ["fontconfig/fontconfig.h"], "FcPattern* p = FcPatternCreate(); if (!p || FcGetVersion() < 1) return 1; FcPatternDestroy(p);"),
     "freetype": (C, ["ft2build.h", "freetype/freetype.h"], "FT_Library l; if (FT_Init_FreeType(&l)) return 1; FT_Done_FreeType(l);"),
     "gflags": (CXX, ["gflags/gflags.h"], 'gflags::SetVersionString("1"); if (!*gflags::VersionString()) return 1;'),
     "glog": (CXX, ["glog/logging.h"], 'google::InitGoogleLogging("a"); LOG(INFO) << 1;'),
@@ -132,6 +133,7 @@ PROGRAMS = {
                  "event_base_free(b); (void)bufferevent_openssl_socket_new;"),
     "libfastjson": (C, ["libfastjson/json.h"], 'struct fjson_object* o = fjson_tokener_parse("[1.5]"); if (!o) return 1; fjson_object_put(o);'),
     "libffi": (C, ["ffi.h"], "ffi_cif c; if (ffi_prep_cif(&c, FFI_DEFAULT_ABI, 0, &ffi_type_void, 0)) return 1;"),
+    "libglvnd": (C, ["EGL/egl.h", "GL/gl.h", "GLES2/gl2.h"], "extern void* glXGetCurrentContext(void); (void)glGetString; if (glXGetCurrentContext()) return 1; if (!eglQueryString(EGL_NO_DISPLAY, EGL_VERSION) && eglGetError() == EGL_NOT_INITIALIZED) return 1;"),
     "libgpiod": (C, ["gpiod.h"], "if (!gpiod_api_version()) return 1;"),
     "libjpeg_turbo": (C, ["stdio.h", "jpeglib.h", "turbojpeg.h"], "struct jpeg_error_mgr e; jpeg_std_error(&e); tjhandle h = tjInitCompress(); if (!h) return 1; tjDestroy(h);"),
     "libmodbus": (C, ["modbus.h"], 'modbus_t* m = modbus_new_tcp("127.0.0.1", 1502); if (!m) return 1; modbus_free(m);'),
@@ -149,6 +151,7 @@ PROGRAMS = {
                   "vorbis_info i; vorbis_info_init(&i); if (vorbis_encode_init_vbr(&i, 2, 44100, 0.4f)) return 1; vorbis_info_clear(&i); (void)ov_open;"),
     "libwebp": (C, ["webp/decode.h", "webp/encode.h", "webp/mux.h", "webp/demux.h"],
                 "if (!WebPGetEncoderVersion() || !WebPGetMuxVersion() || !WebPGetDemuxVersion()) return 1;"),
+    "libxkbcommon": (C, ["xkbcommon/xkbcommon.h", "xkbcommon/xkbcommon-x11.h"], "struct xkb_context* c = xkb_context_new(XKB_CONTEXT_NO_DEFAULT_INCLUDES | XKB_CONTEXT_NO_ENVIRONMENT_NAMES); if (!c) return 1; xkb_context_unref(c); (void)xkb_x11_keymap_new_from_device;"),
     "libxml2": (C, ["libxml/parser.h"], 'xmlDocPtr d = xmlReadMemory("<a/>", 4, 0, 0, 0); if (!d) return 1; xmlFreeDoc(d);'),
     "libxslt": (C, ["libxslt/xslt.h", "libexslt/exslt.h"], "xsltInit(); exsltRegisterAll(); xsltCleanupGlobals();"),
     "libyajl": (C, ["yajl/yajl_parse.h"], "yajl_callbacks c = {0}; yajl_handle h = yajl_alloc(&c, 0, 0); if (!h) return 1; yajl_free(h);"),
@@ -175,6 +178,19 @@ PROGRAMS = {
     "protobuf.lib_lite": (CXX, ["google/protobuf/arena.h"], "google::protobuf::Arena a; if (!google::protobuf::Arena::Create<int>(&a, 1)) return 1;"),
     "protobuf_c": (C, ["protobuf-c/protobuf-c.h"], "if (!protobuf_c_version()) return 1;"),
     "pugixml": (CXX, ["pugixml.hpp"], 'pugi::xml_document d; if (!d.load_string("<a/>")) return 1;'),
+    "qt.concurrent": (CXX, ["QtConcurrent"], "if (QtConcurrent::run([] { return 1; }).result() != 1) return 1;"),
+    "qt.core": (CXX, ["QCoreApplication"], "int c = 1; char a[] = \"a\"; char* v[] = {a, nullptr}; QCoreApplication app(c, v); if (QCoreApplication::arguments().size() != 1) return 1;"),
+    "qt.dbus": (CXX, ["QDBusMessage"], "if (QDBusMessage::createSignal(\"/a\", \"a.b\", \"c\").member() != \"c\") return 1;"),
+    "qt.gui": (CXX, ["QImage"], "QImage i(2, 2, QImage::Format_RGB32); i.fill(Qt::red); if (i.pixelColor(1, 1) != QColor(Qt::red)) return 1;"),
+    "qt.network": (CXX, ["QHostAddress"], "if (!QHostAddress(\"127.0.0.1\").isLoopback()) return 1;"),
+    "qt.opengl": (CXX, ["QOpenGLFramebufferObjectFormat"], "QOpenGLFramebufferObjectFormat f; f.setSamples(4); if (f.samples() != 4) return 1;"),
+    "qt.opengl_widgets": (CXX, ["QOpenGLWidget"], "if (QOpenGLWidget::staticMetaObject.className() != QByteArray(\"QOpenGLWidget\")) return 1;"),
+    "qt.print_support": (CXX, ["QPrintDialog"], "if (QPrintDialog::staticMetaObject.className() != QByteArray(\"QPrintDialog\")) return 1;"),
+    "qt.sql": (CXX, ["QSqlField"], "if (QSqlField(\"a\").name() != \"a\") return 1;"),
+    "qt.test": (CXX, ["QTest"], "if (!QTest::qWaitFor([] { return true; })) return 1;"),
+    "qt.wayland_client": (CXX, ["QtWaylandClient/QWaylandClientExtension"], "if (QWaylandClientExtension::staticMetaObject.className() != QByteArray(\"QWaylandClientExtension\")) return 1;"),
+    "qt.widgets": (CXX, ["QWidget"], "if (QWidget::staticMetaObject.className() != QByteArray(\"QWidget\")) return 1;"),
+    "qt.xml": (CXX, ["QDomDocument"], "QDomDocument d; if (!d.setContent(QString(\"<a/>\"))) return 1;"),
     "rapidjson": (CXX, ["rapidjson/document.h"], 'rapidjson::Document d; d.Parse("[1]"); if (!d.IsArray()) return 1;'),
     "re2": (CXX, ["re2/re2.h"], 'if (!RE2::FullMatch("aa", "a+")) return 1;'),
     "readline": (C, ["stdio.h", "readline/readline.h", "readline/history.h"], "using_history(); if (!rl_library_version) return 1; (void)readline;"),
@@ -183,8 +199,26 @@ PROGRAMS = {
     "sqlite": (C, ["sqlite3.h"], 'sqlite3* d; if (sqlite3_open(":memory:", &d)) return 1; sqlite3_close(d);'),
     "tomlplusplus": (CXX, ["toml++/toml.hpp"], 'if (toml::parse("a = 1").size() != 1) return 1;'),
     "vulkan_headers": (C, ["vulkan/vulkan.h"], "VkApplicationInfo i; (void)i;"),
+    "wayland": (C, ["wayland-client.h", "wayland-cursor.h", "wayland-server.h"], "struct wl_display* d = wl_display_create(); if (!d) return 1; wl_display_destroy(d); (void)wl_cursor_theme_load; (void)wl_display_connect;"),
     "wolfssl": (C, ["wolfssl/options.h", "wolfssl/ssl.h"], "if (wolfSSL_Init() != WOLFSSL_SUCCESS) return 1; wolfSSL_Cleanup();"),
     "xerces_c": (CXX, ["xercesc/util/PlatformUtils.hpp"], "xercesc::XMLPlatformUtils::Initialize(); xercesc::XMLPlatformUtils::Terminate();"),
+    "xorg.libice": (C, ["X11/ICE/ICElib.h"], "(void)IceConnectionNumber; IceSetIOErrorHandler(0);"),
+    "xorg.libsm": (C, ["X11/SM/SMlib.h"], "(void)SmcOpenConnection; SmcSetErrorHandler(0);"),
+    "xorg.libx11": (C, ["X11/Xlib.h", "X11/Xlib-xcb.h"], "if (XStringToKeysym(\"a\") != 0x61) return 1; (void)XGetXCBConnection;"),
+    "xorg.libxau": (C, ["X11/Xauth.h"], "(void)XauReadAuth; XauDisposeAuth(0);"),
+    "xorg.libxcb": (C, ["xcb/xcb.h", "xcb/randr.h"], "int s; xcb_connection_t* c = xcb_connect(\"none\", &s); if (!xcb_connection_has_error(c)) return 1; xcb_disconnect(c); (void)xcb_randr_query_version;"),
+    "xorg.libxdmcp": (C, ["X11/Xmd.h", "X11/Xdmcp.h"], "ARRAY8 a; if (!XdmcpAllocARRAY8(&a, 4)) return 1; XdmcpDisposeARRAY8(&a);"),
+    "xorg.libxext": (C, ["X11/Xlib.h", "X11/extensions/Xext.h"], "XSetExtensionErrorHandler(0);"),
+    "xorg.libxfixes": (C, ["X11/extensions/Xfixes.h"], "if (XFixesVersion() < 1) return 1;"),
+    "xorg.libxi": (C, ["X11/extensions/XInput2.h"], "(void)XIQueryVersion; XIFreeDeviceInfo(0);"),
+    "xorg.libxrandr": (C, ["X11/extensions/Xrandr.h"], "XRRScreenResources* (*f)(Display*, Window) = XRRGetScreenResources; if (!f) return 1;"),
+    "xorg.libxrender": (C, ["X11/extensions/Xrender.h"], "Status (*f)(Display*, int*, int*) = XRenderQueryVersion; if (!f) return 1;"),
+    "xorg.xcb_keysyms": (C, ["xcb/xcb_keysyms.h"], "xcb_key_symbols_t* (*f)(xcb_connection_t*) = xcb_key_symbols_alloc; if (!f) return 1;"),
+    "xorg.xcb_util": (C, ["xcb/xcb_event.h"], "if (!xcb_event_get_label(2)) return 1;"),
+    "xorg.xcb_util_cursor": (C, ["xcb/xcb_cursor.h"], "int (*f)(xcb_connection_t*, xcb_screen_t*, xcb_cursor_context_t**) = xcb_cursor_context_new; if (!f) return 1;"),
+    "xorg.xcb_util_image": (C, ["xcb/xcb_image.h"], "xcb_image_destroy(xcb_image_create(8, 8, XCB_IMAGE_FORMAT_Z_PIXMAP, 32, 24, 32, 32, XCB_IMAGE_ORDER_LSB_FIRST, XCB_IMAGE_ORDER_LSB_FIRST, 0, ~0u, 0));"),
+    "xorg.xcb_util_renderutil": (C, ["xcb/xcb_renderutil.h"], "int (*f)(xcb_connection_t*) = xcb_render_util_disconnect; if (!f) return 1;"),
+    "xorg.xcb_util_wm": (C, ["xcb/xcb_ewmh.h", "xcb/xcb_icccm.h"], "xcb_size_hints_t h = {0}; xcb_icccm_size_hints_set_position(&h, 1, 0, 0); (void)xcb_ewmh_init_atoms;"),
     "xorg.xorgproto": (C, ["X11/X.h"], "Window w = 0; (void)w;"),
     "xz": (C, ["lzma.h"], "if (!lzma_version_number()) return 1;"),
     "yaml_cpp": (CXX, ["yaml-cpp/yaml.h"], 'if (YAML::Load("[1]").size() != 1) return 1;'),
@@ -195,8 +229,10 @@ PROGRAMS = {
 }
 
 # Packages that need more than a program: pybind11's headers include Python's,
-# and nothing in joltpkgs provides those.
-WITHOUT_PROGRAM = {"pybind11"}
+# and nothing in joltpkgs provides those. The libraries of qt are tasks of their
+# own, and programs load qt.plugins. The rest hold files that the builds of other
+# packages read.
+WITHOUT_PROGRAM = {"pybind11", "qt", "qt.build", "qt.plugins", "wayland_protocols", "xorg.xcb_proto", "xorg.xtrans"}
 
 _TESTS = {
     "boost.type_erasure": """\
@@ -291,6 +327,7 @@ FINDS = {
     "fastfloat": ("FastFloat", "FastFloat::fast_float", None, ""),
     "flatbuffers": ("flatbuffers", "flatbuffers::flatbuffers", "flatbuffers::flatbuffers_shared", "flatbuffers"),
     "fmt": ("fmt", "fmt::fmt", None, "fmt"),
+    "fontconfig": ("Fontconfig", "Fontconfig::Fontconfig", None, "fontconfig"),
     "freetype": ("freetype CONFIG", "Freetype::Freetype", None, "freetype2"),
     "gflags": ("gflags", "gflags", None, "gflags"),
     "glog": ("glog", "glog::glog", None, ""),
@@ -315,6 +352,7 @@ FINDS = {
     "libevent": ("Libevent", "libevent::openssl libevent::pthreads libevent::core", None, "libevent_openssl libevent_pthreads libevent"),
     "libfastjson": (None, None, None, "libfastjson"),
     "libffi": (None, None, None, "libffi"),
+    "libglvnd": ("OpenGL COMPONENTS OpenGL EGL GLX GLES2", "OpenGL::OpenGL OpenGL::EGL OpenGL::GLX OpenGL::GLES2", None, "egl gl glx glesv2"),
     "libgpiod": (None, None, None, "libgpiod libgpiodcxx"),
     "libjpeg_turbo": ("libjpeg-turbo", "libjpeg-turbo::jpeg-static libjpeg-turbo::turbojpeg-static",
                       "libjpeg-turbo::jpeg libjpeg-turbo::turbojpeg", "libjpeg libturbojpeg"),
@@ -331,6 +369,7 @@ FINDS = {
     "libva": (None, None, None, "libva libva-drm"),
     "libvorbis": ("Vorbis", "Vorbis::vorbis Vorbis::vorbisenc Vorbis::vorbisfile", None, "vorbis vorbisenc vorbisfile"),
     "libwebp": ("WebP", "WebP::webp WebP::libwebpmux WebP::webpdemux", None, "libwebp libwebpmux libwebpdemux"),
+    "libxkbcommon": (None, None, None, "xkbcommon xkbcommon-x11"),
     "libxml2": ("libxml2 CONFIG", "LibXml2::LibXml2", None, "libxml-2.0"),
     "libxslt": ("libxslt CONFIG", "LibXslt::LibExslt LibXslt::LibXslt", None, "libexslt libxslt"),
     "libyajl": (None, None, None, "yajl"),
@@ -355,6 +394,19 @@ FINDS = {
     "protobuf.lib_lite": ("protobuf", "protobuf::libprotobuf-lite", None, "protobuf-lite"),
     "protobuf_c": ("protobuf-c", "protobuf-c::protobuf-c", None, "libprotobuf-c"),
     "pugixml": ("pugixml", "pugixml::pugixml", None, "pugixml"),
+    "qt.concurrent": ("Qt6 COMPONENTS Concurrent", "Qt6::Concurrent", None, "Qt6Concurrent"),
+    "qt.core": ("Qt6 COMPONENTS Core", "Qt6::Core", None, "Qt6Core"),
+    "qt.dbus": ("Qt6 COMPONENTS DBus", "Qt6::DBus", None, "Qt6DBus"),
+    "qt.gui": ("Qt6 COMPONENTS Gui", "Qt6::Gui", None, "Qt6Gui"),
+    "qt.network": ("Qt6 COMPONENTS Network", "Qt6::Network", None, "Qt6Network"),
+    "qt.opengl": ("Qt6 COMPONENTS OpenGL", "Qt6::OpenGL", None, "Qt6OpenGL gl"),
+    "qt.opengl_widgets": ("Qt6 COMPONENTS OpenGLWidgets", "Qt6::OpenGLWidgets", None, "Qt6OpenGLWidgets gl"),
+    "qt.print_support": ("Qt6 COMPONENTS PrintSupport", "Qt6::PrintSupport", None, "Qt6PrintSupport"),
+    "qt.sql": ("Qt6 COMPONENTS Sql", "Qt6::Sql", None, "Qt6Sql"),
+    "qt.test": ("Qt6 COMPONENTS Test", "Qt6::Test", None, "Qt6Test"),
+    "qt.wayland_client": ("Qt6 COMPONENTS WaylandClient", "Qt6::WaylandClient", None, "Qt6WaylandClient"),
+    "qt.widgets": ("Qt6 COMPONENTS Widgets", "Qt6::Widgets", None, "Qt6Widgets"),
+    "qt.xml": ("Qt6 COMPONENTS Xml", "Qt6::Xml", None, "Qt6Xml"),
     "rapidjson": ("RapidJSON", "RapidJSON", None, "RapidJSON"),
     "re2": ("re2", "re2::re2", None, "re2"),
     "readline": (None, None, None, "readline"),
@@ -364,8 +416,26 @@ FINDS = {
     "tomlplusplus": ("tomlplusplus", "tomlplusplus::tomlplusplus", None, "tomlplusplus"),
     "virtual.zlib": ("ZLIB", "ZLIB::ZLIB", None, "zlib"),
     "vulkan_headers": ("VulkanHeaders", "Vulkan::Headers", None, ""),
+    "wayland": (None, None, None, "wayland-client wayland-cursor wayland-server"),
     "wolfssl": ("wolfssl", "wolfssl::wolfssl", None, "wolfssl"),
     "xerces_c": ("XercesC", "XercesC::XercesC", None, "xerces-c"),
+    "xorg.libice": (None, None, None, "ice"),
+    "xorg.libsm": (None, None, None, "sm"),
+    "xorg.libx11": ("X11", "X11::X11 X11::X11_xcb", None, "x11 x11-xcb"),
+    "xorg.libxau": (None, None, None, "xau"),
+    "xorg.libxcb": (None, None, None, "xcb xcb-randr"),
+    "xorg.libxdmcp": (None, None, None, "xdmcp"),
+    "xorg.libxext": (None, None, None, "xext"),
+    "xorg.libxfixes": (None, None, None, "xfixes"),
+    "xorg.libxi": (None, None, None, "xi"),
+    "xorg.libxrandr": (None, None, None, "xrandr"),
+    "xorg.libxrender": (None, None, None, "xrender"),
+    "xorg.xcb_keysyms": (None, None, None, "xcb-keysyms"),
+    "xorg.xcb_util": (None, None, None, "xcb-event"),
+    "xorg.xcb_util_cursor": (None, None, None, "xcb-cursor"),
+    "xorg.xcb_util_image": (None, None, None, "xcb-image"),
+    "xorg.xcb_util_renderutil": (None, None, None, "xcb-renderutil"),
+    "xorg.xcb_util_wm": (None, None, None, "xcb-ewmh xcb-icccm"),
     "xorg.xorgproto": (None, None, None, "xproto"),
     "xz": ("LibLZMA", "LibLZMA::LibLZMA", None, "liblzma"),
     "yaml_cpp": ("yaml-cpp", "yaml-cpp::yaml-cpp", None, "yaml-cpp"),
@@ -383,11 +453,11 @@ _WITH_PKG_CONFIG = {
 }
 
 # Packages in one form, the shared one.
-_SHARED_ONLY = {"dbus", "libva"}
+_SHARED_ONLY = {"dbus", "libglvnd", "libva"}
 
 # Found by CMake's own finder, which doesn't know what a static library needs,
 # with no CMake files of the package's: static, a project has to add -lm.
-_FINDER_WITHOUT_STATIC = {"libarchive", "sqlite"}
+_FINDER_WITHOUT_STATIC = {"fontconfig", "libarchive", "sqlite", "xorg.libx11"}
 
 # Installs nothing that a project of another build system looks for.
 FOUND_BY_NOTHING = {"cista"}

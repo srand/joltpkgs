@@ -11,7 +11,7 @@ from consumer import Consumer, errors, jolt
 TOOLS = {"bison", "can_utils", "gperf", "m4", "patchelf", "re2c"}
 
 # Packages whose project builds them shared only (rule 6).
-SHARED_ONLY = {"dbus", "libva"}
+SHARED_ONLY = {"dbus", "libglvnd", "libva", "qt"}
 
 PIC = ('"enable-pic"', '"CMAKE_POSITION_INDEPENDENT_CODE=ON"', '"--with-pic"', '"-fPIC"')
 

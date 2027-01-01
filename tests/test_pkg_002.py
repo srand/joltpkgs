@@ -59,7 +59,8 @@ class Rules(unittest.TestCase):
     def test_rule_5_no_job_gets_the_network(self):
         for file in [*recipes.ROOT.glob("pkgs/*/jolt.build"), *recipes.ROOT.glob("rules/*.rules")]:
             with self.subTest(file=file.name):
-                self.assertNotRegex(file.read_text(), r"(?m)^\s*(?!#).*\bnetwork\b")
+                # qt.network is a library.
+                self.assertNotRegex(file.read_text(), r"(?m)^\s*(?!#).*(?<!qt\.)\bnetwork\b")
 
     def test_rule_6_the_comment_names_the_version_of_the_url(self):
         for tasks, task in SOURCES:
