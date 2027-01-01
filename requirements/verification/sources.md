@@ -87,6 +87,15 @@ Compared on 2027-01-01 with the archive of the tag, by Claude Code:
 
 The generated build files that only the uploaded files have weren't read.
 
+## readline from GNU's mirrors
+
+On 2027-01-01 readline 8.3 went from the tag's archive at git.savannah.gnu.org,
+which answered most downloads with an error, to the release tarball. Claude Code
+checked it: the signature is good, by GNU's keyring (Chet Ramey's key), and no
+file that both archives have differs. The tarball lacks .gitignore and
+examples/rlwrap-0.30.tar.gz. Robert Andersson approved the change on that
+evidence the same day.
+
 ## The maintainer's check
 
 Robert Andersson accepted all 102 sources on 2027-01-01, on the evidence above,

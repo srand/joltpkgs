@@ -1,7 +1,9 @@
+# The release tarball, from GNU's mirrors, as the server that has the tag's
+# archive, git.savannah.gnu.org, often refuses the download. GNU signs it.
 task readline.src {
   use rule.http.get {
-    url    = "https://git.savannah.gnu.org/cgit/readline.git/snapshot/readline-8.3.tar.gz"
-    sha256 = "5fad7fd75b7a49d0f3714e8181d19e9dcc41db1c61aa65b44a2a14ecb31a599d"
+    url    = "https://ftpmirror.gnu.org/gnu/readline/readline-8.3.tar.gz"
+    sha256 = "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
     strip  = 1
   }
 }

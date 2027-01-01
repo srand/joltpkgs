@@ -9,7 +9,7 @@
   "rules": [
     "A package has one version, fixed by the URL and the SHA-256 of its source. No parameter chooses a version.",
     "A source task downloads one archive over HTTPS with rule.http.get and its sha256.",
-    "The archive is the one of the project's tag. An uploaded release file is used only where the project has no public repository to take it from, or where the build needs something that only the file has, such as a generated configure script; the archive of a commit that isn't released only where no release will do. In both cases a comment in the recipe says why.",
+    "The archive is the one of the project's tag. An uploaded release file is used only where the project has no public repository to take it from, where the build needs something that only the file has, such as a generated configure script, or where the server that has the tag's archive is unreliable, and the project publishes a hash or signature of the file; the archive of a commit that isn't released only where no release will do. In each case a comment in the recipe says why.",
     "A download whose hash differs from the recipe's fails the build, and nothing is built from it.",
     "No recipe grants network access to a job: only the source tasks' downloads reach the network.",
     "Updating a package changes the URL, the SHA-256 and the version in the task's comment together.",
