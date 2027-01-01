@@ -27,4 +27,8 @@ He accepted the 19 patches of Qt and the libraries it needs the same way, on
 - wayland 0002, qt 0001: libraries that have directories of their own.
 - xorg.xcb_util_image 0002: xcb-aux in its pkg-config file, which could go upstream.
 
+He accepted llvm's two patches the same way, on 2027-01-01: a CMakeLists.txt above the
+directory llvm, and a build step that goes on without a script that it uses only to
+find a Git revision.
+
 A patch that is added or changed after that needs the check again.

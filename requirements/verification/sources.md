@@ -118,6 +118,13 @@ Checked on 2027-01-01 by Claude Code:
 Robert Andersson accepted these 25 sources on 2027-01-01, on that evidence, in a
 walk-through with Claude Code.
 
+## LLVM
+
+llvm 23.1.8 (2027-01-01): the archive of the tag, which is a GitHub release that isn't
+a prerelease. The tag is signed by Tobias Hieta, and GitHub verified the signature.
+Robert Andersson accepted it that day, on that evidence, in a walk-through with
+Claude Code.
+
 ## The maintainer's check
 
 Robert Andersson accepted all 102 sources on 2027-01-01, on the evidence above,
