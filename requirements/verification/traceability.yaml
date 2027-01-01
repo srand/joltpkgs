@@ -69,6 +69,8 @@ requirements:
         ref: tests/test_pkg_005.py#Rules
       - kind: acceptance
         ref: tests/test_pkg_005.py#Scenarios
+      - kind: manual
+        ref: requirements/verification/patches.md
   - id: USE-001
     implementation:
       - README.md
