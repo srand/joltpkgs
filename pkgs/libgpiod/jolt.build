@@ -14,7 +14,10 @@ task libgpiod {
     use host.rm
     use host.python3
   }
-  requires     = [libgpiod.src]
+  requires = [libgpiod.src]
+  # For the shared library Meson runs readelf, and without one notes that in the
+  # build directory, which an edge can't write.
+  meson.opaque = true
   meson.srcdir = libgpiod.src.download.dir
   meson.shared = shared
   # Features that are enabled when found would use libraries of the
