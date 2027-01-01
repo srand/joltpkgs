@@ -25,9 +25,8 @@ config linux-amd64-gcc {
 
 Or include the archive of one revision, and keep no copy. Jolt downloads it
 and checks its SHA-256, so that the recipes only change when you change the
-line. (The repository isn't published yet, so this address doesn't work today.
-Jolt has to be built from commit c0002d91 or later: earlier ones don't know the
-`path` of a host program, and some refuse the archives that GitHub makes.)
+line. Jolt has to be built from commit c0002d91 or later: earlier ones don't know
+the `path` of a host program, and some refuse the archives that GitHub makes.
 
 ```jolt
 workspace {
