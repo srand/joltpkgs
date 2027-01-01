@@ -185,6 +185,45 @@ class EveryProject(unittest.TestCase):
             self.assertEqual(run.returncode, 0, errors(run))
 
 
+
+class WithTls(unittest.TestCase):
+    """Rules 1 to 3 for the packages whose support for TLS is a parameter."""
+
+    def test_programs_and_projects_build_and_run(self):
+        files, build, programs, projects = {}, [], [], []
+        for name, (param, _, _) in smoke.WITH_TLS.items():
+            for shared in (False, True):
+                extension, text = smoke.source(name, tls=True)
+                requires = f"{name} {{ {param} = true, shared = {str(shared).lower()} }}"
+                app = f"app_{name}" + ("_shared" if shared else "")
+                files[f"src/{name}.{extension}"] = text
+                programs.append(app)
+                build.append(
+                    f"task {app} {{\n  use rule.cxx.executable\n  requires    = [{requires}]\n"
+                    f'  cxx.sources = ["src/{name}.{extension}"]\n}}\n'
+                )
+                for rule, project in smoke.projects(name, shared, tls=True).items():
+                    app = "_".join([name, rule] + (["shared"] if shared else []))
+                    projects.append(app)
+                    files.update({f"{app}/{file}": text for file, text in project.items()})
+                    build.append(
+                        f'task {app} {{\n  use rule.{rule} {{\n    srcdir   = "{app}"\n    programs = ["app"]\n  }}\n'
+                        f"  requires = [{requires}]\n}}\n"
+                    )
+        files["jolt.build"] = "\n".join(build)
+        with Consumer(files) as consumer:
+            run = consumer.build(*programs, *projects)
+            for app in projects:
+                with self.subTest(app=app):
+                    self.assertTrue(list(consumer.out(app).rglob("bin/app")), f"{app} wasn't built")
+            for app in programs:
+                with self.subTest(app=app):
+                    self.assertTrue((consumer.out(app) / "bin" / app).is_file(), f"{app} wasn't built")
+                    ran = consumer.run(app)
+                    self.assertEqual(ran.returncode, 0, ran.stdout[-500:] + ran.stderr[-500:])
+            self.assertEqual(run.returncode, 0, errors(run))
+
+
 class EveryTool(unittest.TestCase):
     """Rule 4: a package's program runs as a tool, in each form."""
 

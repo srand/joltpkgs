@@ -326,7 +326,8 @@ the library of the form, static or shared, that you didn't ask for:
 - **cjson**, **harfbuzz**, **libevent**, **libtiff** and **freetype** have CMake files that
   another project can use: with the paths where the package is, and looking for
   the packages that a static library needs.
-- **libarchive**, **libevent**, **libvorbis**, **libyajl**, **mpfr**, **libedit** and **ncurses** have
+- **hiredis**, **libarchive**, **libevent**, **libvorbis**, **libyajl**, **mpfr**, **libedit** and
+  **ncurses** have
   pkg-config files that name what their libraries and headers need, and no more.
 
 ### Known differences from the legacy packages
@@ -334,9 +335,6 @@ the library of the form, static or shared, that you didn't ask for:
 - **hdf5** is static, where legacy built it shared.
 - **libxml2** exports `include/libxml2` as well, which legacy left to the
   consumer.
-- **hiredis** and **nng** are built without TLS: they don't use openssl yet
-  (nng could also use mbedtls).
-- **capnproto** has no `ssl` parameter: it doesn't use openssl yet.
 - **blake3** and **capnproto** set `cmake.libs`, and **lz4** also
   `cmake.programs`, which the legacy recipes left to the consumer.
 - **google.benchmark, brotli, glog, gflags, jsoncpp, libxslt, libyajl** set

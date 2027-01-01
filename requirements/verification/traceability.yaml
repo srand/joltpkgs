@@ -53,6 +53,8 @@ requirements:
       - kind: acceptance
         ref: tests/test_pkg_004.py#EveryProject
       - kind: acceptance
+        ref: tests/test_pkg_004.py#WithTls
+      - kind: acceptance
         ref: tests/test_pkg_004.py#EveryTool
       - kind: acceptance
         ref: tests/test_pkg_004.py#Scenarios

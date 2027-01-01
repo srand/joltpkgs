@@ -224,9 +224,9 @@ BOOST_AUTO_TEST_CASE(a) { BOOST_TEST(1 == 1); }""",
 }
 
 
-def source(task):
+def source(task, tls=False):
     """The file extension and text of the package's program."""
-    language, includes, statement = PROGRAMS[task]
+    language, includes, statement = WITH_TLS[task][1] if tls else PROGRAMS[task]
     text = "".join(f"#include <{i}>\n" for i in includes)
     if statement is None:
         return language, text + _TESTS[task] + "\n"
@@ -393,11 +393,26 @@ _FINDER_WITHOUT_STATIC = {"libarchive", "sqlite"}
 FOUND_BY_NOTHING = {"cista"}
 
 
-def projects(task, shared):
+# The packages whose support for TLS is a parameter: the parameter, the program
+# and how a project finds the package then, as in PROGRAMS and FINDS.
+WITH_TLS = {
+    "capnproto": ("ssl", (CXX, ["kj/async-io.h", "kj/compat/tls.h"], "auto io = kj::setupAsyncIo(); kj::TlsContext tls; (void)io;"),
+                  ("CapnProto", "CapnProto::kj-tls", None, "kj-tls")),
+    "hiredis": ("ssl", (C, ["hiredis/hiredis.h", "hiredis/hiredis_ssl.h"],
+                        "redisInitOpenSSL(); redisSSLContext* c = redisCreateSSLContext(0, 0, 0, 0, 0, 0); if (!c) return 1; redisFreeSSLContext(c);"),
+                ("hiredis; hiredis_ssl", "hiredis::hiredis_ssl hiredis::hiredis", None, "hiredis_ssl")),
+    "nng": ("tls", (C, ["nng/nng.h"],
+                    "if (nng_init(0)) return 1; nng_tls_config* c; if (nng_tls_config_alloc(&c, NNG_TLS_MODE_CLIENT)) return 2; "
+                    "nng_tls_config_free(c); if (!nng_tls_engine_name()[0]) return 3; nng_fini();"),
+            ("nng", "nng::nng", None, "")),
+}
+
+
+def projects(task, shared, tls=False):
     """The projects that find and link a package: {rule: {file: text}}."""
-    language, program = source(task)
+    language, program = source(task, tls)
     lang, main = ("C", "main.c") if language == "c" else ("CXX", "main.cpp")
-    package, static_targets, shared_targets, modules = FINDS[task]
+    package, static_targets, shared_targets, modules = WITH_TLS[task][2] if tls else FINDS[task]
     out = {}
     if package and (shared or task not in _FINDER_WITHOUT_STATIC):
         targets = shared_targets if shared and shared_targets else static_targets

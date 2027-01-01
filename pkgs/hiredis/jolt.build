@@ -6,15 +6,35 @@ task hiredis.src {
 }
 
 # hiredis 1.5.1, a minimalistic C client library for Redis.
-# Without SSL support: legacy Jolt's ssl parameter waits for the openssl
-# package.
 task hiredis {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [hiredis.src]
-  cmake.srcdir  = hiredis.src.download.dir
-  cmake.shared  = shared
-  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "DISABLE_TESTS=ON", "ENABLE_NUGET=OFF", "ENABLE_SSL=OFF"]
-  cmake.libs    = ["hiredis"]
+  # Build hiredis_ssl, for connections with TLS, by OpenSSL.
+  param ssl: bool = false
+
+  requires = [hiredis.src]
+
+  # hiredis_ssl.pc names the libraries of OpenSSL, but not where they are: the
+  # patch names their pkg-config module.
+  p = use rule.patch {
+    dir     = hiredis.src.download.dir
+    patches = ["patches/0001-openssl-in-pc-file.patch"]
+  }
+
+  use rule.cmake {
+    srcdir  = p.dir
+    shared  = shared
+    options = [
+      "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib",
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "DISABLE_TESTS=ON",
+      "ENABLE_NUGET=OFF",
+      ssl ? "ENABLE_SSL=ON" : "ENABLE_SSL=OFF",
+    ]
+    libs    = ssl ? ["hiredis_ssl", "hiredis"] : ["hiredis"]
+  }
+
+  switch ssl {
+    case true { requires += [openssl { shared = shared }] }
+  }
 }

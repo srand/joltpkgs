@@ -1,0 +1,13 @@
+Origin: written for joltpkgs
+Upstream: not submitted yet
+
+--- a/hiredis_ssl.pc.in
++++ b/hiredis_ssl.pc.in
+@@ -9,5 +9,6 @@
+ Description: SSL Support for hiredis.
+ Version: @PROJECT_VERSION@
+ Requires: hiredis
++Requires.private: openssl
+ Libs: -L${libdir} -lhiredis_ssl
+-Libs.private: -lssl -lcrypto
++Libs.private:

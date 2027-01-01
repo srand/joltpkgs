@@ -11,11 +11,11 @@ task capnproto.src {
 
 # Cap'n Proto 1.6.1, a data interchange format and capability-based RPC
 # system: the capnp compiler and its C++ plugin, and the runtime libraries.
-# Without OpenSSL support: legacy Jolt's ssl parameter waits for the openssl
-# package.
 task capnproto {
   # Build shared libraries.
   param shared: bool = false
+  # Build kj-tls, for connections with TLS, by OpenSSL.
+  param ssl: bool = false
   # Enable zlib support.
   param zlib: bool = false
 
@@ -32,10 +32,14 @@ task capnproto {
   r = use rule.cmake {
     srcdir = p.dir
     shared = shared
-    # zlib is used if found on the build host unless disabled.
-    options  = ["BUILD_TESTING=OFF", "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", "WITH_OPENSSL=OFF", zlib ? "WITH_ZLIB=ON" : "WITH_ZLIB=OFF"]
-    libs     = ["capnp-rpc", "capnp", "kj-async", "kj"]
+    # OpenSSL and zlib are used if found on the build host unless disabled.
+    options  = ["BUILD_TESTING=OFF", "CMAKE_INSTALL_RPATH=$ORIGIN:$ORIGIN/../lib", "CMAKE_POSITION_INDEPENDENT_CODE=ON", ssl ? "WITH_OPENSSL=ON" : "WITH_OPENSSL=OFF", zlib ? "WITH_ZLIB=ON" : "WITH_ZLIB=OFF"]
+    libs     = (ssl ? ["kj-tls"] : []) + ["capnp-rpc", "capnp", "kj-async", "kj"]
     programs = ["capnp", "capnpc-c++", "capnpc-capnp"]
+  }
+
+  switch ssl {
+    case true { requires += [openssl { shared = shared }] }
   }
 
   switch zlib {

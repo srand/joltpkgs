@@ -6,20 +6,35 @@ task nng.src {
 }
 
 # NNG 2.1.0, a lightweight messaging library, the successor of nanomsg.
-# Without TLS support: legacy Jolt's tls parameter waits for the mbedtls
-# package.
 task nng {
   # Build shared libraries.
   param shared: bool = false
-  use rule.cmake
-  requires      = [nng.src]
-  cmake.srcdir  = nng.src.download.dir
-  cmake.shared  = shared
-  cmake.options = ["CMAKE_POSITION_INDEPENDENT_CODE=ON", "NNG_ENABLE_TLS=OFF", "NNG_TESTS=OFF", "NNG_TOOLS=OFF"]
-  cmake.libs    = ["nng"]
+  # Transports with TLS, by Mbed TLS.
+  param tls: bool = false
+
+  requires = [nng.src]
+
+  use rule.cmake {
+    srcdir  = nng.src.download.dir
+    shared  = shared
+    options = [
+      "CMAKE_POSITION_INDEPENDENT_CODE=ON",
+      # The project sets CMAKE_INSTALL_RPATH itself, without the place of the
+      # libraries beside its own.
+      shared ? "CMAKE_SHARED_LINKER_FLAGS=-Wl,-rpath,\\$ORIGIN" : "CMAKE_SHARED_LINKER_FLAGS=",
+      tls ? "NNG_ENABLE_TLS=ON" : "NNG_ENABLE_TLS=OFF",
+      "NNG_TESTS=OFF",
+      tls ? "NNG_TLS_ENGINE=mbed" : "NNG_TLS_ENGINE=none",
+      "NNG_TOOLS=OFF",
+    ]
+    libs    = ["nng"]
+  }
+
+  switch tls {
+    case true { requires += [mbedtls { shared = shared }] }
+  }
+
   switch shared {
-    case false {
-      export headers { defines = ["NNG_STATIC_LIB"] }
-    }
+    case false { export headers { defines = ["NNG_STATIC_LIB"] } }
   }
 }
