@@ -33,6 +33,8 @@ requirements:
         ref: tests/test_pkg_002.py#Rules
       - kind: acceptance
         ref: tests/test_pkg_002.py#Scenarios
+      - kind: manual
+        ref: requirements/verification/sources.md
   - id: PKG-003
     implementation:
       - pkgs

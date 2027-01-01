@@ -2,7 +2,8 @@
 
 PKG-002 rule 7: a source is checked when its version is added or updated, and
 before the package becomes available. This is the check of 2026-12-30, of all
-95 sources, which Claude Code made. The maintainer's own look at it is open.
+95 sources, which Claude Code made. The maintainer's look at it, and at the later
+ones, is at the end.
 
 ## Tag archives
 
@@ -71,3 +72,25 @@ Claude Code updated 34 packages after that check, and checked their sources:
   SHA-256 is the one that it gives.
 - boost 1.93.0 (2026-12-31): the project's release archive for CMake, whose
   SHA-256 is the one that the project publishes beside it.
+
+## Files that the project publishes no hash or signature for
+
+Compared on 2027-01-01 with the archive of the tag, by Claude Code:
+
+- libmodbus 3.2.0: no file that both have differs.
+- libffi 3.8.3: config.guess, config.sub and README.md differ, none of the
+  library's code.
+- numactl 2.0.19: the generated configure differs, and no other file that both
+  have.
+- libedit 20260512-3.1: has no public repository. Homebrew's formula has the same
+  file with the same SHA-256.
+
+The generated build files that only the uploaded files have weren't read.
+
+## The maintainer's check
+
+Robert Andersson accepted all 102 sources on 2027-01-01, on the evidence above,
+in a walk-through with Claude Code: the archives of tags, vulkan_headers'
+included, which has nothing but the tag; the uploaded files with a signature or
+a hash, pcre2's and libunwind's included; and the six with the weakest evidence,
+capnproto, libedit, libffi, libmodbus, numactl and rapidjson.
