@@ -410,7 +410,8 @@ the library of the form, static or shared, that you didn't ask for:
   target (`cmake -E create_symlink`). lz4 and libpng make those files in the
   install step instead, and protobuf_c has a custom command.
 - The edge import rejects an absolute path in a command even when it's only
-  a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`.
+  a string, such as capnp's `-DCAPNP_INCLUDE_DIR="/install/include"`. libva
+  sets `meson.opaque = true` for it.
 - A download whose archive has a symbolic link to a file it doesn't hold
   (capnproto's GitHub archive) fails.
 - `/bin/sed` and `/bin/grep` in the jobs that run `autoreconf`, for Ubuntu's
@@ -420,9 +421,9 @@ the library of the form, static or shared, that you didn't ask for:
 - A rule for plain `make` projects.
 - A way for a tool to bring environment variables, for one that finds its
   helper programs or data only through them.
-- `-Isrc/lib.a.p` in a Meson build file isn't the absolute path `/lib.a.p`:
-  the edge import takes any letters after a `-` for the option's name. The
-  `rule.meson` packages with libraries set `meson.opaque = true` until then.
+- A host program by the path that its link leads to, as Meson names `python3`:
+  the edge import knows only the path on `PATH`. libdrm sets
+  `meson.opaque = true` until then.
 - `$ORIGIN` as the search path of shared libraries that `rule.cmake`,
   `rule.meson` and `rule.autotools` install, as `rule.cxx.library` gives its
   own. The packages set `CMAKE_INSTALL_RPATH`.

@@ -24,7 +24,8 @@ task harfbuzz {
     use host.python3
   }
   requires = [harfbuzz.src, freetype { shared = shared }]
-  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  # Its scripts copy what they generate into the source directory, which an edge
+  # can't write.
   meson.opaque  = true
   meson.shared  = shared
   meson.options = [

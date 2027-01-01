@@ -13,9 +13,7 @@ task libpciaccess {
     use host.rm
     use host.sed
   }
-  requires = [libpciaccess.src, virtual.zlib { shared = shared }]
-  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
-  meson.opaque = true
+  requires     = [libpciaccess.src, virtual.zlib { shared = shared }]
   meson.srcdir = libpciaccess.src.download.dir
   meson.shared = shared
   # A shared library or program finds the libraries beside it.

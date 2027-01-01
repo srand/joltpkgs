@@ -12,9 +12,7 @@ task lcms2 {
   r = use rule.meson {
     use host.rm
   }
-  requires = [lcms2.src]
-  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
-  meson.opaque = true
+  requires     = [lcms2.src]
   meson.srcdir = lcms2.src.download.dir
   meson.shared = shared
   # The image libraries are only used by the utilities.

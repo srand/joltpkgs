@@ -13,7 +13,8 @@ task libva {
     use host.rm
   }
   requires = [libva.src, libdrm { shared = true }]
-  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
+  # Compile commands name the directory for its configuration, which Jolt
+  # refuses in an edge.
   meson.opaque  = true
   meson.srcdir  = libva.src.download.dir
   meson.shared  = true

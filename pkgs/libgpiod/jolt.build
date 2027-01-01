@@ -14,9 +14,7 @@ task libgpiod {
     use host.rm
     use host.python3
   }
-  requires = [libgpiod.src]
-  # Jolt reads -Isrc/x in the graph as the absolute path /x, and refuses it.
-  meson.opaque = true
+  requires     = [libgpiod.src]
   meson.srcdir = libgpiod.src.download.dir
   meson.shared = shared
   # Features that are enabled when found would use libraries of the
