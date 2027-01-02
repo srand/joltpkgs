@@ -230,10 +230,11 @@ doesn't say which they are.
 
 A Meson project that uses `Qt6OpenGL` or `Qt6OpenGLWidgets` also needs
 `dependency('gl')`, whose headers they include.
+
 ### LLVM
 
 `llvm` has LLVM's libraries and tools, without clang and lld, for the targets X86,
-ARM, AArch64, RISC-V and AMDGPU. It needs a Jolt newer than 2027.1.1.
+ARM, AArch64, RISC-V and AMDGPU. It needs Jolt 2027.1.2 or later.
 
 - It is large: the first build compiles about 3,000 files for each form, and the
   static form takes 2.7 GB of the cache, mostly programs.
