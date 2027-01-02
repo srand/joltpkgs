@@ -114,6 +114,18 @@ jobs:
           JOLT_JOBS: 4
         run: python3 -m unittest discover -s tests -v
 
+      # When the step above runs out of time, its Jolt goes on, and a cache that
+      # changes while it is packed isn't saved. jobs/ has the running jobs' files.
+      - name: Stop a build that ran out of time
+        if: always() && steps.tests.outcome != 'skipped'
+        run: |
+          pkill -KILL -f 'unittest discover' || true
+          pkill -INT -x jolt || true
+          for _ in $(seq 60); do pgrep -x jolt > /dev/null || break; sleep 1; done
+          pkill -KILL -x jolt || true
+          chmod -R u+w ~/.cache/jolt/jobs 2> /dev/null || true
+          rm -rf ~/.cache/jolt/jobs
+
       - name: Save Jolt's cache
         if: always() && steps.tests.outcome != 'skipped'
         uses: actions/cache/save@v6
